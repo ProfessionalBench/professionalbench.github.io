@@ -51,7 +51,7 @@
       <div class="wrap">
         <div class="section-heading"><div><h2 id="leaderboard-title">Today’s agents have<br><span class="text-teal">a long way to go.</span></h2></div><p class="section-aside">Seven model–harness configurations. Ninety tasks. Even the highest overall Professional Pass Rate is only 33.3%.</p></div>
         <div class="results-card">
-          <div class="leaderboard-toolbar"><div class="segmented domain-selector" role="group" aria-label="Evaluation domain"><button type="button" class="selected" data-domain="overall" aria-pressed="true">Overall</button><button type="button" data-domain="finance" aria-pressed="false">Finance</button><button type="button" data-domain="legal" aria-pressed="false">Law</button><button type="button" data-domain="healthcare" aria-pressed="false">Healthcare</button></div><a class="download-link" href="data/professionalbench-results.csv?v=20261014-paper39" download="professionalbench-results.csv">Download results <span aria-hidden="true">↓</span></a></div>
+          <div class="leaderboard-toolbar"><div class="segmented domain-selector" role="group" aria-label="Evaluation domain"><button type="button" class="selected" data-domain="overall" aria-pressed="true">Overall</button><button type="button" data-domain="finance" aria-pressed="false">Finance</button><button type="button" data-domain="legal" aria-pressed="false">Law</button><button type="button" data-domain="healthcare" aria-pressed="false">Healthcare</button></div><a class="download-link" href="data/professionalbench-results.csv?v=20261021-results" download="professionalbench-results.csv">Download results <span aria-hidden="true">↓</span></a></div>
           <div class="leaderboard-summary"><span class="pill" id="scope-label">90 tasks · all three domains</span></div>
           <div class="chart-pair"><div class="chart-card"><div class="chart-title"><h3>Outcome Score</h3><span>0–100 · higher is better</span></div><div class="chart-rows" id="score-chart" role="img" aria-label="Outcome Score chart"></div><div class="chart-axis"><span>0</span><span>50</span><span>100</span></div></div><div class="chart-card"><div class="chart-title"><h3>Professional Pass</h3><span>Percent · higher is better</span></div><div class="chart-rows" id="pass-chart" role="img" aria-label="Professional Pass Rate chart"></div><div class="chart-axis"><span>0%</span><span>50%</span><span>100%</span></div></div></div>
           <div class="table-controls"><p>Compare evaluated configurations</p><label>Sort by <select id="sort-by"><option value="score">Outcome Score ↓</option><option value="pass">Professional Pass ↓</option><option value="delay">Execution time ↑</option><option value="cost">Cost ↑</option></select></label></div>
@@ -59,7 +59,7 @@
           <p class="evaluation-note"><strong>Pass is not average score.</strong> Professional Pass requires an Outcome Score of at least 85. Critical requirements are enforced through disqualifying hurdles: any triggered hurdle sets the score to zero and prevents a pass. Scores and pass rates are shown separately on a 0–100 scale.</p>
           
         </div>
-        <noscript><p>Interactive results require JavaScript. <a href="data/professionalbench-results.csv?v=20261014-paper39" download="professionalbench-results.csv">Read the complete CSV</a>.</p></noscript>
+        <noscript><p>Interactive results require JavaScript. <a href="data/professionalbench-results.csv?v=20261021-results" download="professionalbench-results.csv">Read the complete CSV</a>.</p></noscript>
       </div>
     </section>
 
@@ -135,7 +135,7 @@
   
   <dialog id="figure-dialog" class="figure-dialog" aria-labelledby="figure-dialog-title"><div class="dialog-header"><h2 id="figure-dialog-title">Paper figure</h2><button class="close-dialog" type="button" data-close="figure-dialog" aria-label="Close enlarged figure">×</button></div><div class="figure-tools"><div class="figure-zoom" role="group" aria-label="Figure zoom"><button type="button" id="figure-zoom-out" aria-label="Zoom out">−</button><output id="figure-zoom-value" aria-live="polite">100%</output><button type="button" id="figure-zoom-in" aria-label="Zoom in">+</button><button type="button" id="figure-zoom-fit">Fit</button></div><span id="figure-format-note">Scroll to explore details</span><a id="figure-original" href="assets/overview.svg" target="_blank" rel="noopener">Open original ↗</a></div><div class="figure-scroll" tabindex="0" aria-label="Enlarged figure; use zoom controls and scroll to inspect details"><div class="figure-canvas"><img id="figure-dialog-image" alt="Enlarged figure from the ProfessionalBench manuscript"></div></div></dialog>
 
-<script src="data/benchmark-data.js?v=20261014-paper-withdrawn"></script>
+<script src="data/benchmark-data.js?v=20261021-results"></script>
 <script src="app.js?v=20261014-paper-palette"></script>
 <script src="data/case-studies.js?v=20261014-paper-palette"></script>
 <script src="experience.js?v=20261014-larger-bubbles"></script>

@@ -32,19 +32,19 @@ window.PROFESSIONAL_BENCH = {
       "logo": "assets/logos/openai.svg",
       "results": {
         "finance": {
-          "score": 60.83,
+          "score": 60.82,
           "pass": 36.7,
           "delay": 5.38,
           "cost": 1.78
         },
         "legal": {
-          "score": 63.11,
+          "score": 63.18,
           "pass": 30.0,
           "delay": 13.32,
           "cost": 4.46
         },
         "healthcare": {
-          "score": 66.98,
+          "score": 66.91,
           "pass": 33.3,
           "delay": 6.58,
           "cost": 1.76
@@ -68,25 +68,25 @@ window.PROFESSIONAL_BENCH = {
       "logo": "assets/logos/anthropic.svg",
       "results": {
         "finance": {
-          "score": 63.57,
+          "score": 63.58,
           "pass": 33.3,
           "delay": 14.78,
           "cost": 2.68
         },
         "legal": {
-          "score": 60.74,
+          "score": 60.81,
           "pass": 26.7,
           "delay": 31.35,
           "cost": 4.49
         },
         "healthcare": {
-          "score": 64.37,
+          "score": 64.46,
           "pass": 36.7,
           "delay": 15.95,
           "cost": 2.86
         },
         "overall": {
-          "score": 62.89,
+          "score": 62.95,
           "pass": 32.2,
           "delay": 20.69,
           "cost": 3.34
@@ -104,25 +104,25 @@ window.PROFESSIONAL_BENCH = {
       "logo": "assets/logos/google-color.svg",
       "results": {
         "finance": {
-          "score": 42.1,
+          "score": 43.76,
           "pass": 13.3,
           "delay": 9.78,
           "cost": 0.81
         },
         "legal": {
-          "score": 46.53,
+          "score": 46.44,
           "pass": 10.0,
           "delay": 12.23,
           "cost": 0.84
         },
         "healthcare": {
-          "score": 51.14,
+          "score": 51.05,
           "pass": 16.7,
           "delay": 13.8,
           "cost": 0.71
         },
         "overall": {
-          "score": 46.59,
+          "score": 47.09,
           "pass": 13.3,
           "delay": 11.94,
           "cost": 0.79
@@ -146,13 +146,13 @@ window.PROFESSIONAL_BENCH = {
           "cost": 0.25
         },
         "legal": {
-          "score": 52.04,
+          "score": 51.96,
           "pass": 13.3,
           "delay": 30.93,
           "cost": 0.79
         },
         "healthcare": {
-          "score": 55.05,
+          "score": 55.13,
           "pass": 23.3,
           "delay": 11.1,
           "cost": 0.26
@@ -182,19 +182,19 @@ window.PROFESSIONAL_BENCH = {
           "cost": 0.49
         },
         "legal": {
-          "score": 45.14,
+          "score": 45.17,
           "pass": 6.7,
           "delay": 10.67,
           "cost": 0.49
         },
         "healthcare": {
-          "score": 49.71,
+          "score": 49.62,
           "pass": 20.0,
           "delay": 9.88,
           "cost": 0.4
         },
         "overall": {
-          "score": 48.34,
+          "score": 48.32,
           "pass": 12.2,
           "delay": 11.22,
           "cost": 0.46
@@ -212,26 +212,26 @@ window.PROFESSIONAL_BENCH = {
       "logo": "assets/logos/qwen-color.svg",
       "results": {
         "finance": {
-          "score": 53.88,
+          "score": 53.87,
           "pass": 26.7,
           "delay": 51.4,
           "cost": 2.64
         },
         "legal": {
-          "score": 42.47,
-          "pass": 6.7,
+          "score": 42.41,
+          "pass": 10.0,
           "delay": 63.33,
           "cost": 2.11
         },
         "healthcare": {
-          "score": 58.82,
+          "score": 58.92,
           "pass": 23.3,
           "delay": 27.53,
           "cost": 1.43
         },
         "overall": {
-          "score": 51.72,
-          "pass": 18.9,
+          "score": 51.73,
+          "pass": 20.0,
           "delay": 47.42,
           "cost": 2.06
         }
@@ -248,25 +248,25 @@ window.PROFESSIONAL_BENCH = {
       "logo": "assets/logos/moonshot.svg",
       "results": {
         "finance": {
-          "score": 57.82,
+          "score": 57.78,
           "pass": 20.0,
           "delay": 14.9,
           "cost": 1.43
         },
         "legal": {
-          "score": 53.34,
+          "score": 53.42,
           "pass": 20.0,
           "delay": 38.68,
           "cost": 6.37
         },
         "healthcare": {
-          "score": 57.51,
+          "score": 57.58,
           "pass": 16.7,
           "delay": 12.58,
           "cost": 0.98
         },
         "overall": {
-          "score": 56.22,
+          "score": 56.26,
           "pass": 18.9,
           "delay": 22.05,
           "cost": 2.93
