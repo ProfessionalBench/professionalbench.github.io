@@ -16,7 +16,7 @@
   // Only serve locally bundled assets in the showcase viewer, never arbitrary navigation URLs.
   const localPath = value => typeof value === 'string' && /^(?:\.\/)?(?:assets|cases)\/[a-zA-Z0-9_./%\-]+$/.test(value) && !value.includes('..') ? value : null;
   const domainNames = {overall:'Overall', finance:'Finance', legal:'Law', healthcare:'Healthcare'};
-  const state = {domain:'overall', sort:'score', compression:'close', caseId:null, caseTab:'task'};
+  const state = {domain:'overall', sort:'score', reverse:false, caseId:null, caseTab:'task'};
   const icons = {
     finance: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h18M4 20h16M2 22h20M4 9l8-6 8 6M6 12v6M10 12v6M14 12v6M18 12v6"/></svg>',
     legal: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v17M7 22h10M5 7h14M12 3l1 2-1 2-1-2zM5 7l-3 8h6L5 7zm14 0-3 8h6l-3-8zM2 15c1 3 5 3 6 0M16 15c1 3 5 3 6 0"/></svg>',
@@ -43,41 +43,257 @@
     }).join('');
     target.setAttribute('aria-label', `${domainNames[state.domain]} ${metric==='pass'?'Professional Pass Rate':'Outcome Score'}: ${sorted.map(m => `${m.name} ${number(m.results[state.domain][metric],metric==='pass'?1:2)}${metric==='pass'?' percent':''}`).join('; ')}`);
   }
-  function renderBoard() {
-    setSelected($$('[data-domain]'), 'domain', state.domain);
-    $('#scope-label').textContent = state.domain==='overall' ? '90 tasks · all three domains' : `30 tasks · ${domainNames[state.domain]}`;
-    renderChart('score', $('#score-chart'));
-    renderChart('pass', $('#pass-chart'));
-    const models = sortModels(state.domain, state.sort);
-    const bestScore = Math.max(...models.map(m=>m.results[state.domain].score));
-    const bestPass = Math.max(...models.map(m=>m.results[state.domain].pass));
-    let prev, rank=1;
-    $('#leaderboard-body').innerHTML=models.map((m,i)=>{
-      const r=m.results[state.domain];
-      if(i===0 || r[state.sort]!==prev)rank=i+1;
-      prev=r[state.sort];
-      return `<tr><td><span class="table-rank">${String(rank).padStart(2,'0')}</span></td><td><div class="table-model">${mark(m)}<span><strong>${escape(m.name)}</strong><small>${escape(m.harness)} · ${escape(m.harnessVersion)}</small></span></div></td><td class="${r.score===bestScore?'best':''}">${number(r.score,2)}</td><td class="${r.pass===bestPass?'best':''}">${number(r.pass,1)}%</td><td>${number(r.delay,2)}</td><td>$${number(r.cost,2)}</td></tr>`;
-    }).join('');
-    const headers=$$('.leaderboard-table th');
-    headers.forEach(h=>h.removeAttribute('aria-sort'));
-    headers[{score:2,pass:3,delay:4,cost:5}[state.sort]].setAttribute('aria-sort', ['delay','cost'].includes(state.sort)?'ascending':'descending');
-    $('.leaderboard-table caption').textContent=`${domainNames[state.domain]} results; sorted by ${state.sort}. Manuscript snapshot ${D.meta.manuscriptDate}.`;
+
+  // Both orientations read the same Table 3 records. Keep scales fixed when
+  // switching domains so the bars remain comparable.
+  const metrics=['score','pass','delay','cost'];
+  const cohorts=['overall','finance','legal','healthcare'];
+  const measurements=['Outcome Score','Pass Rate','Time / task','Cost / task'];
+  const scale={score:100,pass:100};
+  for(const key of ['delay','cost']){
+    scale[key]=Math.max(...D.models.flatMap(m=>cohorts.map(d=>m.results[d][key])));
   }
-  function renderDomains() {
-    $('#domain-grid').innerHTML=D.domains.map(d=>`<article class="domain-card ${escape(d.class)}"><div class="domain-card-header"><span class="domain-icon" aria-hidden="true">${icons[d.id]||''}</span><h3>${escape(d.name)}</h3></div><div class="domain-body"><div class="domain-tasks">${d.tasks}<small>validated tasks</small></div><p>${escape(d.description)}</p><div class="domain-detail-grid"><div><strong>${d.subdomains}</strong><span>subdomains</span></div><div><strong>${d.units}</strong><span>professional units</span></div><div><strong>${d.workflows}</strong><span>anchor workflows</span></div></div><div class="domain-share-track" aria-hidden="true"><span style="width:${percent(d.tasks/D.stats.tasks*100)}%"></span></div><div class="domain-share-label">${number(d.tasks/D.stats.tasks*100,1)}% of the full task collection</div></div></article>`).join('');
+  const lower=key=>key==='delay'||key==='cost';
+  const valueText=(key,v)=>({score:number(v,2),pass:number(v,1)+'%',delay:number(v,2)+' min',cost:'$'+number(v,2)})[key];
+  const symbols=[
+    'M4 20h16M6 16v-4m6 4V5m6 11V8',
+    'M21 12a9 9 0 1 1-9-9 9 9 0 0 1 9 9ZM8 12l3 3 5-6',
+    'M21 12a9 9 0 1 1-9-9 9 9 0 0 1 9 9ZM12 7v5l4 2',
+    'M12 2v20M17 7c0-4-10-4-10 .8 0 5.2 10 2.7 10 8 0 4.4-10 4.4-10 .4'
+  ];
+  const signs=symbols.map(d=>`<svg viewBox="0 0 24 24" class="glyph" aria-hidden="true"><path d="${d}"/></svg>`);
+  const modelButton=m=>`<button class="rank-model" data-agent="${m.id}" aria-label="Compare ${escape(m.name)} with another agent">
+    ${mark(m)}<span>${escape(m.name)}<small>${escape(m.harness)}</small></span>
+    </button>`;
+
+  function updateRows(body,html){
+    const move=body.offsetHeight && body.animate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const positions=move ? new Map([...body.rows].map(row=>[row.dataset.id,row.offsetTop])) : null;
+    body.innerHTML=html;
+    if(!move)return;
+    for(const row of body.rows){
+      const dy=positions.get(row.dataset.id)-row.offsetTop;
+      if(dy)row.animate([{transform:`translateY(${dy}px)`},{transform:'translateY(0)'}],
+        {duration:430,easing:'cubic-bezier(.2,.75,.2,1)'});
+    }
   }
-  function renderCompression() {
-    $('#compression-bars').innerHTML=D.compression.map(c=>`<div class="compression-row"><span>${escape(c.name)}</span><div class="compression-track" aria-hidden="true"><i style="width:${percent(c.gain/10*100)}%;background:${color(c.color)}"></i></div><b>+${number(c.gain,2)}</b></div>`).join('');
-    $('#compression-bars').setAttribute('aria-label',D.compression.map(c=>`${c.name}: plus ${number(c.gain,2)} Outcome Score points`).join('; '));
-    const c=D.compression.find(c=>c.id===state.compression);
-    setSelected($$('[data-compression]'),'compression',state.compression);
-    $('#intervention-detail').innerHTML=`<h3>${escape(c.name)}</h3><p>${escape(c.support)}</p><div class="intervention-impact"><strong style="color:${color(c.color)}">${number(c.rate,1)}%</strong><span>of all matched pairs change<br>from Not Passed to Passed</span></div><p>${c.failToPass} of 90 task–model pairs. No Pass-to-Fail transitions were observed in this sample.</p><div class="acceptance-transition"><span>Pooled Professional Pass</span><span>12.2%</span><span aria-hidden="true">→</span><strong>${number(c.pooledPass,1)}%</strong></div>`;
+
+  const cross={metric:'score', domain:'overall', reverse:false};
+  function renderBoard(){
+    const across=state.view==='across';
+    const domain=across?cross.domain:state.domain;
+    const sort=across?cross.metric:state.sort;
+    const reverse=across?cross.reverse:state.reverse;
+    const direction=lower(sort)!==reverse?'ascending':'descending';
+    const list=$('#rank-list');
+    const second=across?cohorts.indexOf(domain)>1:lower(sort);
+    list.classList.toggle('show-cost',second);
+    list.classList.toggle('by-metric',across);
+    $('.swap-columns').textContent=across ?
+      (second?'Show overall and finance ⇄':'Show law and healthcare ⇄'):
+      (second?'Show scores and pass rates ⇄':'Show time and cost per task ⇄');
+    const count=across||domain==='overall'?D.meta.evaluationTasks:D.meta.tasksPerDomain;
+    $('#scope-label').textContent=`${D.models.length} agents · ${count} tasks · ${across||domain==='overall'?'3 domains':domainNames[domain]}`;
+    const legend=across?measurements[metrics.indexOf(sort)]:domainNames[domain];
+    $('#sort-note').textContent=across?
+      `${legend} · ${lower(sort)?'Lower':'Higher'} is better`:'Score & pass rate ↑  ·  Time & cost ↓';
+    if(!across){
+      renderChart('score',$('#score-chart'));
+      renderChart('pass',$('#pass-chart'));
+    }
+    const fields=metrics.map((m,i)=>({key:across?sort:m,cohort:across?cohorts[i]:domain}));
+    const title=['<span class="long-unit">Outcome </span>Score','Pass<span class="long-unit"> Rate</span>',
+      'Time<span class="long-unit"> / task</span>','Cost<span class="long-unit"> / task</span>'];
+    $$('.rankings thead button').forEach((button,i)=>{
+      const {key,cohort}=fields[i], active=key===sort && domain===cohort;
+      const th=button.parentElement;
+      const column=across?domainNames[cohort]:measurements[i];
+      button.dataset.sort=across?cohort:key;
+      button.setAttribute('aria-label',`Sort by ${column}`);
+      const header=cohort==='healthcare'?'Health<span class="care-suffix">care</span>':column;
+      button.innerHTML=`${across?header:signs[i]+title[i]}<span aria-hidden="true"></span>`;
+      th.dataset.tone=key;
+      if(active)th.setAttribute('aria-sort',direction);
+      else th.removeAttribute('aria-sort');
+    });
+    const models=sortModels(domain,sort);
+    const ranks=new Map();
+    models.forEach(({results},i)=>{
+      const value=results[domain][sort];
+      if(!ranks.has(value))ranks.set(value,i+1);
+    });
+    if(reverse)models.reverse();
+    updateRows($('#leaderboard-body'),models.map(model=>{
+      const rank=ranks.get(model.results[domain][sort]);
+      const cells=fields.map(({key,cohort})=>{
+        const v=model.results[cohort][key];
+        const active=key===sort&&domain===cohort;
+        return `<td data-tone="${key}" class="${active?'in-order':''}">
+          <div class="metric"><span aria-hidden="true"><i style="width:${percent(v*100/scale[key])}%"></i></span>
+          <b>${valueText(key,v)}</b></div></td>`;
+      });
+      return `<tr data-id="${model.id}"><td><span class="place" data-place="${rank}">${String(rank).padStart(2,'0')}</span></td>
+        <th scope="row">${modelButton(model)}</th>${cells.join('')}</tr>`;
+    }).join(''));
+    $('.rankings caption').textContent=`${legend} results, ${domainNames[domain]} ${sort} ${direction}.`;
   }
-  function renderFailures() {
-    $('#failure-stack').innerHTML=D.failures.map(f=>`<span style="width:${percent(f.value)}%;background:${color(f.color)}" title="${escape(f.name)}: ${number(f.value,1)}%"></span>`).join('');
-    $('#failure-stack').setAttribute('aria-label',D.failures.map(f=>`${f.name} ${number(f.value,1)} percent`).join('; '));
-    $('#failure-legend').innerHTML=D.failures.map(f=>`<span><span><i style="background:${color(f.color)}" aria-hidden="true"></i>${escape(f.name)}</span><strong>${number(f.value,1)}%</strong></span>`).join('');
+
+
+  // Each dot is one task count. Position carries no ordering or identity.
+  function setupFindings(){
+    const {gpt,claude,kimi,qwen}=Object.fromEntries(D.models.map(m=>[m.id,m]));
+    const row=(model,domain='overall')=>({
+      name:model.name, logo:mark(model), ...model.results[domain]
+    });
+    const n=D.meta.evaluationTasks, financeN=D.meta.tasksPerDomain;
+    const a=gpt.results.overall, b=claude.results.overall;
+    const fa=gpt.results.finance, fb=claude.results.finance;
+    const close=D.compression.find(item=>item.id==='close');
+    const passed=(r,total=n)=>Math.round(r.pass*total/100);
+    const trialN=D.matched.tasksPerDomain*D.domains.length*D.matched.agents.length;
+    const stories={
+      'insight-speed': {
+        title:'Overall', total:n, rows:[row(gpt),row(claude)],
+        text:`Only ${number(a.score-b.score,2)} points separated the two leaders. ${claude.name} took ${number(b.delay/a.delay,2)} times as long per task as ${gpt.name}.`,
+        link:'#efficiency',action:'Explore time and cost ↓'
+      },
+      'insight-finance': {
+        title:'Finance', total:financeN, rows:[row(gpt,'finance'),row(claude,'finance')],
+        text:`${claude.name} scored ${number(fb.score-fa.score,2)} points higher in finance. Both agents passed ${passed(fa,financeN)} of ${financeN} tasks.`,
+        link:'#leaderboard',action:'Compare finance results ↑'
+      },
+      'insight-passes': {
+        title:'Overall', total:n, rows:[row(kimi),row(qwen)],
+        text:`${kimi.name} scored ${number(kimi.results.overall.score-qwen.results.overall.score,2)} points higher on average, yet passed ${passed(kimi.results.overall)} tasks to ${qwen.name}’s ${passed(qwen.results.overall)}. Partial credit lifts the average even when a task falls short of the pass threshold.`,
+        link:'#leaderboard',action:'Rank agents by pass rate ↑'
+      },
+      'insight-checks': {
+        title:'Verification support', total:trialN,
+        rows:[{name:'Independent',pass:D.meta.independentPass},{name:'With checks',pass:close.pooledPass}],
+        text:`In a separate experiment on 30 tasks and three agents, verification aids raised the pooled pass rate from ${number(D.meta.independentPass,1)}% to ${number(close.pooledPass,1)}%. With the same grading rules, ${close.failToPass} more runs passed.`,
+        link:'#interventions',action:'Explore the experiment ↓'
+      }
+    };
+    const buttons=$$('.insight-choices button');
+    function show(button){
+      const data=stories[button.getAttribute('aria-controls')];
+      for(const item of buttons){
+        const selected=item===button;
+        item.setAttribute('aria-expanded',String(selected));
+        item.setAttribute('aria-disabled',String(selected));
+        document.getElementById(item.getAttribute('aria-controls')).hidden=!selected;
+      }
+      const experiment=data.rows[0].score===undefined;
+      const panel=(r,index)=>{
+        const count=passed(r,data.total);
+        const dots=Array.from({length:data.total},(_,i)=>
+          `<i${i<count?` class="filled" style="--i:${i}"`:''}></i>`).join('');
+        const metric=(label,value,key)=>{
+          let scale='';
+          if(key){
+            const limit=key==='score'?100:Math.max(...data.rows.map(item=>item[key]));
+            scale=` class="meter" style="--width:${100*r[key]/limit}%"`;
+          }
+          return `<div${scale}><dt>${label}</dt><dd>${value}</dd></div>`;
+        };
+        return `<section class="comparison">
+          <h4>${r.logo||''}${escape(r.name)}</h4>
+          <div class="pass-lead"><strong>${number(r.pass,1)}<small>%</small></strong><span>pass rate</span></div>
+          <div class="pass-field" aria-hidden="true">${dots}</div>
+          <p><b>${count}</b> of ${data.total} ${experiment?'runs':'tasks'} passed</p>
+          <dl>${experiment?
+            metric('Score gain',index?'+'+number(close.gain,2):'Baseline')+metric('New passes',index?'+'+close.failToPass:'—'):
+            metric('Outcome Score',number(r.score,2),'score')+metric('Time per task',number(r.delay,2)+' min','delay')+metric('Cost per task','$'+number(r.cost,2),'cost')}
+          </dl></section>`;
+      };
+      $('#insight-figure').innerHTML=`<figcaption>${data.title}<span>${data.total} ${experiment?'matched pairs':'tasks per agent'}</span></figcaption>
+        <div class="score-pair">${data.rows.map(panel).join('')}</div>
+        <div class="score-foot"><span>Each dot represents one ${experiment?'run':'task'}</span><a class="chapter-link" href="${data.link}">${data.action}</a></div>`;
+    }
+    for(const button of buttons){
+      const key=button.getAttribute('aria-controls');
+      document.getElementById(key).textContent=stories[key].text;
+      button.addEventListener('click',()=>{if(button.getAttribute('aria-expanded')!=='true')show(button);});
+    }
+    show(buttons[0]);
   }
+
+  function renderDomains(){
+    // Every level denotes a different unit, so the counts are labels, not areas.
+    const pyramid=id=>{
+      const gradient=`prism-${id}`;
+      const layers=Array.from({length:4},(_,i)=>{
+        const top=5+i*47, bottom=top+37, neck=i*19, base=neck+18;
+        const left=82-base, right=82+base, lip=top+neck*.34, tip=bottom+base*.34;
+        const y=26+i*52;
+        return `<g style="--layer:${i}">
+          <path d="M${82-neck} ${top} L82 ${top-neck*.26} ${82+neck} ${top} 82 ${lip}Z" fill="var(--ledge)"/>
+          <path d="M82 ${lip} L${82-neck} ${top} ${left} ${bottom} 82 ${tip}Z" fill="url(#${gradient})"/>
+          <path d="M82 ${lip} L${82+neck} ${top} ${right} ${bottom} 82 ${tip}Z" fill="url(#${gradient}-shade)"/>
+          <path d="M82 ${lip} V${tip}" stroke="#fff" opacity=".48"/>
+          <path d="M${90+neck} ${y}H175" stroke="currentColor" opacity=".65" stroke-width="1.4"/>
+          <circle cx="175" cy="${y}" r="4.6" fill="currentColor" stroke="#fff" stroke-width="2"/>
+        </g>`;
+      });
+      return `<svg class="pyramid" viewBox="0 0 181 208" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="${gradient}" gradientUnits="userSpaceOnUse" x1="82" y1="0" x2="45" y2="208">
+            <stop stop-color="var(--shine)"/><stop offset="1" stop-color="var(--base)"/>
+          </linearGradient>
+          <linearGradient id="${gradient}-shade" gradientUnits="userSpaceOnUse" x1="128" y1="20" x2="94" y2="198">
+            <stop stop-color="var(--base)"/><stop offset="1" stop-color="var(--tone)"/>
+          </linearGradient>
+        </defs>
+        <ellipse cx="82" cy="187" rx="69" ry="9" fill="currentColor" opacity=".14"/>
+        ${layers.reverse().join('')}
+      </svg>`;
+    };
+    const branch=(value,label)=>`<span class="tree-node"><b>${value}</b><span>${label}</span></span>`;
+    $('#domain-grid').innerHTML=D.domains.map(d=>`
+      <button type="button" data-collection="${d.id}" aria-haspopup="dialog" class="tree-branch">
+        <span class="branch-name">${icons[d.id]} ${d.name}</span>
+        <span class="tree-children">
+          <svg viewBox="0 0 100 24" preserveAspectRatio="none" class="branch-join" aria-hidden="true">
+            <path d="M100 0 C100 18 0 6 0 24" vector-effect="non-scaling-stroke"/>
+          </svg>
+          ${pyramid(d.id)}
+          ${branch(d.subdomains,'subdomains')}
+          ${branch(d.units,'professional units')}
+          ${branch(d.workflows,'anchor workflows')}
+          <span class="tree-node tree-leaf"><b>${d.tasks}</b><span>tasks <em>${number(d.tasks/D.stats.tasks*100,1)}%</em></span></span>
+        </span>
+        <span class="branch-open">Explore ${d.name.toLowerCase()} <span aria-hidden="true">↗</span></span>
+      </button>`).join('');
+  }
+
+  function showCollection(key){
+    const {stats,domains,meta}=D;
+    const table=(headers,rows)=>`<div class="detail-table"><table><thead><tr>${headers.map(h=>`<th scope="col">${h}</th>`).join('')}</tr></thead>
+      <tbody>${rows.map(([name,...values])=>`<tr><th scope="row">${escape(name)}</th>${values.map(v=>`<td>${v.toLocaleString('en-US')}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+    const domain=domains.find(d=>d.id===key);
+    let title,body;
+    if(domain){
+      title=domain.name+' subdomains';
+      body=`<p>${domain.description} The ${domain.tasks} validated tasks cover ${domain.workflows} distinct anchor workflows.</p>`+
+        table(['Subdomain','Professional units','Anchor workflows'],domain.branches.map(d=>[d.name,d.units,d.workflows]));
+    }else if(key==='files'){
+      title='Files and deliverables';
+      body=`<p>${stats.inputs.toLocaleString('en-US')} input files and ${stats.deliverables.toLocaleString('en-US')} required deliverables across ${stats.tasks} tasks. Each task starts with ${number(stats.inputs/stats.tasks,1)} files on average.</p>`+
+        table(['Domain','Input files','Deliverables','Rubric items'],domains.map(d=>[d.name,d.inputs,d.deliverables,d.rubrics]))+
+        '<p>File formats include PDF, DOCX, XLSX and Markdown (MD).</p>';
+    }else{
+      title='Leaderboard subset';
+      const coverage=key=>domains.reduce((total,d)=>total+d.coverage[key],0);
+      body=`<p>The ${meta.evaluationTasks} tasks on the leaderboard cover ${coverage('subdomains')} subdomains and ${coverage('units')} professional units. Experts selected ${meta.tasksPerDomain} tasks per domain.</p>`+
+        table(['Domain','Tasks','Subdomains','Units'],domains.map(d=>[d.name,meta.tasksPerDomain+' / '+d.tasks,d.coverage.subdomains+' / '+d.subdomains,d.coverage.units+' / '+d.units]))+
+        '<p>Each cell gives the selected count followed by the full collection count.</p>';
+    }
+    $('#collection-title').textContent=title;
+    $('#collection-details').innerHTML=body;
+    openDialog('collection-dialog');
+    $('#collection-dialog').scrollTop=0;
+  }
+
   function openDialog(id) {
     const dlg=document.getElementById(id);
     dlg.showModal();document.body.style.overflow='hidden';
@@ -118,8 +334,16 @@
   }
   document.addEventListener('click',e=>{
     const target=e.target.closest('button,a');if(!target)return;
-    if(target.dataset.domain){state.domain=target.dataset.domain;renderBoard();}
-    if(target.dataset.compression){state.compression=target.dataset.compression;renderCompression();}
+    if (target.dataset.domain) {
+      state.domain = target.dataset.domain;
+      setView($('#metric-charts').hidden ? 'table' : 'chart');
+    }
+    if (target.matches('#insight-figure a[href="#leaderboard"]')) {
+      const finance = !$('#insight-finance').hidden;
+      Object.assign(state, {domain: finance ? 'finance' : 'overall', sort: finance ? 'score' : 'pass', reverse: false});
+      setView('table');
+    }
+    if(target.dataset.collection)showCollection(target.dataset.collection);
     if(target.dataset.close){document.getElementById(target.dataset.close).close();}
     if(target.dataset.figure){
       $('#figure-dialog-title').textContent=target.dataset.figureTitle||'Paper figure';
@@ -131,14 +355,208 @@
       openDialog('figure-dialog');
       zoomFigure(0,true);
     }
-    if(target.closest('#navigation')){
-      $('#navigation').classList.remove('is-open');$('.nav-toggle').setAttribute('aria-expanded','false');
+  });
+
+  $('.rankings thead').addEventListener('click',e=>{
+    const button=e.target.closest('[data-sort]');
+    if(!button)return;
+    const key=button.dataset.sort;
+    if(state.view==='across'){
+      cross.reverse=cross.domain===key&&!cross.reverse;
+      cross.domain=key;
+    }else{
+      state.reverse=state.sort===key&&!state.reverse;
+      state.sort=key;
+    }
+    renderBoard();
+  });
+  $('.swap-columns').addEventListener('click',()=>{
+    const second=$('#rank-list').classList.contains('show-cost');
+    if(state.view==='across')Object.assign(cross,{domain:second?'overall':'legal',reverse:false});
+    else Object.assign(state,{sort:second?'score':'delay',reverse:false});
+    renderBoard();
+  });
+
+  // Table 3, with a sortable column for each metric in each domain.
+  const domains = ['finance', 'legal', 'healthcare', 'overall'];
+  const columns = [
+    ['score', 'Score', 'Outcome Score', 2],
+    ['pass', 'Pass', 'Professional Pass Rate, percent', 1],
+    ['delay', 'Time', 'Minutes per task', 2],
+    ['cost', 'Cost', 'USD per task', 2]
+  ];
+  const matrix = {domain:'overall', sort:'score', reverse:false};
+  const table = $('#matrix');
+  const titles = domains.map(d =>
+    `<th scope="colgroup" colspan="4" class="cell-${d}">${domainNames[d]}</th>`);
+  const headerCells = domains.map(d => columns.map(([metric,short,title]) => `
+    <th scope="col" class="cell-${d}">
+      <button data-order="${metric}" data-group="${d}" title="${title}" aria-label="${domainNames[d]} · ${title}">
+        ${short}${metric==='pass'?' %':''}
+      </button>
+    </th>`).join(''));
+  $('thead',table).innerHTML = `
+    <tr><th scope="col" rowspan="2">Model / Harness</th>${titles.join('')}</tr>
+    <tr>${headerCells.join('')}</tr>`;
+
+  function renderMatrix() {
+    const {domain,sort,reverse} = matrix;
+    const models = sortModels(domain,sort);
+    if (reverse) models.reverse();
+    const distinct = {};
+    for (const d of domains) {
+      for (const key of ['score','pass']) {
+        const values = models.map(m => m.results[d][key]);
+        distinct[d+key] = [...new Set(values)].sort((a,b)=>b-a);
+      }
+    }
+    const direction = ['delay','cost'].includes(sort) !== reverse ? 'ascending' : 'descending';
+    for (const button of $$('[data-order]',table)) {
+      const active = button.dataset.order===sort && button.dataset.group===domain;
+      if (active) button.parentElement.setAttribute('aria-sort',direction);
+      else button.parentElement.removeAttribute('aria-sort');
+    }
+    updateRows($('tbody',table),models.map(m => {
+      const groups = domains.map(d => columns.map(([key,,,digits]) => {
+        const val = m.results[d][key];
+        const rank = distinct[d+key]?.indexOf(val);
+        const highlight = rank===0?'first':rank===1?'second':'';
+        return `<td class="cell-${d} ${highlight}">${number(val,digits)}</td>`;
+      }).join(''));
+      return `<tr data-id="${m.id}"><th scope="row">${modelButton(m)}</th>${groups.join('')}</tr>`;
+    }).join(''));
+  }
+  table.addEventListener('click', e => {
+    const button = e.target.closest('[data-order]');
+    if (!button) return;
+    const {order,group} = button.dataset;
+    matrix.reverse = matrix.domain===group && matrix.sort===order && !matrix.reverse;
+    matrix.domain = group;
+    matrix.sort = order;
+    renderMatrix();
+  });
+
+  function setView(view){
+    state.view=view;
+    const full=view==='matrix', across=view==='across';
+    const mode=full?'matrix':across?'metric':'domain';
+    setSelected($$('[data-mode]'),'mode',mode);
+    setSelected($$('[data-view]'),'view',view==='chart'?'chart':'table');
+    setSelected($$('[data-domain]'),'domain',state.domain);
+    setSelected($$('[data-metric]'),'metric',cross.metric);
+    $('#domain-picker').hidden=mode!=='domain';
+    $('#metric-picker').hidden=!across;
+    $('.matrix-hint').hidden=!full;
+    $('.switch-view').hidden=mode!=='domain';
+    $('#all-results').hidden=!full;
+    $('#rank-list').hidden=full||view==='chart';
+    $('#metric-charts').hidden=view!=='chart';
+    if(full){
+      $('#scope-label').textContent=`${D.models.length} agents · ${D.meta.evaluationTasks} tasks · 3 domains`;
+      $('#sort-note').textContent='Score & pass rate ↑  ·  Time & cost ↓';
+      renderMatrix();
+    }else renderBoard();
+  }
+  $$('[data-mode]').forEach(b=>b.addEventListener('click',()=>{
+    setView({matrix:'matrix',metric:'across',domain:'table'}[b.dataset.mode]);
+  }));
+  $$('[data-metric]').forEach(b=>b.addEventListener('click',()=>{
+    Object.assign(cross,{metric:b.dataset.metric,reverse:false});
+    setView('across');
+  }));
+  $$('[data-view]').forEach(button=>button.addEventListener('click',()=>setView(button.dataset.view)));
+
+  // A direct, two-agent comparison uses identical units and thresholds to the table.
+  const selects=[$('#agent-left'),$('#agent-right')];
+  const compareDomain=$('#compare-picker');
+  let comparing='overall';
+  compareDomain.innerHTML=cohorts.map(d=>`<button data-cohort="${d}">${domainNames[d]}</button>`).join('');
+  function renderPair(){
+    setSelected($$('[data-cohort]'),'cohort',comparing);
+    const [a,b]=selects.map((s,i)=>{
+      for(const item of s.options)item.disabled=item.value===selects[1-i].value;
+      const m=D.models.find(m=>m.id===s.value);
+      $(i?'#mark-right':'#mark-left').innerHTML=mark(m);
+      return m.results[comparing];
+    });
+    $('#comparison-data').innerHTML=metrics.map((key,i)=>{
+      const favorable=lower(key)?Math.min(a[key],b[key]):Math.max(a[key],b[key]);
+      const v=[a[key],b[key]];
+      const cells=v.map((value,j)=>`<div class="pair-value ${v[0]!==v[1]&&value===favorable?'best':''}">${valueText(key,value)}
+        <span><i style="width:${percent(value*100/scale[key])}%"></i></span></div>`);
+      const delta=Math.abs(v[0]-v[1]);
+      const diff=key==='pass'?number(delta,1)+' pp':valueText(key,delta);
+      return `<div class="pair-row" data-tone="${key}">${cells[0]}<div>${measurements[i]}
+        <small>${delta?'Gap '+diff:'Tie'}</small></div>${cells[1]}</div>`;
+    }).join('')+`<p>${domainNames[comparing]} · ${comparing==='overall'?D.meta.evaluationTasks:D.meta.tasksPerDomain} tasks per agent. The stronger result is highlighted. Pass rate gaps are in percentage points.</p>`;
+  }
+  for(const select of selects){
+    select.innerHTML=D.models.map(m=>`<option value="${m.id}">${escape(m.name)}</option>`).join('');
+    select.addEventListener('change',renderPair);
+  }
+  compareDomain.addEventListener('click',e=>{
+    if(!e.target.dataset.cohort)return;
+    comparing=e.target.dataset.cohort;
+    renderPair();
+  });
+  $('#leaderboard').addEventListener('click',e=>{
+    const b=e.target.closest('[data-agent],#compare-agents');
+    if(!b)return;
+    const current=state.view==='across'?cross:state.view==='matrix'?matrix:state;
+    comparing=current.domain;
+    const order=sortModels(comparing,current.sort||current.metric);
+    selects[0].value=b.dataset.agent || order[0].id;
+    selects[1].value=order.find(m=>m.id!==selects[0].value).id;
+    renderPair();
+    openDialog('compare-dialog');
+  });
+
+
+  const nav = $('#navigation');
+  const menu = $('.menu-trigger');
+  function setMenu(open) {
+    nav.classList.toggle('is-open', open);
+    menu.setAttribute('aria-expanded', String(open));
+  }
+  menu.addEventListener('click', () => setMenu(!nav.classList.contains('is-open')));
+  document.addEventListener('click', e => {
+    if (!menu.contains(e.target)) setMenu(false);
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && nav.classList.contains('is-open')) {
+      setMenu(false);
+      menu.focus();
     }
   });
-  $('#sort-by').addEventListener('change',e=>{state.sort=e.target.value;renderBoard();});
-  $('.nav-toggle').addEventListener('click',()=>{
-    const open=$('#navigation').classList.toggle('is-open');$('.nav-toggle').setAttribute('aria-expanded',String(open));
-  });
+  const links = $$('#navigation a');
+  const contents = $('#contents');
+  const landmarks = $$('a',contents).map(link=>({
+    link, target: $(link.hash), chapter: link.parentElement.firstElementChild.hash
+  }));
+  let lastSection;
+  function markSection() {
+    const line = $('.masthead').offsetHeight + 46;
+    const active = landmarks.findLast(({target}) => target.getBoundingClientRect().top <= line);
+    if (active === lastSection) return;
+    lastSection = active;
+    for (const link of links) {
+      if (link.hash === active?.chapter) link.setAttribute('aria-current','location');
+      else link.removeAttribute('aria-current');
+    }
+    for (const item of landmarks) {
+      if (item === active) item.link.setAttribute('aria-current','location');
+      else item.link.removeAttribute('aria-current');
+    }
+    if (!active || !contents.clientHeight) return;
+    const top = active.link.offsetTop;
+    const bottom = top + active.link.offsetHeight;
+    if (top < contents.scrollTop || bottom > contents.scrollTop + contents.clientHeight) {
+      contents.scrollTop = top - contents.clientHeight / 2;
+    }
+  }
+  window.addEventListener('scroll',markSection,{passive:true});
+  window.addEventListener('resize',markSection);
+  if ('ResizeObserver' in window) new ResizeObserver(markSection).observe($('.report-body'));
   $('#copy-citation').addEventListener('click',copyCitation);
   $$('dialog').forEach(dlg=>{
     dlg.addEventListener('close',()=>{
@@ -149,14 +567,8 @@
       if(e.target===dlg && (e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))dlg.close();
     });
   });
-  // Active navigation is decorative; all anchors still work without it.
-  if('IntersectionObserver' in window){
-    const navLinks=$$('#navigation a');
-    const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{
-      if(entry.isIntersecting)navLinks.forEach(a=>a.classList.toggle('active',a.hash==='#'+entry.target.id));
-    }),{rootMargin:'-15% 0px -65% 0px',threshold:0});
-    navLinks.forEach(a=>{const section=$(a.hash);if(section)observer.observe(section);});
-  }
-  renderBoard();renderDomains();renderCompression();renderFailures();
+  setView('table');
+  renderDomains();
+  setupFindings();
+  markSection();
 })();
-

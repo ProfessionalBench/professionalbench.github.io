@@ -1,13 +1,20 @@
 ProfessionalBench website assets
 
 Manuscript and figures
-- Current manuscript supplied by the project owner: humanlaya_professionalbench (39).pdf, dated October 14, 2026. The bundled PDF preserves the supplied bytes (SHA-256: 1bd93e78482cdf61fb6e387e1b8e42dfb81363d99f11d789d7c71b78a890d18e).
-- Figures 1, 2, and 4–14 are displayed on the site (13 figures). The complete manuscript includes Figures 1–17; Figure 3 is omitted from the page to avoid repeating the interactive efficiency chart.
-- All 13 displayed figures use SVG vector paths extracted from the previously supplied (35) manuscript with Poppler. Every corresponding figure page was verified pixel-identical against (39), so these SVGs remain current. No displayed SVG contains an embedded raster image.
+- The three layered pyramids use the site's collection counts. Their tiers identify levels of the task hierarchy. The efficiency chart reuses the model logos from assets/logos.
+- All three charts in Full recordings use archived scores from cases/manifest.json. The recordings, files and grading notes belong to the corresponding archived runs. Model logos are shared with the leaderboard.
+- The project owner supplied the revised ProfessionalBench manuscript. Its Tables 3 and 4 are the source for the main results and paired experiment. The manuscript itself is excluded from the site.
+- The site displays Figures 1, 2, 4–14, 19 and 20. Figures 4, 6, 13, 14, 19 and 20 are SVG extracts of the revised manuscript. Figure 2 uses the project owner's editable PowerPoint. The other diagrams come from the project's original vector archive. An interactive chart replaces Figure 3.
+- The five-part animation uses vector elements from the revised Figure 1 in assets/workflow-icons.js. The 51-second assets/professionalbench.gif was rendered from the same workflow.js timeline at 960 × 540 pixels and 20 frames per second.
+- The Know, Act and Close robots and the documents they exchange are original SVG illustrations in kac.js, inspired by the agent in Figure 1. They wear the Humanlaya mark. The dollar amounts illustrate a tax review and are independent of the recorded cases.
+- The task design audit in Motivation reproduces the collection sizes and expert-verified joint retention percentages from Table 13(b) of the revised manuscript.
+- The collection tree uses Figure 11 and Table 11. Its detail buttons open Figures 10–12 and the resource and subset counts. The pass comparisons use Tables 3–4. The matched comparisons use the published means in Figure 4 and aggregate changes in Table 4. The diagnostic flow shows the percentages in Figure 5, including infrastructure.
+- The construction animation uses the 338 objects in the supplied ProfessionalBench_editable(1).pptx. The SVG export restores the embedded KAC equation, keeps the raw task label on one line and removes a duplicate shadow. The tax record example illustrates the revision loop in Section 3.3. The 66-second download uses the same animation at 1824 × 844 pixels and 20 frames per second.
 - Figure 12 replaces only raster decorative card backgrounds with SVG rectangles. Original labels, data, and chart geometry are retained.
-- Small raster decorations in Figure 1 (cycle arrows), Figure 2 (shadows and hierarchical task-space decoration), and Figure 5 (color bar) are replaced with native SVG geometry. Figure 2 decorative shadows are simplified; the source data and substantive figure content are retained.
+- The cycle arrows in Figure 1 and the color bar in Figure 5 use native SVG geometry.
 - Older WebP crops remain in the asset archive but are not displayed on the page.
-- The page uses a text wordmark for Humanlaya Data; the previously supplied bitmap identity remains in the asset archive.
+- The project owner supplied the original black Humanlaya vector wordmark, LOGO-H02A.svg, bundled as assets/humanlaya.svg.
+- Local typefaces include the Latin variable fonts Newsreader (Production Type) and Inter (Rasmus Andersson), distributed via Fontsource. See assets/fonts/Newsreader-LICENSE.txt and assets/fonts/Inter-LICENSE.txt for SIL OFL notices.
 
 Model provider icons
 - Source: LobeHub lobe-icons, @lobehub/icons-static-svg version 1.95.1.
@@ -20,4 +27,5 @@ Model provider icons
 Presentation
 - Independently authored HTML, CSS, and JavaScript.
 - Editorial layout reference supplied by the owner: https://guibinz.top/JIT-site/
-- No third-party JavaScript, fonts, analytics, or runtime requests are required.
+- Report structure reference provided by the project owner: https://humanlaya.com/30-day-eval/
+- The page loads all scripts, fonts and data locally without external analytics.

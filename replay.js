@@ -9,11 +9,15 @@
   const score = value => Number(value).toFixed(2);
   const labels = {task:'Task', trajectory:'Trajectory', results:'Scores & failure points', files:'Submitted files'};
   const modelIds = {'codex-gpt56':'gpt','cc-opus5':'claude','kimi-k3':'kimi','qwen38-code':'qwen','gemini38-flash':'gemini','cc-deepseek':'deepseek','cc-glm':'glm'};
-  const dialog = $('#replay-dialog'), body = $('#replay-body');
+  const cards = $('#replay-cards'), dialog = $('#replay-dialog'), body = $('#replay-body');
   const state = {case:null, model:null, tab:'trajectory', run:null, index:0, session:'all', filter:'all', query:'', speed:1.5, playing:false, autoplay:false, request:0, file:0, verdict:'failed', origin:null};
   let manifest, timer, frame;
   const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const cache = new Map();
+  function readRun(record) {
+    if (!cache.has(record.href)) cache.set(record.href, json(local(record.href)).catch(error => {cache.delete(record.href); throw error;}));
+    return cache.get(record.href);
+  }
   const brand = id => (window.PROFESSIONAL_BENCH?.models || []).find(m => m.id === modelIds[id]);
   const logo = id => brand(id)?.logo ? `<img src="${esc(brand(id).logo)}" alt="" aria-hidden="true">` : '';
   const selected = () => state.case.runs.find(r => r.model_id === state.model);
@@ -42,16 +46,53 @@
     const hash = `#replay/${state.case.id}/${state.model}/${state.tab}/${state.index + 1}`;
     history.replaceState(null, '', hash);
   }
-  function drawCards() {
-    $('#replay-cards').innerHTML = manifest.cases.map((c, index) => {
-      const scores = c.runs.map(r => r.score);
-      return `<button type="button" class="replay-card replay-${c.id}" data-open-replay="${c.id}" aria-label="Start ${esc(c.title)} replay">
-        <span class="replay-card-top"><span>${esc(c.domain)} / ${esc(c.task_id)}</span><span>0${index + 1}</span></span>
-        <strong>${esc(c.title)}</strong><span class="replay-card-summary">${esc(c.summary)}</span>
-        <span class="replay-spark" aria-label="Seven model scores">${c.runs.map(r => `<i style="--height:${Math.max(3,r.score)}%;--model-color:${brand(r.model_id)?.color || '#4c8190'}" title="${esc(r.model)}: ${score(r.score)}"></i>`).join('')}</span>
-        <span class="replay-card-bottom"><span>7 recorded runs <small>Scores ${score(Math.min(...scores))}–${score(Math.max(...scores))}</small></span><span class="replay-start"><span aria-hidden="true">▶</span> Start</span></span>
+  function scoreBars(c) {
+    return c.runs.map((r,index) => {
+      const model = brand(r.model_id);
+      const value = score(r.score);
+      return `<button type="button" class="recording-bar" data-recording="${esc(r.model_id)}"
+        style="--score:${Number(r.score)}%;--model-color:${model?.color || '#4c8190'};--rise-delay:${index*55}ms"
+        aria-label="Replay ${esc(r.model)} on ${esc(c.title)}, score ${value} out of 100">
+        <span class="recording-track">
+          <span class="recording-fill"><span class="recording-value">${value}</span></span>
+        </span>
+        ${logo(r.model_id)}
       </button>`;
     }).join('');
+  }
+  function revealCharts() {
+    if (reducedMotion() || !('IntersectionObserver' in window)) return;
+    // On smaller screens each case scrolls into view separately.
+    const threshold = .6;
+    const observer = new IntersectionObserver(entries => {
+      for (const {target,intersectionRatio} of entries) {
+        if (intersectionRatio < threshold) continue;
+        target.classList.replace('is-waiting','is-revealed');
+        observer.unobserve(target);
+      }
+    }, {threshold});
+    for (const chart of $$('.replay-spark',cards)) {
+      chart.classList.add('is-waiting');
+      observer.observe(chart);
+    }
+  }
+  function drawCards() {
+    cards.innerHTML = manifest.cases.map((c,index) => {
+      const scores = c.runs.map(r => r.score);
+      return `<article class="replay-card replay-${c.id}" data-recorded-case="${c.id}" aria-labelledby="recording-${c.id}">
+        <div class="replay-card-top"><span>${esc(c.domain)} / ${esc(c.task_id)}</span><span>0${index+1}</span></div>
+        <h4 id="recording-${c.id}">${esc(c.title)}</h4>
+        <p class="replay-card-summary">${esc(c.summary)}</p>
+        <div class="recording-chart">
+          <div class="recording-key"><span>Outcome Score</span><small>0–100</small></div>
+          <div class="replay-spark" role="group" aria-label="Replay by agent">${scoreBars(c)}</div>
+        </div>
+        <div class="replay-card-bottom"><span>${c.runs.length} recorded runs <small>Scores ${score(Math.min(...scores))}–${score(Math.max(...scores))}</small></span>
+          <button type="button" class="replay-start" data-open-replay="${c.id}" aria-label="Start ${esc(c.title)} replay"><span aria-hidden="true">▶</span> Start</button>
+        </div>
+      </article>`;
+    }).join('');
+    revealCharts();
   }
   function drawHeader() {
     dialog.classList.toggle('replay-dark', state.tab === 'trajectory');
@@ -67,7 +108,7 @@
     if (!c) return;
     stop();
     if (!dialog.open) {state.origin = document.activeElement; dialog.showModal(); document.body.classList.add('replay-is-open');}
-    Object.assign(state, {case:c, model:c.runs.some(r => r.model_id === model) ? model : c.default, tab:labels[tab] ? tab : 'trajectory', run:null, index:Math.max(0,index), session:'all', filter:'all', query:'', file:0, autoplay});
+    Object.assign(state, {case:c, model:c.runs.some(r => r.model_id === model) ? model : c.default, tab:labels[tab] ? tab : 'trajectory', run:null, index:Math.max(0,index), session:'all', filter:'all', query:'', file:0, autoplay, verdict:'failed'});
     drawHeader(); setHash();
     await loadRun();
   }
@@ -75,8 +116,7 @@
     const ticket = ++state.request, record = selected();
     body.innerHTML = `<div class="replay-loading" role="status"><span class="replay-loader"></span><h3>Opening ${esc(record.model)}…</h3><p>${num(record.stats.events)} recorded events · ${Math.ceil(record.bytes/1024)} KB</p></div>`;
     try {
-      if (!cache.has(record.href)) cache.set(record.href, json(local(record.href)).catch(error => {cache.delete(record.href); throw error;}));
-      const run = await cache.get(record.href);
+      const run = await readRun(record);
       if (ticket !== state.request || !dialog.open) return;
       state.run = run; state.index = Math.min(state.index, run.events.length - 1); render();
       $('#replay-live').textContent = `${record.model} loaded`;
@@ -110,6 +150,16 @@
     $('#replay-events').innerHTML = events.length ? events.map(e => `<button type="button" data-event="${e.id - 1}" aria-current="${e.id - 1 === state.index ? 'step' : 'false'}"><span class="replay-event-number">${num(e.id)}</span><span><strong>${esc(e.title)}</strong><small>${esc(e.session)} · ${esc(e.role)}</small>${e.preview ? `<span class="replay-event-preview">${esc(e.preview)}</span>` : ''}</span><i class="replay-event-dot ${e.kind}" aria-hidden="true"></i></button>`).join('') : '<p class="replay-small">No matching events. Clear the filters to see the full recording.</p>';
     drawEvent(false);
   }
+  function gradeSummary(run) {
+    const issues=run.rubric.filter(item=>['unmet','triggered'].includes(item.status));
+    const first=issues.find(item=>item.status==='triggered')||issues[0];
+    return `<section class="replay-completion">
+      <h4>Archived score <strong>${score(run.score)} / 100</strong></h4>
+      ${first?`<details><summary>R${esc(first.id)} · ${first.status==='triggered'?'Triggered':'Unmet'} · Grading note</summary>
+        <p>${esc(first.criterion)}</p><p lang="zh">${esc(first.reason)}</p></details>`:''}
+      <button type="button" data-show-tab="results">Review grading · ${issues.length} unmet or triggered →</button>
+    </section>`;
+  }
   function drawEvent(scroll = true) {
     const events = visible(), event = state.run.events[state.index], position = events.findIndex(e => e.id === event?.id);
     const has = position >= 0;
@@ -131,7 +181,8 @@
       const text = b.text || '', long = text.length > 1800 || b.type === 'reasoning';
       const imageLinks = [...text.matchAll(/\[Recorded image: (cases\/media\/[a-f0-9]+\.(?:png|jpg|webp|gif))\]/g)].map(m => `<a href="${local(m[1])}" target="_blank" rel="noopener"><img class="replay-observation-image" src="${local(m[1])}" alt="Recorded image observation" loading="lazy"></a>`).join('');
       return `<section class="replay-block ${esc(b.type)}"><h4>${esc(names[b.type] || b.type)}${b.name ? ' · ' + esc(b.name) : ''}${b.error ? '<span class="replay-error-tag">tool error</span>' : ''}</h4>${long ? `<details ${b.type !== 'reasoning' && i === 0 ? 'open' : ''}><summary>${esc(text.replace(/\s+/g,' ').slice(0,140))}${text.length > 140 ? '…' : ''}<small>${num(text.length)} characters · expand full text</small></summary><pre>${esc(text)}</pre></details>` : `<pre>${esc(text)}</pre>`}${imageLinks}</section>`;
-    }).join('')}<p class="replay-source">Source: ${esc(event.source)}</p>`;
+    }).join('')}<p class="replay-source">Source: ${esc(event.source)}</p>
+    ${event===state.run.events.at(-1)?gradeSummary(state.run):''}`;
     $('#replay-event-detail').scrollTop = 0;
     $('.replay-event-progress span').style.transform = 'scaleX(0)';
     setHash();
@@ -247,9 +298,47 @@
     const parts = location.hash.split('/');
     if (parts[0] === '#replay') openCase(parts[1], parts[2], parts[3], Math.max(0,(Number(parts[4]) || 1) - 1));
   }
-  $('#replay-cards').addEventListener('click', e => {const b = e.target.closest('[data-open-replay]'); if (b) openCase(b.dataset.openReplay, undefined, 'trajectory', 0, true);});
+  let hoveredBar, comparedModel;
+  function previewScore(event) {
+    if (event.pointerType === 'touch') return;
+    const bar = event.target.closest('[data-recording]');
+    // A mouse-closed replay restores focus to the bar even when the pointer has left.
+    if (!bar || (event.type === 'focusin' && !bar.matches(':focus-visible'))) return;
+    const entering = event.type === 'pointerover' || event.type === 'focusin';
+    const next = entering ? bar : event.relatedTarget?.closest?.('[data-recording]');
+    const pointer = event.type.startsWith('pointer');
+    if (pointer) hoveredBar = next;
+    const active = next || (pointer ? $('[data-recording]:focus-visible',cards) : hoveredBar);
+    const id = active?.dataset.recording;
+    if (comparedModel === id) return;
+    comparedModel = id;
+    cards.classList.toggle('is-comparing',Boolean(id));
+    for (const card of $$('[data-recorded-case]',cards)) {
+      const c = manifest.cases.find(c => c.id === card.dataset.recordedCase);
+      const run = c.runs.find(r => r.model_id === id);
+      $('.recording-key span',card).textContent = run ? run.model : 'Outcome Score';
+      $('.recording-key small',card).textContent = run ? score(run.score) + ' / 100' : '0–100';
+      for (const button of $$('[data-recording]',card)) {
+        button.classList.toggle('is-highlighted',button.dataset.recording === id);
+      }
+    }
+  }
+  for (const type of ['pointerover','pointerout','focusin','focusout']) cards.addEventListener(type,previewScore);
+  cards.addEventListener('click',e => {
+    const card = e.target.closest('[data-recorded-case]');
+    if (!card) return;
+    const button = e.target.closest('button') || $('[data-open-replay]',card);
+    button.focus({preventScroll:true});
+    openCase(card.dataset.recordedCase,button.dataset.recording,'trajectory',0,true);
+  });
   function initialize() {
-    json('cases/manifest.json').then(data => {manifest = data; drawCards(); fromHash();}).catch(() => {
+    if (location.protocol === 'file:') {
+      $('#replay-cards').innerHTML = '<p>To load the recorded sessions, <a class="chapter-link" href="http://127.0.0.1:4173/professionalbench/#replays">open the local preview ↗</a>. The browser restricts access to the case files when opened directly from disk.</p>';
+      return;
+    }
+    json('cases/manifest.json').then(data => {
+      manifest = data; drawCards(); fromHash();
+    }, () => {
       $('#replay-cards').innerHTML = '<p>Case data could not be loaded. <button type="button" id="replay-init-retry">Try again</button> or <a href="cases/manifest.json">open the case index</a>.</p>';
       $('#replay-init-retry').addEventListener('click', initialize);
     });

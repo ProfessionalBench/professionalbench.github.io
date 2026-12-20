@@ -130,3 +130,27 @@ test('larger circles keep area proportional to cost across domains and selection
     }
   }
 });
+
+test('model badges select both crosshair coordinates and show the same score gap as the data',t=>{
+  const h=harness(t,{reduced:true});
+  for(const domain of ['overall','finance','legal','healthcare']){
+    h.$('[data-eff-domain='+domain+']').click();
+    const ranked=[...h.models].sort((a,b)=>b.results[domain].score-a.results[domain].score);
+    for(const model of h.models){
+      const badge=h.$('#bubble-logos [data-model='+model.id+']');
+      assert.equal(badge.querySelector('image').getAttribute('href'),model.logo);
+      badge.dispatchEvent(new h.w.MouseEvent('click',{bubbles:true}));
+      const r=model.results[domain],orb=h.$('.bubble-node.is-active .bubble-orb');
+      assert.equal(h.$('#bubble-chart').style.getPropertyValue('--guide-color'),model.color);
+      assert.equal(h.$('#bubble-guides .beam-wash'),null);
+      const d=h.$('#bubble-guides .beam-line').getAttribute('d');
+      assert.ok(d.includes(' '+orb.getAttribute('cy')+'H'));
+      assert.ok(d.includes('M'+orb.getAttribute('cx')+' '));
+      assert.equal(h.$('#bubble-callout text').textContent,r.score.toFixed(2));
+      assert.equal(h.$('#bubble-callout g:last-child text').textContent,r.delay.toFixed(2));
+      const peer=ranked[0]===model?ranked[1]:ranked[0];
+      const gap=Math.abs(peer.results[domain].score-r.score).toFixed(2);
+      assert.ok(h.$('#bubble-distance').textContent.includes(gap+' pts'));
+    }
+  }
+});

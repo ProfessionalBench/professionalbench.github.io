@@ -3,13 +3,14 @@ window.PROFESSIONAL_BENCH = {
     "title": "ProfessionalBench",
     "paperTitle": "ProfessionalBench: Benchmarking AI Agents on Real-World Professional Workflows",
     "institution": "Humanlaya Data",
-    "manuscriptDate": "2026-10-14",
+    "manuscriptDate": "2026",
     "paper": null,
     "repository": "https://github.com/ProfessionalBench",
     "evaluationTasks": 90,
     "tasksPerDomain": 30,
-    "source": "Supplied manuscript, October 14, 2026. Table 2: p. 6; Table 3: p. 8; Tables 1 and 5: pp. 5 and 15; Table 6: p. 16.",
-    "citation": "@misc{humanlaya2026professionalbench,\n  title  = {ProfessionalBench: Benchmarking AI Agents on\n            Real-World Professional Workflows},\n  author = {{Humanlaya Data}},\n  year   = {2026},\n  month  = oct,\n  note   = {Manuscript, October 14, 2026}\n}"
+    "source": "ProfessionalBench, Tables 2–7 and 11, Figures 4, 5 and 11. Main evaluation on page 7 and matched experiment on page 8.",
+    "citation": "@misc{humanlaya2026professionalbench,\n  title  = {ProfessionalBench: Benchmarking AI Agents on\n            Real-World Professional Workflows},\n  author = {{Humanlaya Data}},\n  year   = {2026}\n}",
+    "independentPass": 11.1
   },
   "stats": {
     "tasks": 435,
@@ -32,8 +33,8 @@ window.PROFESSIONAL_BENCH = {
       "logo": "assets/logos/openai.svg",
       "results": {
         "finance": {
-          "score": 60.82,
-          "pass": 36.7,
+          "score": 60.31,
+          "pass": 33.3,
           "delay": 5.38,
           "cost": 1.78
         },
@@ -50,8 +51,8 @@ window.PROFESSIONAL_BENCH = {
           "cost": 1.76
         },
         "overall": {
-          "score": 63.64,
-          "pass": 33.3,
+          "score": 63.46,
+          "pass": 32.2,
           "delay": 8.43,
           "cost": 2.67
         }
@@ -286,7 +287,73 @@ window.PROFESSIONAL_BENCH = {
       "deliverables": 660,
       "rubrics": 4232,
       "class": "finance",
-      "description": "From accounting and credit to investment and financial planning."
+      "description": "From accounting and credit to investment and financial planning.",
+      "coverage": {
+        "subdomains": 12,
+        "units": 27
+      },
+      "branches": [
+        {
+          "name": "Accounting & Assurance",
+          "units": 5,
+          "workflows": 17
+        },
+        {
+          "name": "Tax Accounting & Reporting",
+          "units": 2,
+          "workflows": 4
+        },
+        {
+          "name": "Corporate Finance & Treasury",
+          "units": 4,
+          "workflows": 13
+        },
+        {
+          "name": "Banking & Credit",
+          "units": 5,
+          "workflows": 12
+        },
+        {
+          "name": "Investment Banking & Capital Markets (Sell-side)",
+          "units": 5,
+          "workflows": 17
+        },
+        {
+          "name": "Investment Management (Buy-side)",
+          "units": 4,
+          "workflows": 14
+        },
+        {
+          "name": "Quantitative Finance",
+          "units": 3,
+          "workflows": 8
+        },
+        {
+          "name": "Risk Management",
+          "units": 4,
+          "workflows": 10
+        },
+        {
+          "name": "Compliance & Financial Crime",
+          "units": 3,
+          "workflows": 4
+        },
+        {
+          "name": "Insurance",
+          "units": 3,
+          "workflows": 5
+        },
+        {
+          "name": "Wealth Management & Personal Finance",
+          "units": 2,
+          "workflows": 2
+        },
+        {
+          "name": "Real Estate Finance",
+          "units": 1,
+          "workflows": 2
+        }
+      ]
     },
     {
       "id": "legal",
@@ -299,7 +366,63 @@ window.PROFESSIONAL_BENCH = {
       "deliverables": 731,
       "rubrics": 6029,
       "class": "legal",
-      "description": "From compliance and intellectual property to disputes and corporate work."
+      "description": "From compliance and intellectual property to disputes and corporate work.",
+      "coverage": {
+        "subdomains": 9,
+        "units": 21
+      },
+      "branches": [
+        {
+          "name": "Regulation & Compliance",
+          "units": 5,
+          "workflows": 28
+        },
+        {
+          "name": "Intellectual Property",
+          "units": 5,
+          "workflows": 19
+        },
+        {
+          "name": "Capital Markets & Finance",
+          "units": 3,
+          "workflows": 17
+        },
+        {
+          "name": "Corporate & Commercial",
+          "units": 3,
+          "workflows": 18
+        },
+        {
+          "name": "Dispute Resolution",
+          "units": 2,
+          "workflows": 15
+        },
+        {
+          "name": "Employment & Private Client",
+          "units": 2,
+          "workflows": 10
+        },
+        {
+          "name": "International Law",
+          "units": 2,
+          "workflows": 9
+        },
+        {
+          "name": "Criminal Law",
+          "units": 2,
+          "workflows": 6
+        },
+        {
+          "name": "Technology, Media & Telecom",
+          "units": 2,
+          "workflows": 7
+        },
+        {
+          "name": "Tax Advisory",
+          "units": 2,
+          "workflows": 5
+        }
+      ]
     },
     {
       "id": "healthcare",
@@ -312,7 +435,53 @@ window.PROFESSIONAL_BENCH = {
       "deliverables": 489,
       "rubrics": 4848,
       "class": "healthcare",
-      "description": "From clinical medicine and pharmacy to public health and medical devices."
+      "description": "From clinical medicine and pharmacy to public health and medical devices.",
+      "coverage": {
+        "subdomains": 5,
+        "units": 24
+      },
+      "branches": [
+        {
+          "name": "Clinical Medicine",
+          "units": 29,
+          "workflows": 64
+        },
+        {
+          "name": "Pharmacy, Pharma & Biotechnology",
+          "units": 7,
+          "workflows": 14
+        },
+        {
+          "name": "Basic Medicine",
+          "units": 5,
+          "workflows": 10
+        },
+        {
+          "name": "Public Health",
+          "units": 6,
+          "workflows": 9
+        },
+        {
+          "name": "Medical Devices",
+          "units": 5,
+          "workflows": 8
+        },
+        {
+          "name": "Nutrition & Food Science",
+          "units": 3,
+          "workflows": 4
+        },
+        {
+          "name": "Traditional Chinese Medicine",
+          "units": 2,
+          "workflows": 3
+        },
+        {
+          "name": "Nursing",
+          "units": 1,
+          "workflows": 1
+        }
+      ]
     }
   ],
   "compression": [
@@ -320,11 +489,11 @@ window.PROFESSIONAL_BENCH = {
       "id": "know",
       "name": "Know-compressed",
       "short": "Know",
-      "gain": 3.67,
-      "failToPass": 11,
-      "rate": 12.2,
-      "pooledPass": 24.4,
-      "scoreIncreases": 59,
+      "gain": 6.01,
+      "failToPass": 3,
+      "rate": 3.33,
+      "pooledPass": 14.4,
+      "scoreIncreases": 49,
       "color": "#28857b",
       "support": "Evidence assessments and professional judgments are supplied.",
       "remaining": "The supplied support can satisfy some criteria directly and alter downstream work.",
@@ -334,10 +503,10 @@ window.PROFESSIONAL_BENCH = {
       "id": "act",
       "name": "Act-compressed",
       "short": "Act",
-      "gain": 5.96,
-      "failToPass": 14,
-      "rate": 15.6,
-      "pooledPass": 27.8,
+      "gain": 8.23,
+      "failToPass": 11,
+      "rate": 12.22,
+      "pooledPass": 23.3,
       "scoreIncreases": 55,
       "color": "#4e7fa8",
       "support": "Task-specific plans or execution results are supplied.",
@@ -348,11 +517,11 @@ window.PROFESSIONAL_BENCH = {
       "id": "close",
       "name": "Close-compressed",
       "short": "Close",
-      "gain": 7.8,
-      "failToPass": 18,
-      "rate": 20.0,
-      "pooledPass": 32.2,
-      "scoreIncreases": 59,
+      "gain": 9.78,
+      "failToPass": 12,
+      "rate": 13.33,
+      "pooledPass": 24.4,
+      "scoreIncreases": 54,
       "color": "#8469a0",
       "support": "Verification or completion aids are supplied.",
       "remaining": "Higher acceptance does not establish independent fulfillment of the pre-resolved responsibilities.",
@@ -363,23 +532,184 @@ window.PROFESSIONAL_BENCH = {
     {
       "name": "Know",
       "value": 25.2,
-      "color": "#28857b"
+      "color": "#28857b",
+      "types": [
+        "Domain knowledge",
+        "Evidence selection or interpretation",
+        "Fabrication"
+      ],
+      "breakdown": {
+        "overall": {
+          "share": 25.2,
+          "types": [7.6, 14.4, 3.2]
+        },
+        "finance": {
+          "share": 21.9,
+          "types": [3.3, 17.6, 1.0]
+        },
+        "legal": {
+          "share": 27.6,
+          "types": [7.1, 14.3, 6.2]
+        },
+        "healthcare": {
+          "share": 26.2,
+          "types": [12.4, 11.4, 2.4]
+        }
+      }
     },
     {
       "name": "Act",
       "value": 38.6,
-      "color": "#4e7fa8"
+      "color": "#4e7fa8",
+      "types": [
+        "Strategy or reasoning",
+        "Implementation bug",
+        "Boundary or safety violation"
+      ],
+      "breakdown": {
+        "overall": {
+          "share": 38.6,
+          "types": [20.3, 16.7, 1.6]
+        },
+        "finance": {
+          "share": 42.4,
+          "types": [18.6, 21.4, 2.4]
+        },
+        "legal": {
+          "share": 39.5,
+          "types": [24.3, 13.3, 1.9]
+        },
+        "healthcare": {
+          "share": 33.8,
+          "types": [18.1, 15.2, 0.5]
+        }
+      }
     },
     {
       "name": "Close",
       "value": 34.9,
-      "color": "#8469a0"
+      "color": "#8469a0",
+      "types": [
+        "Incomplete or abandoned work",
+        "Communication or format",
+        "Non-actionable output"
+      ],
+      "breakdown": {
+        "overall": {
+          "share": 34.9,
+          "types": [17.3, 14.9, 2.7]
+        },
+        "finance": {
+          "share": 33.3,
+          "types": [17.1, 14.8, 1.4]
+        },
+        "legal": {
+          "share": 32.4,
+          "types": [15.7, 13.8, 2.9]
+        },
+        "healthcare": {
+          "share": 39.0,
+          "types": [19.0, 16.2, 3.8]
+        }
+      }
     },
     {
       "name": "Infrastructure",
       "value": 1.3,
-      "color": "#98a6b2"
+      "color": "#98a6b2",
+      "types": [
+        "Timeout or resource limit",
+        "Harness or environment error"
+      ],
+      "breakdown": {
+        "overall": {
+          "share": 1.3,
+          "types": [0.2, 1.1]
+        },
+        "finance": {
+          "share": 2.4,
+          "types": [0.5, 1.9]
+        },
+        "legal": {
+          "share": 0.5,
+          "types": [0, 0.5]
+        },
+        "healthcare": {
+          "share": 1.0,
+          "types": [0, 1.0]
+        }
+      }
     }
   ],
-  "cases": []
+  "cases": [],
+  "matched": {
+    "agents": [
+      "gpt",
+      "claude",
+      "gemini"
+    ],
+    "tasksPerDomain": 10,
+    "byDomain": {
+      "finance": {
+        "gpt": {
+          "unified": 67.1,
+          "know": 66.9,
+          "act": 64.1,
+          "close": 76.8
+        },
+        "claude": {
+          "unified": 65.2,
+          "know": 69.6,
+          "act": 70.8,
+          "close": 67.5
+        },
+        "gemini": {
+          "unified": 48.2,
+          "know": 45.8,
+          "act": 59.0,
+          "close": 55.7
+        }
+      },
+      "legal": {
+        "gpt": {
+          "unified": 42.3,
+          "know": 57.6,
+          "act": 51.7,
+          "close": 53.0
+        },
+        "claude": {
+          "unified": 35.8,
+          "know": 46.9,
+          "act": 50.4,
+          "close": 50.0
+        },
+        "gemini": {
+          "unified": 20.6,
+          "know": 31.2,
+          "act": 34.4,
+          "close": 23.8
+        }
+      },
+      "healthcare": {
+        "gpt": {
+          "unified": 59.9,
+          "know": 62.0,
+          "act": 61.1,
+          "close": 68.0
+        },
+        "claude": {
+          "unified": 58.1,
+          "know": 67.0,
+          "act": 71.6,
+          "close": 68.8
+        },
+        "gemini": {
+          "unified": 45.0,
+          "know": 49.5,
+          "act": 53.1,
+          "close": 66.7
+        }
+      }
+    }
+  }
 };

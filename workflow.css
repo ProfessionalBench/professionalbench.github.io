@@ -1,0 +1,228 @@
+/* Report cover and expandable, five-chapter figure. */
+.cover {background: radial-gradient(ellipse at 82% 90%, #e0eaff, transparent 60%), linear-gradient(112deg,#fbfcff,#eff5ff)}
+.cover-spread {
+  display: grid;
+  grid-template-columns: minmax(0, 49.5%) 45.5%;
+  justify-content: center;
+  column-gap: 2%;
+  align-items: stretch;
+  padding-block: clamp(26px, 2.5vw, 48px);
+}
+.cover-inner {container-type: inline-size; min-width: 0; display:flex; flex-direction:column; justify-content:space-between}
+#report-title {
+  font: 725 min(9.15cqi,72px)/1.1 var(--sans); letter-spacing: -.052em;
+  color: #102447; margin: 0 0 3.2cqi -.04em; white-space: nowrap;
+}
+#report-title span {color: #285aba}
+.report-subtitle {
+  color: #274266; font: 560 min(4.22cqi,32px)/1.19 var(--sans);
+  letter-spacing: -.029em; margin-bottom: 3.5cqi;
+}
+.cover-inner p {
+  font-size: min(3.04cqi, 20px); color: #445979;
+  line-height: 1.68; letter-spacing: -.019em; white-space: nowrap;
+}
+.question-end {margin-left: .57em}
+@container (max-width:449px) {
+  #report-title {font-size: 10cqi; margin-bottom: 4.4cqi}
+  .report-subtitle {font-size: 4.85cqi; margin-bottom: 4.5cqi}
+  .cover-inner p {font-size: min(3.85cqi,16px)}
+  .question-end {margin-left: 0; display: block}
+}
+.circled {position: relative; white-space: nowrap; color: #142f59; font-weight: 570; margin-left: .51em}
+.circled svg {
+  width: 112%; height: 158%; position: absolute; left: -5.7%; top: -28%;
+  pointer-events: none; overflow: visible;
+  fill: none; stroke: #178eaf; stroke-width: 2.4; stroke-linecap: round;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .circled path {stroke-dasharray: 1; animation: ink-ring .95s .32s ease-out both}
+  @keyframes ink-ring {from {stroke-dashoffset: 1} to {stroke-dashoffset: 0}}
+}
+.film-slot {min-width: 0; position: relative; isolation: isolate}
+.film-slot::before {
+  content: ""; position: absolute; inset: -13% -12% -4%; z-index: -1; pointer-events: none;
+  background: radial-gradient(ellipse closest-side, #fff 14%, #ffffff92 57%, transparent);
+}
+.workflow-film {margin: 0}
+.stage-box {aspect-ratio: 16/9; position: relative}
+.stage-box img {width: 100%}
+#workflow-canvas {display: block; width: 100%; height: 100%; position: absolute; inset: 0; font-family: var(--sans); letter-spacing: -.025em}
+.film-controls {
+  display: flex; align-items: center; gap: 9px;
+  padding: 10px 14px; text-align: left;
+}
+.film-controls button, #film-close {
+  background: transparent; padding: 0; margin: 0; border: none;
+  border-radius: 50%; width: 32px; height: 32px; color: #365587;
+  display: grid; place-items: center; flex: none;
+}
+.film-controls button:hover, #film-close:hover {background: #eff5ff; color: #1d53b8}
+.film-controls #film-play {color: white; background: #244fa7}
+#film-play .glyph {stroke-width: 3}
+#film-play[aria-label="Play animation"] .glyph {stroke-width: 1.5; fill: currentColor}
+.chapter-track {display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 6px; margin-inline: 6px; flex: 1}
+.chapter-track button {
+  display: block; text-align: center; width: 100%; border-radius: 0; font-size: clamp(10px,.91vw,13px);
+  letter-spacing: -.02em; color: #475f80; font-weight: 500;
+}
+.chapter-track button:hover, .chapter-track [aria-current] {background: none; color: #164baf; font-weight: 630}
+#film-dialog {width: min(1080px,95vw,calc((90dvh - 120px)*16/9)); max-height: 95dvh; background: #fff; color: var(--ink); padding: 0; border-radius: 20px; border: 0; margin: auto}
+#film-dialog::backdrop {background: #0b1c3cb0; backdrop-filter: blur(6px)}
+#film-dialog #film-backdrop {mask: none}
+#film-dialog #film-size {display: none}
+#film-dialog .chapter-track button {font-size: 14px}
+.cinema-head {display: flex; align-items: center; gap: 16px; padding: 12px 20px; border-bottom: 1px solid var(--line)}
+.cinema-head strong {font-size: 15px}
+.gif-link {margin-left: auto; font-size: 13px; font-weight: 560; color: var(--blue)}
+#film-close {font-size: 24px}
+@media(max-width:1100px){
+  .film-controls {padding: 8px 10px; gap: 4px}
+  .chapter-track {margin-inline: 4px}
+  .chapter-track button {font-size: 10px}
+}
+@media(max-width:920px){
+  .cover-spread {gap: 2%; grid-template-columns:minmax(0,1fr) max(350px,45.5%)}
+  .film-controls button {height: 28px}
+  .film-controls > button {width: 28px}
+  .film-controls .glyph {width: 16px}
+  .chapter-track button {font-size: 9.5px}
+}
+@media(max-width:800px){
+  .cover-spread {display: flex; flex-direction: column; align-items: stretch; max-width: 594px; gap: 24px; padding-block: 33px 34px}
+  .report-actions {margin-top: 20px}
+  .stage-box {width: 100%}
+  .film-controls {padding-block: 10px}
+  .chapter-track button {font-size: 11px}
+}
+@media(max-width:500px){
+  .cover-spread {gap: 20px; padding-block: 28px 26px}
+  .film-controls {padding: 6px 7px; gap: 3px}
+  .chapter-track {gap: 5px}
+  .chapter-track button, #film-dialog .chapter-track button {font-size: 9.5px}
+  .cinema-head {padding: 8px 9px; gap: 7px}
+  .cinema-head strong, .gif-link {font-size: 12px}
+  .report-actions {margin-top: 16px}
+}
+@media(max-width:370px){
+  .chapter-track button, #film-dialog .chapter-track button {font-size: 8.3px}
+  .film-controls {padding-inline: 5px}
+  .film-controls > button {width: 25px;height: 25px}
+  .chapter-track {gap: 3px; margin: 0 1px}
+}
+@media(max-width:960px) {
+  .film-slot #film-again {display:none}
+  .chapter-track button, #film-dialog .chapter-track button {font-size:9px}
+}
+@media(max-width:800px) {
+  .film-slot #film-again {display:grid}
+  .chapter-track button, #film-dialog .chapter-track button {font-size:11px}
+}
+@media(max-width:510px) {
+  .film-slot #film-again {display:none}
+  .chapter-track button, #film-dialog .chapter-track button {font-size:clamp(8px,2.3vw,10px)}
+}
+/* Keep the text centered against the larger 16:9 scene and its controls. */
+@media(min-width:801px) {
+  .cover-inner {padding-block:min(2.6vw,48px)}
+  #report-title {font-size:min(8.5cqi,72px); margin-block:-.13em 1.6cqi}
+  .report-subtitle {margin-bottom:2cqi}
+  .cover-inner .report-actions {margin-top:clamp(15px,3cqi,27px)}
+  .film-slot {align-self:center; container-type:inline-size}
+  .film-slot .film-controls {padding:6px 8px; gap:4px}
+  .film-slot .film-controls button {height:clamp(24px,5.8cqi,32px)}
+  .film-slot .film-controls > button {width:clamp(24px,5.8cqi,32px)}
+  .film-slot .film-controls .glyph {width:15px; height:15px}
+  .film-slot .chapter-track {gap:3px; margin-inline:3px}
+  .film-slot .chapter-track button {font-size:clamp(9px,2.35cqi,13px)}
+  @container (max-width:405px) {
+    .film-slot #film-again {display:none}
+  }
+}
+@media print {.film-controls {display: none}}
+
+/* Table 3. Keep a reader's place when scrolling the complete results. */
+.wide-scroll {
+  --model-width: 216px;
+  border: 1px solid var(--line); border-radius: 12px; overflow: auto;
+}
+#matrix {
+  border-spacing: 0; width: 100%; table-layout: fixed; text-align: center;
+  font-size: clamp(12px, .915vw, 13.5px); font-variant-numeric: tabular-nums;
+  color: #253954; line-height: 1.5; white-space: nowrap;
+}
+#matrix :is(th,td) {padding: 0 4px; border-bottom: 1px solid #e2e9f2; background: #fff}
+#matrix tbody tr:last-child > * {border-bottom: none}
+#matrix thead th {font-weight: 590; background: #f6f8fc}
+#matrix thead tr:first-child th {font-size: 14px; height: 40px}
+#matrix thead tr:first-child th:first-child, #matrix tbody th {
+  position: sticky; left: 0; z-index: 1; text-align: left; padding: 10px 15px; width: var(--model-width);
+  white-space: normal;
+}
+#matrix .rank-model {font-size: clamp(12px, .97vw, 14px); gap: 10px}
+#matrix .rank-model small {font-size: 10px}
+#matrix .model-mark, #matrix .model-mark img {height: 21px; width: 21px}
+#matrix thead tr:first-child th+th, #matrix thead tr:last-child th:nth-child(4n+1), #matrix td:nth-child(4n+2) {border-left: 1px solid #d8e1ef}
+#matrix thead .cell-overall {background: #e8effd; color: #164898}
+#matrix tbody .cell-overall {background: #f5f8ff}
+#matrix tbody tr:hover > * {background: #edf4ff}
+#matrix thead button {
+  padding: 0; margin: 0; border: 0; height: 36px; width: 100%;
+  font-size: clamp(11px,.82vw,12px); background: none; color: #54657c; font-weight: 510;
+}
+#matrix thead button:hover, #matrix [aria-sort] button {color: #124ba7; font-weight: 690}
+#matrix [aria-sort=ascending] button::after {content: '↑'}
+#matrix [aria-sort=descending] button::after {content: '↓'}
+#matrix .first, .table-key b {font-weight: 730; color: #102e65}
+#matrix .second, .table-key u {text-decoration: underline; text-underline-offset: 3px; text-decoration-color: #6888b9}
+.table-key {display: flex; gap: 4px 12px; flex-wrap: wrap; justify-content: space-between; color: var(--muted); font-size: 12px; margin-block: 14px 21px}
+.heatmap-link {color: var(--blue); font-size: inherit; font-weight: 530; border: none; background: transparent; padding: 0}
+.heatmap-link:hover {text-decoration: underline; text-underline-offset: 4px}
+.board-info .heatmap-link {margin-left: auto}
+.board-info {gap: 28px; flex-wrap: wrap}
+.board-info details {max-width: min(620px,100%)}
+#interventions .heatmap-link {display: block; margin-bottom: 18px; font-size: 14px}
+@media(max-width:1370px) {
+  .wide-scroll {--model-width: 175px}
+  #matrix :is(th,td) {padding-inline: 2px}
+  #matrix thead tr:first-child th:first-child, #matrix tbody th {padding: 9px}
+  #matrix .rank-model {gap: 6px; white-space: normal}
+  #matrix .model-mark, #matrix .model-mark img {width: 17px; height: 17px}
+}
+@media(min-width:1080px) and (max-width:1440px) {
+  #matrix [aria-sort] button {position: relative; padding-bottom: 6px}
+  #matrix [aria-sort] button::after {
+    position: absolute; inset: auto 0 1px; font-size: 11px; line-height: 1;
+  }
+}
+@media(max-width:1119px) {
+  .wide-scroll {scroll-padding-left: var(--model-width); scroll-snap-type: x proximity}
+  #matrix {width: calc((400% - var(--model-width)) / 3)}
+  #matrix thead tr:first-child th+th {scroll-snap-align: start}
+  .table-key::before {content: "Scroll across to compare domains →"; width: 100%; color: var(--blue)}
+}
+@media(max-width:960px) {
+  .board-info {gap: 12px 16px}
+  .wide-scroll {--model-width: 158px}
+  #matrix {width: calc(200% - var(--model-width))}
+  #matrix .rank-model small {font-size: 9px}
+}
+@media(max-width:680px) {
+  .domain-picker button {padding-inline: 6px; font-size: 12px}
+  .wide-scroll {--model-width: clamp(102px, 34vw, 158px)}
+  #matrix {width: calc(400% - 3 * var(--model-width))}
+  #matrix thead tr:first-child th:first-child, #matrix tbody th {padding: 9px 6px}
+  #matrix thead tr:first-child th {font-size: 12px}
+  #matrix .rank-model small {white-space: normal}
+  .table-key {font-size: 11px}
+  .board-info {gap: 14px 18px}
+  .board-info .heatmap-link {margin-left: 0}
+}
+@media(max-width:420px) {
+  .domain-picker button {padding: 8px 5px; font-size: 11px}
+  #matrix .model-mark {display: none}
+  #matrix thead button {font-size: 10px}
+}
+@media(max-width:350px) {
+  .domain-picker button {font-size: 10px; padding-inline: 3px}
+}

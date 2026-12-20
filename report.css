@@ -1,0 +1,397 @@
+/* ProfessionalBench research report */
+@font-face {
+  font-family: Newsreader;
+  src: url(assets/fonts/newsreader-latin-standard-normal.woff2) format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: Newsreader;
+  src: url(assets/fonts/newsreader-latin-standard-italic.woff2) format("woff2");
+  font-weight: 200 800;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: Inter;
+  src: url(assets/fonts/inter-latin-wght-normal.woff2) format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+:root {
+  --ink: #141f37;
+  --deep: #162849;
+  --blue: #2655ae;
+  --teal: var(--blue);
+  --muted: #596880;
+  --line: #dce2ed;
+  --wash: #f7f9fd;
+  --pale: #f1f5fb;
+  --sans: Inter, system-ui, sans-serif;
+  --serif: Newsreader, Georgia, serif;
+  --shadow: 0 6px 18px #172c4805;
+  --radius: 12px;
+  --gutter: clamp(24px, 3.25vw, 70px);
+  --header: 74px;
+}
+html {scroll-padding-top: var(--header)}
+body {background: #fff; color: var(--ink); font-family: var(--sans)}
+::selection {color: #14285a; background: #dfe8ff}
+.wrap {width: min(1690px, calc(100% - 2 * var(--gutter))); margin-inline: auto}
+.glyph {width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round}
+.masthead {position: sticky; top: 0; z-index: 40; background: rgb(255 255 255 / 94%); backdrop-filter: blur(20px); border-bottom: 1px solid var(--line)}
+.mast-inner {height: calc(var(--header) - 1px); display: flex; align-items: center; justify-content: space-between; gap: 24px}
+.company img {width: 174px; height: auto}
+#navigation {display: flex; gap: clamp(24px, 3vw, 48px); align-items: center}
+#navigation a, .source-repo {font-size: 14px; font-weight: 500; letter-spacing: -.018em; color: #35405a}
+#navigation a {position: relative; padding: 9px 0}
+#navigation a:hover, #navigation a[aria-current], .source-repo:hover {color: var(--blue)}
+#navigation a[aria-current]::after {content: ""; position: absolute; inset: auto 0 0; height: 2px; background: currentColor}
+.source-repo {display: inline-flex; align-items: center; gap: 6px; border-radius: 50px; border: 1px solid #cdd5e2; padding: 7px 16px; color: var(--ink)}
+.source-repo .glyph {width: 16px}
+.source-repo:hover {border-color: var(--blue)}
+.menu-trigger {display: none}
+/* Report typography and actions. The animated cover is laid out in workflow.css. */
+.cover {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background: linear-gradient(107deg, #fafbff 0%, #f5f8fe 48%, #ecf3ff);
+  border-bottom: 1px solid var(--line);
+}
+.report-actions {display: flex; gap: 29px; align-items: center; margin-top: 32px}
+.report-actions a {display: flex; align-items: center; font-size: 14px; font-weight: 550; gap: 10px; letter-spacing: -.015em; min-height: 46px}
+.report-actions .jump-primary {padding: 0 22px; border-radius: 25px; gap: 16px; background: #214eaa; color: white}
+.report-actions .jump-primary:hover {background: #163e93}
+.report-actions .glyph {transition: transform .2s}
+.report-actions a:hover .glyph {transform: translateX(3px)}
+.report-actions .jump-primary:hover .glyph {transform: translateY(3px)}
+
+/* Single results dataset, two views. */
+main h2, main .section-heading h2, .brief-intro h2 {
+  font: 485 clamp(36px, 3.4vw, 50px)/1.09 var(--serif);
+  letter-spacing: -.04em;
+  color: var(--ink);
+  text-wrap: balance;
+}
+#leaderboard {padding-block: 54px 68px}
+.rank-title, .export, .board-options, .domain-picker, .switch-view, .board-info, .board-info a {display: flex; align-items: center}
+.rank-title {gap: 22px}
+#scope-label {font-size: 13px; color: var(--muted); line-height: 1.4; border-left: 1px solid #ccd5e2; padding-left: 22px; margin-bottom: 4px}
+.export {margin: 0 0 4px auto; font-weight: 520; font-size: 13px; gap: 8px; padding: 9px 14px; border: 1px solid #d3dbe7; border-radius: 8px}
+.export:hover {background: var(--wash); border-color: #9fb5df}
+.export .glyph {width: 16px}
+.board-options, .board-info {justify-content: space-between; gap: 12px}
+.board-options {margin: 20px 0}
+.domain-picker {gap: 5px}
+.domain-picker button, .switch-view button, .rankings button, .menu-trigger, .insight-choices button {border: 0; background: none; padding: 0; color: inherit}
+.domain-picker button {font-size: 14px; font-weight: 510; padding: 7px 18px; border-radius: 30px; letter-spacing: -.01em; color: var(--muted)}
+.domain-picker button:hover, .switch-view button:hover {color: var(--blue); background: var(--wash)}
+.domain-picker button.selected {background: #e6eeff; color: #1d4fa7; font-weight: 600}
+.switch-view {background: #f3f6fa; border-radius: 9px; border: 1px solid #e2e7ef; padding: 3px; gap: 2px}
+.switch-view button {display: grid; place-items: center; width: 36px; height: 29px; border-radius: 6px; color: var(--muted)}
+.switch-view [aria-pressed=true] {background: white; box-shadow: 0 1px 4px #11285121; color: var(--blue)}
+.swap-columns {display: none}
+.rank-scroll {overflow: auto; border: 1px solid var(--line); border-radius: 13px}
+.rankings {border-collapse: separate; border-spacing: 0; font-size: 14px; width: 100%; text-align: right; font-variant-numeric: tabular-nums; color: var(--ink); white-space: nowrap}
+.rankings th, .rankings td {padding: 13px clamp(12px, 1.55vw, 24px); font-weight: 500; line-height: 1.45; vertical-align: middle}
+.rankings tr > :first-child {text-align: center; width: 6%; color: var(--muted)}
+.rankings tr > :nth-child(2) {text-align: left; width: 26%; padding-left: 8px}
+.rankings tr > :is(:nth-child(3), :nth-child(4)) {width: 21%}
+.rankings tr > :last-child {padding-right: 28px}
+.rankings thead th {background: #f5f7fb; color: #526078; font-size: 13px; font-weight: 550; padding-block: 0; height: 47px}
+.harness-hint, .rank-model small, .rankings td small {color: #68768e}
+.rankings button {min-height: 44px; font: inherit; letter-spacing: -.01em}
+.rankings button[data-sort] span[aria-hidden] {display: inline-block; margin-left: 6px; width: 10px}
+.rankings button[data-sort] span[aria-hidden]::after {content: '↕'; color: #8b98b0}
+.rankings [aria-sort] button, .rankings button:hover {color: var(--blue)}
+.rankings [aria-sort=descending] button[data-sort] span[aria-hidden]::after {content: '↓'; color: inherit}
+.rankings [aria-sort=ascending] button[data-sort] span[aria-hidden]::after {content: '↑'; color: inherit}
+.rankings tbody > tr > * {border-top: 1px solid #e7ebf2; background: white}
+.rankings tbody tr:hover > * {background: #f8faff}
+.rank-model {display: flex; gap: 14px; align-items: center; font-weight: 590; font-size: 15px; letter-spacing: -.016em}
+.rank-model small {display: block; font-size: 11px; font-weight: 440; letter-spacing: 0; margin-top: 2px}
+.rank-model .model-mark {border: 0; background: transparent; width: 28px; height: 28px; padding: 0}
+.rank-model .model-mark img {width: 26px; height: 26px}
+.metric {display: flex; align-items: center; justify-content: end; gap: 14px}
+.metric span {position: relative; flex: 1; height: 7px; background: #eef2f8; border-radius: 4px; overflow: hidden}
+.metric i {display: block; height: 100%; background: #5981dc; border-radius: inherit}
+.metric b {width: 5ch; font-weight: 580}
+.board-info {margin-top: 18px; font-size: 13px; color: var(--muted); align-items: start}
+.board-info details {max-width: 700px}
+.board-info summary {cursor: pointer; font-weight: 540; width: fit-content}
+.board-info p {margin-top: 12px; line-height: 1.7}
+.board-info a {color: var(--blue); font-weight: 530; gap: 6px; flex: none}
+.board-info p a {display: inline; text-decoration: underline}
+.board-info .glyph {width: 15px}
+#metric-charts .chart-model {font-size: 12px}
+#metric-charts .chart-value {font-size: 13px}
+
+/* The report pairs each finding with the underlying measurements. */
+.insights {background: #f3f6fc; padding-block: 68px; border-block: 1px solid #e2e9f4}
+.insight-intro {font-size: 17px; color: #40516b; line-height: 1.65; margin: 10px 0 32px; max-width: 70ch}
+.insight-choices > div {border-top: 1px solid #d1dbea}
+.insight-choices > div:last-child {border-bottom: 1px solid #d1dbea}
+.insight-choices button {
+  display: flex; align-items: baseline; gap: 18px; width: 100%; text-align: left;
+  font: 510 clamp(23px, 2vw, 32px)/1.2 var(--serif); letter-spacing: -.026em;
+  padding-block: 24px 19px;
+}
+.insight-choices button span {font: 520 12px/1 var(--sans); color: var(--muted); width: 18px; flex-shrink: 0}
+.insight-choices button::after {content: '+'; font: 340 21px/1 var(--sans); margin-left: auto; color: var(--muted)}
+.insight-choices [aria-expanded=true]::after {content: '−'; color: currentColor}
+.insight-choices [aria-expanded=true] {cursor: default}
+.insight-choices button:is(:hover,[aria-expanded=true]), .insight-choices [aria-expanded=true] span {color: var(--blue)}
+.insight-choices p {line-height: 1.75; font-size: 15px; margin: -4px 24px 25px 36px; color: #40516b}
+#navigation {margin-inline: auto; position: static; flex-direction: row; border: 0; padding: 0; background: none}
+#efficiency .efficiency-card, .citation-block {background: #f9fbff}
+.motivation, .construction-section, .pale {background: var(--wash)}
+.motivation-brief {background: white; border-top: 1px solid var(--line)}
+.audit-layout {
+  display: grid;
+  grid-template-columns: minmax(0, .88fr) minmax(415px, 1.12fr);
+  align-items: center;
+  gap: clamp(36px, 6vw, 88px);
+}
+.audit-story p, .audit-result p {margin-top: 16px; font-size: 16px; line-height: 1.7; color: #42546f}
+.audit-story strong {font-weight: 660; color: #a5351a; background: linear-gradient(transparent 76%, #ffe4d8 76%)}
+#watch-compression {
+  display: inline-flex; align-items: center; gap: 10px; margin-top: 16px; padding: 5px 0;
+  color: var(--blue); background: none; border: 0; font-size: 14px; font-weight: 580;
+}
+#watch-compression svg {width: 25px; height: 25px; fill: currentColor}
+#watch-compression:hover, .audit-chart a:hover {color: #153d90; text-decoration: underline; text-underline-offset: 4px}
+.audit-chart {
+  padding: clamp(18px, 2.15vw, 30px);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: linear-gradient(148deg, #f7faff, #fff 68%);
+}
+.audit-chart h3 {font-size: 20px; font-weight: 630}
+.audit-chart p {margin-top: 8px; font-size: 14px; line-height: 1.55; color: #465976}
+.audit-chart table {width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 14px; font-variant-numeric: tabular-nums}
+.audit-chart th, .audit-chart td {text-align: right; padding: 6px 0; font-weight: 510}
+.audit-chart th:first-child {text-align: left; width: 46%; letter-spacing: -.02em}
+.audit-chart th small {font-weight: 460; font-size: .87em; color: #62738b}
+.audit-chart thead th {font-size: 12px; color: var(--muted); border-bottom: 1px solid var(--line); padding-bottom: 8px}
+.audit-chart td:last-child {display: grid; grid-template-columns: 1fr 68px; align-items: center; padding-left: 20px; font-weight: 600}
+.audit-chart i {display: block; height: 10px; border-radius: 3px; background: #eaf0fa}
+.audit-chart i::before {content: ""; display: block; width: var(--share); height: 100%; border-radius: inherit; background: #789fe4}
+.audit-chart tr:last-child td, .audit-chart tbody tr:last-child th {border-top: 1px solid var(--line); padding-top: 12px; font-weight: 690; color: #03766e}
+.audit-chart tr:last-child i::before {background: linear-gradient(to right, #1cb4a4, #00877e)}
+.audit-chart figcaption {font-size: 12px; color: var(--muted); line-height: 1.6}
+.audit-chart a {color: var(--blue); text-decoration: underline; text-underline-offset: 2px}
+.audit-result {
+  display: grid; grid-template-columns: 1fr 2.4fr; align-items: start; gap: 5%;
+  margin: 42px 0 32px; padding-top: 34px; border-top: 1px solid var(--line);
+}
+.audit-result h3 {font: 510 30px/1.14 var(--serif); letter-spacing: -.028em; text-wrap: balance}
+.audit-result p {margin: 0; font-size: 15px}
+@media (max-width: 940px) {
+  .audit-layout, .audit-result {grid-template-columns: minmax(0,1fr); gap: 24px}
+  .audit-result {gap: 12px; margin: 26px 0; padding-top: 26px}
+  .audit-story p, .audit-result p {font-size: 15px}
+}
+@media (max-width: 530px) {
+  .audit-chart {padding: 17px 0; border-width: 1px 0; border-radius: 0; background: none}
+  .audit-chart table {font-size: 12px}
+  .audit-chart th:first-child {width: 49%}
+  .audit-chart thead th {font-size: 11px}
+  .audit-chart td:last-child {grid-template-columns: 1fr 54px; padding-left: 12px}
+  .audit-chart i {height: 8px}
+  .audit-result {border: 0; padding-top: 0}
+  .audit-result h3 {font-size: 26px}
+}
+.section {padding-block: clamp(50px, 5vw, 76px)}
+.section-aside, .brief-intro > p, .brief-responsibilities, .kac-connection, .motivation .kac-card p, .case-card p, .replay-intro p {color: #485a75; font-size: 15px; line-height: 1.7}
+.section-heading {align-items: start}
+.section-aside {max-width: 43%}
+h2#benchmark-title {max-width: 100%}
+#statistics .stat-ribbon, #benchmark .resource-rail {background: var(--wash); border-color: var(--line)}
+.segmented button.selected {background: #2655ae; color: white; box-shadow: none}
+.segmented, .segmented button:not(.selected):hover {background: #eef3fa; border-color: var(--line)}
+#benchmark, #framework, #cases, #case-studies, #project, #replays {scroll-margin-top: 0}
+#project, #case-studies {border-top: 1px solid var(--line)}
+#replay-heading, .diagnosis-panel h3, .case-card h3 {font: 510 28px/1.15 var(--serif); letter-spacing: -.03em}
+.project-section .button {border-radius: 40px}
+.chapter-link {display: block; width: fit-content; margin-top: 10px; font-size: 14px; font-weight: 550; color: var(--blue)}
+.chapter-link:hover {text-decoration: underline; text-underline-offset: 4px}
+.rankings th, .rankings td {overflow-wrap: normal}
+
+
+@media (max-width: 1100px) {
+  :root {--gutter: 3vw}
+  .rank-model {font-size: 14px; gap: 9px}
+  .rankings th, .rankings td {padding-inline: 12px}
+  .rankings tr > :last-child {padding-right: 18px}
+  .company img {width: 150px}
+  .mast-inner {gap: 15px}
+}
+@media (max-width: 920px) {
+  #navigation {gap: 18px}
+  #navigation a, .source-repo {font-size: 13px}
+  .source-repo {padding: 6px 12px}
+  .metric {gap: 8px}
+  .rankings th, .rankings td {padding-inline: 9px; font-size: 13px}
+  .rankings thead th {font-size: 12px}
+  .rank-model {font-size: 13px}
+  .rank-model .model-mark, .rank-model .model-mark img {width: 21px; height: 21px}
+  .rankings tr > :nth-child(2) {width: 29%}
+  .rankings tr > :nth-child(4) {width: 17%}
+  .rankings button[data-sort] span[aria-hidden] {margin-left: 3px}
+  .insight-choices p {margin-right: 3px; font-size: 14px}
+  #metric-charts {grid-template-columns: 1fr}
+}
+@media (max-width: 800px) {
+  :root {--header: 64px}
+  .source-repo {margin-left: auto}
+  .menu-trigger {display: grid; place-items: center; width: 32px; height: 42px}
+  .menu-trigger .glyph {width: 22px; height: 22px}
+  #navigation {display: none; position: absolute; inset: 100% 0 auto; background: white; box-shadow: 0 12px 18px #13204a0a; border-block: 1px solid var(--line); padding: 12px var(--gutter) 18px}
+  #navigation.is-open {display: grid; gap: 0}
+  #navigation a {font-size: 15px; padding-block: 12px}
+  #navigation a[aria-current]::after {display: none}
+  .rankings tr > :nth-child(2) {width: auto}
+  .rankings tr > :is(:nth-child(3), :nth-child(4)) {width: auto}
+  .metric span {display: none}
+  .rankings tr > :last-child {padding-right: 12px}
+  #scope-label {font-size: 12px; padding-left: 13px}
+  .rank-title {gap: 14px}
+  .report-actions {gap: 16px}
+  .report-actions a {font-size: 13px}
+  .report-actions .jump-primary {padding-inline: 17px; gap: 9px}
+  .insight-choices button {font-size: 25px; padding-block: 20px 16px}
+  .section-heading {display: block}
+  .section-aside {max-width: none; margin-top: 15px}
+  .board-info {font-size: 12px}
+  #leaderboard, .insights {padding-block: 40px}
+}
+@media (max-width: 680px) {
+  :root {--gutter: max(14px, 4vw)}
+  .mast-inner {gap: 10px}
+  .company img {width: 141px}
+  .report-actions {margin-top: 21px; gap: 22px}
+  .report-actions a {min-height: 42px; font-size: 13px}
+  .report-actions .jump-primary {padding-inline: 16px}
+  .rank-title {display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 12px 2px}
+  #scope-label {grid-row: 2; grid-column: 1/-1; border: 0; padding: 0; margin: 0}
+  .export {font-size: 12px; gap: 5px; padding: 6px 9px; margin: 0}
+  .switch-view {position: absolute; right: 0; top: -38px}
+  .board-options {position: relative; margin-block: 15px 12px}
+  .domain-picker {width: 100%; justify-content: space-between; gap: 0}
+  .domain-picker button {font-size: 13px; padding: 7px 12px}
+  .rank-title h2 {font-size: clamp(28px, 8.4vw, 37px)}
+  .switch-view {padding: 2px; border-radius: 7px}
+  .switch-view button {width: 33px; height: 25px}
+  .switch-view .glyph {width: 16px; height: 16px}
+  .rank-scroll {border-radius: 9px}
+  .rankings {table-layout: fixed}
+  .rankings tr > :first-child {width: 7%}
+  .rankings tr > :nth-child(2) {width: 54%}
+  .rankings tr > :is(:nth-child(3), :nth-child(4), :nth-child(5), :nth-child(6)) {width: 19.5%}
+  .rank-scroll:not(.show-cost) tr > :nth-child(n+5), .rank-scroll.show-cost tr > :is(:nth-child(3), :nth-child(4)), .long-unit {display: none}
+  .swap-columns {display: block; width: 100%; padding: 11px; background: #f5f7fb; color: var(--blue); font-weight: 530; font-size: 12px; border: 0; border-top: 1px solid var(--line)}
+  .rankings td small {font-size: 10px}
+  .rankings th button {white-space: nowrap}
+  .rankings tr > :first-child {padding-inline: 6px 3px; font-size: 11px}
+  .rankings thead th:first-child {font-size: 0}
+  .rankings thead th:first-child::after {content: '#'; font-size: 12px}
+  .rankings tr > :nth-child(2) {padding-left: 6px}
+  .rankings thead th {height: 42px; font-size: 11px}
+  .rankings button {min-height: 42px}
+  .rankings td, .rankings th {padding: 12px 8px; font-size: 12px}
+  .rank-model {font-size: 12px; gap: 7px}
+  .rank-model small {font-size: 10px}
+  .rank-model .model-mark, .rank-model .model-mark img {width: 18px; height: 18px}
+  .rank-model > span:last-child {white-space: normal; min-width: 0; overflow-wrap: anywhere}
+  .rank-model small {white-space: nowrap; font-size: 9px}
+  .board-info {flex-wrap: wrap}
+  #metric-charts .chart-model {font-size: 10px}
+  .section, .insights {padding-block: 41px}
+  .insight-choices button {font-size: 22px; gap: 10px}
+  .insight-choices p {margin-left: 28px}
+  .insight-intro {font-size: 15px; margin: 10px 0 24px}
+  .section-heading {margin-bottom: 22px}
+  .section-aside, .brief-intro > p {font-size: 14px}
+}
+@media (max-width: 375px) {
+  .report-actions {gap: 14px}
+  .report-actions a {font-size: 12px; gap: 5px}
+  .domain-picker button {font-size: 12px; padding-inline: 8px}
+  .rankings td, .rankings th {padding-inline: 4px; font-size: 11px}
+  .rankings tr > :last-child {padding-right: 7px}
+  .harness-hint {display: none}
+  .rankings td small {font-size: 8px}
+  .rank-model {gap: 5px}
+  .rank-model small {white-space: normal}
+  .rank-model .model-mark, .rank-model .model-mark img {width: 15px; height: 15px}
+  .export {font-size: 11px; padding-inline: 6px}
+}
+@media print {
+  .masthead, .report-actions, .board-options, .export {display: none}
+  .rank-scroll {overflow: visible}
+  .rankings tr {break-inside: avoid}
+}
+
+@media (min-width: 961px) {
+  #case-grid .case-card h3 {min-height: 2.3em}
+  #case-grid .case-image {margin-top: auto}
+  #case-grid .case-image img {aspect-ratio: 1.64; object-fit: contain; height: auto}
+}
+#case-grid .case-card-foot, #case-grid .case-image span {font-size: 12px}
+
+/* Keep the report index in the same reading column as its first heading. */
+#contents {display: none}
+@media screen and (min-width:1080px) {
+  .reading-layout {
+    --rail: clamp(165px,13.6vw,222px);
+    --inner: clamp(25px,2.55vw,48px);
+    width: min(1690px,calc(100% - 2 * var(--gutter)));
+    margin-inline: auto;
+    display: grid;
+    grid-template-columns: var(--rail) minmax(0,1fr);
+    column-gap: var(--inner);
+    align-items: start;
+  }
+  #contents {
+    display: block; position: sticky; top: calc(var(--header) + 28px);
+    margin-inline: 0; width: 100%;
+    margin-block: clamp(42px,3.7vw,64px) 24px;
+    overflow: auto; max-height: calc(100dvh - var(--header) - 56px);
+    scrollbar-width: thin; scrollbar-color: #dbe3ee transparent;
+    font-size: clamp(14px,1.01vw,16px); line-height: 1.45;
+  }
+  #contents p {
+    text-transform: uppercase; font-weight: 650; letter-spacing: .115em;
+    font-size: 11px; margin: 0 0 17px 0; color: #687891;
+  }
+  #contents div+div {margin-top: clamp(8px,1.4dvh,16px)}
+  #contents a {display: block; color: #586a84; padding-block: 5px; transition: color .2s}
+  #contents small {font-size: .81em; margin-right: 10px; color: #7a8ba5; font-variant-numeric: tabular-nums; font-weight: 500}
+  #contents a:first-child {font-size: inherit; font-weight: 610; color: #273956; letter-spacing: -.014em}
+  #contents a+a {
+    font-size: clamp(12px,.92vw,14px); padding: 4px 2px 4px 18px;
+    border-left: 1px solid #dee5f0; margin-left: 7px; letter-spacing: -.012em;
+  }
+  #contents a[aria-current],#contents a:hover,#contents div:has([aria-current]) a:first-child,
+  #contents div:has([aria-current]) small {color: #1f56ba}
+  #contents a+a[aria-current] {font-weight: 615; box-shadow: inset 1px 0; border-color: currentColor}
+  #contents a:first-child[aria-current] small {font-weight: 700}
+  .report-body .wrap {width: 100%}
+  .report-body :is(#construction,#framework,#interventions,.insights,#overview) {
+    margin-inline: calc(-1 * var(--inner));
+    padding-inline: var(--inner);
+  }
+  .report-body :is(#judgment,#replays,#paper-figure-1) {scroll-margin-top: 22px}
+  .report-body .audit-layout {gap: 3vw}
+}
+@media screen and (min-width:1080px) and (max-width:1279px) {
+  #contents a+a {padding-left:14px}
+  #contents small {margin-right:7px}
+}
+@media screen and (min-width:1080px) and (max-height:760px) {
+  #contents {top: calc(var(--header) + 12px); max-height: calc(100dvh - var(--header) - 22px)}
+  #contents p {margin-bottom: 10px}
+  #contents div+div {margin-top: 6px}
+  #contents a, #contents a+a {padding-block: 3px}
+}

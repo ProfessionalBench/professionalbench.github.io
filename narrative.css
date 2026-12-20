@@ -126,3 +126,22 @@
  .benchmark-snapshot{padding-bottom:20px}
  #leaderboard{padding-top:40px}
 }
+
+/* The active model projects both coordinates onto the axes. */
+#bubble-guides {pointer-events: none; fill: none}
+#bubble-guides .beam-line {stroke:var(--guide-color); stroke-width:1.35; opacity:.78; stroke-linecap:round}
+#bubble-logos g {cursor: pointer}
+#bubble-logos .selected circle {stroke:var(--guide-color); stroke-width:2}
+#efficiency .bubble-node.is-active .bubble-orb {stroke:white;stroke-width:2;filter:drop-shadow(0 2px 5px #14264017)}
+#efficiency .bubble-node.is-active .bubble-glow {opacity:.12;stroke:var(--guide-color);stroke-width:3}
+#efficiency .bubble-callout rect {fill:color-mix(in srgb,var(--guide-color) 28%,white);stroke:var(--guide-color);stroke-width:1;filter:none}
+#efficiency .bubble-callout text {fill: #24334a; font: 650 13px var(--sans); letter-spacing: -.02em}
+#bubble-distance {text-align:center; color: #1c488d; font-size: clamp(13px,1.14vw,16px); font-weight: 610; line-height: 1.45; margin: 7px 0 0; font-variant-numeric: tabular-nums}
+@media (prefers-reduced-motion:no-preference) {
+  #bubble-guides g {animation: project-axes .3s ease-out both}
+  @keyframes project-axes {from {opacity:.22} to {opacity:1}}
+}
+@media (max-width:600px) {
+  #bubble-distance {min-height: 2.9em}
+  #efficiency .bubble-callout text {font-size: 12px}
+}

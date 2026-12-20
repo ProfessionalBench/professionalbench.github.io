@@ -33,6 +33,52 @@
   }
   const selectedModel = () => D.models.find(m => m.id === bubble.active) || D.models[0];
 
+  // Keep the plotted centers and areas exact. Only the small logo badges can
+  // move apart when two models have nearly identical times and scores.
+  function logoLayer(compact) {
+    const marks=bubble.points.map(p=>({...p,x:p.cx,y:p.cy,
+      size:Math.max(compact?9:12,Math.min(p.radius*.55,compact?13:21))}));
+    for(let i=0;i<10;i++){
+      for(const [j,a] of marks.entries())for(const b of marks.slice(j+1)){
+        const dx=b.x-a.x,dy=b.y-a.y,distance=Math.hypot(dx,dy);
+        const overlap=a.size+b.size+3-distance;
+        if(overlap<=0)continue;
+        const x=distance?dx/distance:1, y=distance?dy/distance:0;
+        a.x-=x*overlap/2; a.y-=y*overlap/2;
+        b.x+=x*overlap/2; b.y+=y*overlap/2;
+      }
+    }
+    return marks.map(({id,x,y,size})=>{
+      const model=D.models.find(m=>m.id===id), side=size*1.36;
+      return `<g data-model="${id}" transform="translate(${x} ${y})">
+        <circle r="${size}" fill="white" stroke="${model.color}" stroke-width="1.2"/>
+        <image href="${esc(assetUrl(model.logo))}" x="${-side/2}" y="${-side/2}" width="${side}" height="${side}"/>
+      </g>`;
+    }).join('');
+  }
+
+  function drawGuides(p,r) {
+    svg.style.setProperty('--guide-color',selectedModel().color);
+    const compact=compactChart.matches;
+    const {left,right,top,bottom}=bounds;
+    const beam=`M${left} ${p.cy}H${right} M${p.cx} ${top}V${bottom}`;
+    $('#bubble-guides').innerHTML=`<g style="transform-origin: ${p.cx}px ${p.cy}px">
+      <path class="beam-line" d="${beam}"/>
+      <circle cx="${p.cx}" cy="${p.cy}" r="${p.radius+5}" stroke="var(--guide-color)" opacity=".85" stroke-width="1.5"/>
+      </g>`;
+    const badge=(x,y,w,value)=>`<g transform="translate(${x} ${y})">
+      <rect x="${-w/2}" y="-12" rx="6" width="${w}" height="24"/>
+      <text y="4.5" text-anchor="middle">${value}</text></g>`;
+    $('#bubble-callout').innerHTML=badge(left/2,p.cy,compact?45:59,fixed(r.score))+
+      badge(p.cx,bottom+21,compact?49:61,fixed(r.delay));
+    for(const tick of $$('.axis-text',svg)){
+      const obscured=tick.getAttribute('text-anchor')==='end'
+        ? Math.abs(Number(tick.getAttribute('y'))-4-p.cy)<17
+        : Math.abs(Number(tick.getAttribute('x'))-p.cx)<(compact?35:43);
+      tick.style.visibility=obscured?'hidden':'visible';
+    }
+  }
+
   function renderBubble() {
     const compact = compactChart.matches;
     plotWidth = compact ? 420 : 1100;
@@ -59,10 +105,11 @@
     const circles = [...bubble.points].sort((a,b)=>b.radius-a.radius).map(p=>{
       const m=D.models.find(m=>m.id===p.id),r=m.results[bubble.domain];
       const label=`${m.name}. Outcome Score ${fixed(r.score)}; cost ${fixed(r.cost)} US dollars; execution time ${fixed(r.delay)} minutes; Professional Pass ${fixed(r.pass,1)} percent.`;
-      return `<g class="bubble-node" data-model="${m.id}" role="button" tabindex="0" aria-pressed="false" aria-label="${esc(label)}"><title>${esc(label)}</title><circle class="bubble-hit" cx="${p.cx}" cy="${p.cy}" r="${Math.max(p.radius+9,22)}"/><circle class="bubble-glow" cx="${p.cx}" cy="${p.cy}" r="${p.radius+8}" stroke="${m.color}"/><circle class="bubble-orb" cx="${p.cx}" cy="${p.cy}" r="${p.radius}" fill="url(#orb-${m.id})" stroke="${m.color}"/><circle class="bubble-dot" cx="${p.cx}" cy="${p.cy}" r="3.1" fill="${m.color}"/></g>`;
+      return `<g class="bubble-node" data-model="${m.id}" role="button" tabindex="0" aria-pressed="false" aria-label="${esc(label)}"><title>${esc(label)}</title><circle class="bubble-hit" cx="${p.cx}" cy="${p.cy}" r="${Math.max(p.radius+9,22)}"/><circle class="bubble-glow" cx="${p.cx}" cy="${p.cy}" r="${p.radius+8}" stroke="${m.color}"/><circle class="bubble-orb" cx="${p.cx}" cy="${p.cy}" r="${p.radius}" fill="url(#orb-${m.id})" stroke="${m.color}"/></g>`;
     }).join('');
     const title = $('#bubble-title').outerHTML, description = $('#bubble-description').outerHTML;
-    svg.innerHTML = title+description+defs+`<g aria-hidden="true">${horizontal}${vertical}<text class="axis-title" x="${bounds.left}" y="22">Outcome Score · higher is better</text><text class="axis-title" text-anchor="middle" x="${plotWidth/2}" y="${compact?363:489}">Execution time per task (minutes) · lower is better</text></g><g id="bubble-guides" aria-hidden="true"></g><g id="bubble-nodes">${circles}</g><g id="bubble-callout" class="bubble-callout" aria-hidden="true" style="pointer-events:none"></g>`;
+    svg.innerHTML = title+description+defs+`<g aria-hidden="true">${horizontal}${vertical}<text class="axis-title" x="${bounds.left}" y="22">Outcome Score · higher is better</text><text class="axis-title" text-anchor="middle" x="${plotWidth/2}" y="${compact?363:489}">Execution time per task (minutes) · lower is better</text></g><g id="bubble-guides" aria-hidden="true"></g><g id="bubble-nodes">${circles}</g><g id="bubble-logos" aria-hidden="true">${logoLayer(compact)}</g><g id="bubble-callout" class="bubble-callout" aria-hidden="true" style="pointer-events:none"></g>`;
+    if(!$('#bubble-distance')) svg.insertAdjacentHTML('afterend','<p id="bubble-distance"></p>');
     $('#bubble-legend').innerHTML = D.models.map(m=>`<button type="button" data-select-model="${m.id}" aria-pressed="false"><img src="${esc(assetUrl(m.logo))}" alt="" aria-hidden="true"><i class="legend-swatch" style="--swatch:${m.color}" aria-hidden="true"></i><span>${esc(m.name)}</span></button>`).join('');
     updateModel();
   }
@@ -80,10 +127,12 @@
     // Keep the selected bubble visible when circles overlap; its data radius stays fixed.
     const activeNode=$(`.bubble-node[data-model="${m.id}"]`,svg);
     if(document.activeElement!==activeNode)$('#bubble-nodes').append(activeNode);
-    $('#bubble-guides').innerHTML=`<path class="bubble-crosshair" d="M ${bounds.left} ${p.cy} H ${p.cx} V ${bounds.bottom}"/>`;
-    const labelWidth=Math.max(108,m.name.length*6.5+22),labelX=Math.min(plotWidth-5-labelWidth,Math.max(5,p.cx-labelWidth/2));
-    const labelY=Math.max(27,p.cy-p.radius-37);
-    $('#bubble-callout').innerHTML=`<rect x="${labelX}" y="${labelY}" width="${labelWidth}" height="28" rx="9"/><text x="${labelX+labelWidth/2}" y="${labelY+18}" text-anchor="middle">${esc(m.name)}</text>`;
+    drawGuides(p,r);
+    for(const badge of $$('#bubble-logos g',svg))badge.classList.toggle('selected',badge.dataset.model===m.id);
+    const [best,next]=[...D.models].sort((a,b)=>b.results[bubble.domain].score-a.results[bubble.domain].score);
+    const peer=m===best?next:best;
+    const gap=fixed(Math.abs(r.score-peer.results[bubble.domain].score));
+    $('#bubble-distance').textContent=`${m.name} · ${gap} pts ${m===best?'ahead of':'behind'} ${peer.name}`;
     $('#model-inspector').innerHTML=`<div class="inspector-heading"><img src="${esc(assetUrl(m.logo))}" alt="${esc(m.company)}"><div><h3>${esc(m.name)}</h3><p>${esc(m.harness)}</p></div></div><div class="inspector-score"><strong>${fixed(r.score)}</strong><span>Outcome Score</span></div><dl class="inspector-metrics"><div><dt>Cost / task</dt><dd>$${fixed(r.cost)}</dd></div><div><dt>Time / task</dt><dd>${fixed(r.delay)}<small> min</small></dd></div><div><dt>Professional Pass</dt><dd>${fixed(r.pass,1)}%</dd></div></dl>`;
     updateTourControl();
   }
@@ -129,6 +178,8 @@
     if(event.pointerType==='touch')return;
     pointerTakesOver(event);
     cancelAnimationFrame(pointerFrame);
+    const badge=event.target.closest('#bubble-logos g');
+    if(badge){activateModel(badge.dataset.model);return;}
     const clientX=event.clientX,clientY=event.clientY;
     pointerFrame=requestAnimationFrame(()=>{
       if(!tour.hovered)return;
@@ -165,16 +216,6 @@
     tour.visible=entries[0].isIntersecting&&entries[0].intersectionRatio>=.15;scheduleTour();
   },{threshold:[0,.15]}).observe(card);
 
-  // Gentle pointer response stays decorative and turns off for reduced motion/touch.
-  const hero=$('.hero-centered');
-  let heroFrame=0;
-  hero.addEventListener('pointermove',e=>{
-    if(reduced.matches||e.pointerType==='touch')return;
-    cancelAnimationFrame(heroFrame);
-    const rect=hero.getBoundingClientRect(),dx=(e.clientX-rect.left)/rect.width-.5,dy=(e.clientY-rect.top)/rect.height-.5;
-    heroFrame=requestAnimationFrame(()=>{hero.style.setProperty('--orbit-x',`${dx*16}px`);hero.style.setProperty('--orbit-y',`${dy*12}px`);});
-  });
-  hero.addEventListener('pointerleave',()=>{cancelAnimationFrame(heroFrame);hero.style.removeProperty('--orbit-x');hero.style.removeProperty('--orbit-y');});
   compactChart.addEventListener('change',renderBubble);
   renderBubble();
   scheduleTour();

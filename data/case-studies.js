@@ -4,7 +4,7 @@
    Output links are optional local paths, added only when the corresponding files are released. */
 window.PROFESSIONAL_CASES = [
   {
-    id: 'finance', title: 'Repayment restructuring', figure: 'assets/case-finance.webp', page: 14,
+    id: 'finance', title: 'Repayment restructuring', figure: 'assets/case-finance.webp', page: 15,
     trajectory: null,
     deliverables: [
       {format:'XLSX + MD', title:'Repayment analysis and supporting work records', description:'4 required deliverables · 5 supplied inputs. See Figure 7 for the complete task requirements.'}

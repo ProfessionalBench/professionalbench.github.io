@@ -16,6 +16,7 @@ async function harness(options = {}) {
   w.Element.prototype.scrollIntoView = function() {};
   w.Element.prototype.scrollTo = function(options) {scrolls.push({id:this.id,...options}); this.scrollTop = options.top;};
   w.matchMedia = () => ({matches:!!options.reducedMotion});
+  if (options.IntersectionObserver) w.IntersectionObserver = options.IntersectionObserver;
   w.performance.now = () => 0;
   w.HTMLDialogElement.prototype.showModal = function() {this.open = true;};
   w.HTMLDialogElement.prototype.close = function() {this.open = false; this.dispatchEvent(new w.Event('close'));};
@@ -219,4 +220,123 @@ test('stale requests cannot replace the currently selected model; failed fetch r
   assert.match(h.$('#replay-counter').textContent,/40 events/);
   assert.deepEqual(h.errors,[]);
   h.close();
+});
+
+test('Full recordings displays the 21 archived scores on one scale with no automatic run downloads',async t=>{
+  const h=await harness();
+  t.after(h.close);
+  assert.equal(h.$('#replay-heading').textContent,'Full recordings');
+  assert.equal(h.$('#case-story'),null);
+  assert.equal(h.$('script[src*="story.js"],script[src*="replay-checks"]'),null);
+  assert.deepEqual(h.requests,['cases/manifest.json']);
+  for(const c of manifest.cases){
+    const card=h.$(`[data-recorded-case="${c.id}"]`);
+    const bars=card.querySelectorAll('[data-recording]');
+    assert.equal(bars.length,c.runs.length);
+    for(const [index,run] of c.runs.entries()){
+      const bar=bars[index];
+      assert.equal(bar.dataset.recording,run.model_id);
+      assert.equal(bar.style.getPropertyValue('--score'),run.score+'%');
+      assert.equal(bar.querySelector('.recording-value').textContent,run.score.toFixed(2));
+      assert.ok(bar.getAttribute('aria-label').includes(run.model));
+      assert.ok(bar.querySelector('img').getAttribute('src').startsWith('assets/logos/'));
+      bar.focus();
+      assert.equal(card.querySelector('.recording-key span').textContent,run.model);
+      assert.equal(h.w.document.querySelectorAll(`.is-highlighted[data-recording="${run.model_id}"]`).length,3);
+      bar.blur();
+      assert.equal(card.querySelector('.recording-key span').textContent,'Outcome Score');
+      assert.equal(h.$('.recording-bar.is-highlighted'),null);
+    }
+  }
+  assert.deepEqual(h.errors,[]);
+});
+
+test('each chart rises once when in view, with a static fallback for reduced motion',async t=>{
+  const observed = new Set();
+  let notify;
+  class IntersectionObserver {
+    constructor(callback) {notify=callback;}
+    observe(plot) {observed.add(plot);}
+    unobserve(plot) {observed.delete(plot);}
+  }
+  const h = await harness({IntersectionObserver});
+  t.after(h.close);
+  assert.equal(observed.size,3);
+  for (const target of [...observed]) {
+    notify([{target,intersectionRatio:0}]);
+    assert.ok(target.classList.contains('is-waiting'));
+    notify([{target,intersectionRatio:1}]);
+    assert.ok(target.classList.contains('is-revealed'));
+    assert.equal(observed.has(target),false);
+  }
+  const still = await harness({IntersectionObserver,reducedMotion:true});
+  t.after(still.close);
+  assert.equal(observed.size,0);
+  assert.equal(still.$('.replay-spark.is-waiting'),null);
+  assert.equal(still.w.document.querySelectorAll('.recording-value').length,21);
+});
+
+test('hover compares the same model across all cases, including zero scores, without loading runs',async t=>{
+  const h=await harness();
+  t.after(h.close);
+  const pointer=(bar,type,relatedTarget=null)=>bar.dispatchEvent(new h.w.MouseEvent(type,{bubbles:true,relatedTarget}));
+  let last;
+  for(const model of manifest.cases[1].runs){
+    const bar=h.$(`.replay-legal [data-recording="${model.model_id}"]`);
+    if(last) pointer(last,'pointerout',bar);
+    pointer(bar,'pointerover',last);
+    assert.equal(h.w.document.querySelectorAll('.recording-bar.is-highlighted').length,3);
+    for (const c of manifest.cases){
+      const run = c.runs.find(r=>r.model_id===model.model_id);
+      const card=h.$(`[data-recorded-case="${c.id}"]`);
+      assert.equal(card.querySelector('.is-highlighted').dataset.recording,model.model_id);
+      assert.equal(card.querySelector('.recording-key span').textContent,model.model);
+      assert.equal(card.querySelector('.recording-key small').textContent,run.score.toFixed(2)+' / 100');
+    }
+    last=bar;
+  }
+  pointer(last,'pointerout');
+  assert.equal(h.$('.recording-bar.is-highlighted, .replay-cards.is-comparing'),null);
+  for (const key of h.w.document.querySelectorAll('.recording-key')) {
+    assert.equal(key.querySelector('span').textContent,'Outcome Score');
+    assert.equal(key.querySelector('small').textContent,'0–100');
+  }
+  assert.deepEqual(h.requests,['cases/manifest.json']);
+  assert.deepEqual(h.errors,[]);
+});
+
+test('each bar starts its own archived run and returns keyboard focus on close',async t=>{
+  const h=await harness();
+  t.after(h.close);
+  for(const c of manifest.cases)for(const run of c.runs){
+    const selector=`[data-recorded-case="${c.id}"] [data-recording="${run.model_id}"]`;
+    await h.click(selector);
+    assert.equal(h.w.location.hash,`#replay/${c.id}/${run.model_id}/trajectory/1`);
+    assert.equal(h.$('#replay-models [aria-pressed="true"]').dataset.modelRun,run.model_id);
+    assert.equal(h.$('#replay-playback-status').textContent,'Playing');
+    await h.click('#replay-close');
+    assert.equal(h.w.document.activeElement,h.$(selector));
+    assert.equal(h.timers.size,0);
+  }
+  assert.deepEqual(h.errors,[]);
+});
+
+test('the last event in every recording links to its own archived grading notes',async()=>{
+  const h=await harness();
+  try{
+    for(const c of manifest.cases){
+      await h.click('[data-open-replay='+c.id+']');
+      for(const r of c.runs){
+        await h.click('[data-model-run="'+r.model_id+'"]');
+        await h.click('#replay-tab-trajectory');
+        await h.change('#replay-scrubber',String(r.stats.events-1),'input');
+        assert.equal(h.$('.replay-completion strong').textContent,r.score.toFixed(2)+' / 100');
+        assert.ok(h.$('.replay-completion button').textContent.includes(String(r.failure_count)+' unmet'));
+        await h.click('.replay-completion button');
+        assert.equal(h.$('#replay-tab-results').getAttribute('aria-selected'),'true');
+      }
+      await h.click('#replay-close');
+    }
+    assert.deepEqual(h.errors,[]);
+  }finally{h.close()}
 });

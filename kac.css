@@ -1,0 +1,80 @@
+/* One work surface for the three parts of the tax review. */
+#framework .wrap {container-type:inline-size}
+.kac-workflow {
+  --pad:clamp(16px,2.16cqi,28px);
+  border-radius:20px; border:1px solid #d8e3ef; overflow:hidden;
+  background:linear-gradient(180deg, transparent, white 61%),linear-gradient(100deg,#e6f9f4,#eaf2ff 49%,#f3eeff);
+  box-shadow:0 10px 28px -18px #1c3c6324;
+}
+#framework .know {--kac:#087b71; --light:#62e6ce; --shade:#17b1a3}
+#framework .act {--kac:#295bbb; --light:#86cbff; --shade:#4887f6}
+#framework .close {--kac:#7150aa; --light:#cfb4ff; --shade:#986de3}
+.kac-toolbar:not([hidden]) {
+  display:flex; align-items:center; justify-content:space-between; gap:10px;
+  padding:16px var(--pad) 4px;
+}
+.kac-status {display:flex; align-items:center; gap:12px; font-size:14px; font-weight:520; line-height:1.45; color:#3b5274}
+.kac-status strong {display:flex; align-items:center; gap:9px; color:var(--accent); font-size:15px; font-weight:700; white-space:nowrap}
+.kac-status strong::before {
+  content:""; flex:none; width:7px; height:7px; margin-left:3px;
+  border-radius:50%; background:currentColor; box-shadow:0 0 0 4px color-mix(in srgb,currentColor 11%,transparent);
+}
+.kac-status span {border-left:1px solid #c4d5e6; padding-left:12px}
+.kac-toggle {
+  display:inline-flex; align-items:center; justify-content:center; gap:5px;
+  flex:none; min-width:89px; min-height:36px; padding:4px 12px;
+  font:590 13px var(--sans); border-radius:100px; color:#24446f;
+  background:#ffffffcc; border:1px solid #c8d6eb;
+}
+.kac-toggle svg {width:15px; height:15px; fill:currentColor}
+.kac-toggle:hover {background:#fff; border-color:currentColor}
+.kac-toggle:focus-visible {outline:2px solid currentColor; outline-offset:3px}
+#framework .kac-grid {
+  position:relative; display:grid; grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:0; padding:12px 0 0; border:0; margin:0;
+}
+#framework .kac-card {
+  display:contents; color:var(--ink); padding:0; background:transparent;
+  box-shadow:none; transform:none; border:none;
+}
+.kac-art {
+  display:block; grid-row:1; width:calc(100% - 32px); max-width:405px;
+  height:auto; aspect-ratio:340 / 180; margin:auto;
+  color:var(--kac); overflow:visible; font-family:var(--sans); user-select:none;
+}
+.kac-art text, .kac-handoff text {letter-spacing:-.025em; font-variant-numeric:tabular-nums}
+.kac-handoff {position:absolute; inset:0; width:100%; height:100%; pointer-events:none; overflow:visible}
+.kac-paper {filter:drop-shadow(0 3px 3px #203c6126)}
+.kac-copy {padding:0 var(--pad); margin:18px 0 var(--pad); min-width:0}
+.kac-card + .kac-card .kac-copy {border-left:1px solid #dee6f0}
+#framework .kac-card h3 {margin:0 0 10px; font-size:clamp(25px, 2.6cqi, 31px); line-height:1.15}
+#framework .kac-card h4 {margin:0 0 7px; letter-spacing:-.02em}
+#framework .kac-card p {line-height:1.63; text-wrap:pretty}
+@container (max-width:790px) {
+  .kac-workflow {background:linear-gradient(165deg,#eafaf6,#eef5ff 30%,#f6f2ff 52%,white 68%)}
+  #framework .kac-grid {grid-template-columns:minmax(0,1fr); padding:6px 0 16px}
+  .kac-art {grid-row:auto; width:calc(100% - 36px); max-width:340px; margin:7px auto; padding:0}
+  .kac-card + .kac-card .kac-copy {border-left:none}
+  .kac-copy {margin:12px 0}
+  .kac-status {display:block; font-size:13px}
+  .kac-status span {display:block; padding:0; margin-top:3px; border:0}
+  .kac-toggle {min-height:40px; min-width:78px; padding-inline:9px}
+}
+@container (min-width:560px) and (max-width:790px) {
+  #framework .kac-grid:has(.kac-art) {grid-template-columns:49% 1fr; row-gap:12px; align-items:center}
+  .kac-workflow {background:linear-gradient(100deg,#eef7ff,white 72%)}
+  .kac-art {margin-left:41px; width:calc(100% - 49px)}
+}
+@container (max-width:559px) {
+  /* Keep all three drawings together. The documents never cross the copy. */
+  .kac-art {order:-1; width:min(315px,85%); margin:6px auto 6px max(11%, (100% - 315px) / 2)}
+  .kac-copy {margin:0 var(--pad); padding:15px 0 6px; border-top:1px solid #dce4ef}
+  #framework .kac-card h3, #framework .kac-card h4 {display:inline; vertical-align:baseline}
+  #framework .kac-card h3 {font-size:21px; margin-right:6px}
+  #framework .kac-card h4 {font-size:15px}
+  #framework .kac-card p {font-size:14px; margin-top:5px}
+}
+@media print {
+  #framework .kac-toolbar {display:none}
+  .kac-workflow {break-inside:avoid}
+}

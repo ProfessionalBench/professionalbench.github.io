@@ -1,0 +1,161 @@
+/* Metric and domain views of Table 3. */
+#leaderboard {padding-top: clamp(36px, 3.3vw, 56px)}
+.rank-title h2 {font: 695 clamp(33px,3.15vw,46px)/1.18 var(--sans); letter-spacing: -.052em}
+.rank-title {align-items: center}
+#scope-label, .export {margin-bottom: 0}
+.export {border-radius: 10px; color: #254d97}
+.board-options {margin-block: 24px 14px; gap: 22px; flex-wrap: wrap}
+.board-modes {display: inline-flex; padding: 4px; border-radius: 13px; background: #eff3fa; gap: 1px}
+.board-modes button, #compare-agents, button.rank-model {
+  color: inherit; background: transparent; border: 0; padding: 0;
+}
+.board-modes button {font-size: 14px; font-weight: 570; color: #516485; padding: 9px 18px; border-radius: 10px; transition: background .2s, color .2s}
+.board-modes button:hover {color: #12376a}
+.board-modes [aria-pressed=true] {background: #183b79; box-shadow: 0 3px 7px #133a7521; color: white}
+.board-modes button[aria-pressed=true]:hover {color: white}
+.board-options .domain-picker {margin-left: auto}
+#leaderboard .domain-picker button {padding: 7px 16px; font-size: 14px}
+#leaderboard .domain-picker button.selected {background: #eaf1ff; color: #154fb2}
+.matrix-hint {color: var(--muted); font-size: 13px}
+.rank-caption, #compare-agents {display: flex; align-items: center; gap: 8px}
+.rank-caption {margin: 14px 0; justify-content: space-between; color: var(--muted); font-size: 13px}
+#compare-agents {color: #1b52b0; font-size: 13px; font-weight: 610; white-space: nowrap}
+#compare-agents:hover {color: #053583}
+[data-tone=score] {--tone:#3265d7; --wash-cell:#eef4ff}
+[data-tone=pass] {--tone:#008e81; --wash-cell:#e9f8f4}
+[data-tone=delay] {--tone:#865bcd; --wash-cell:#f3effe}
+[data-tone=cost] {--tone:#bf6319; --wash-cell:#fff3e6}
+.rank-scroll, .wide-scroll {box-shadow: 0 10px 32px -18px #213d6a25; border-color:#d6e1f1}
+.rankings {table-layout: fixed; font-size: 14.5px}
+.rankings tr > :nth-child(2) {width: 23%}
+.rankings tr > :is(:nth-child(3),:nth-child(4),:nth-child(5),:nth-child(6)) {width: 17.75%}
+.rankings :is(th,td) {padding: 13px clamp(12px,1.24vw,18px)}
+.rankings thead th {height: 52px; background: #f6f9fe; color: #364c6f}
+.rankings thead [aria-sort], .rankings tbody .in-order {background: var(--wash-cell)}
+.rankings thead button {font-weight: 600}
+.rankings thead .glyph {display: inline-block; vertical-align: -.3em; width: 18px; height: 18px; stroke-width: 2; margin-right: 7px; color: var(--tone)}
+.rankings [aria-sort] button {color: var(--tone)}
+.rankings tbody tr:hover > *, .rankings tbody tr:focus-within > * {background:#f2f6fe}
+.rankings .place {display: inline-grid; place-items: center; font-size: 13px; font-weight: 540; color:#687b99; width: 32px; height: 30px; border-radius: 9px}
+.place[data-place="1"] {color:white; font-weight: 680; background: linear-gradient(135deg,#4778ec,#1847bb); box-shadow: 0 3px 7px #3265d728}
+.place:is([data-place="2"],[data-place="3"]) {background:#edf3ff;color:#2e5cb1; font-weight: 650}
+#leaderboard button.rank-model {text-align: left; width: 100%; white-space: normal; min-height: 0; font-weight: 625; letter-spacing: -.024em}
+button.rank-model:hover > span:last-child {color: var(--blue)}
+#matrix button.rank-model {line-height: 1.5}
+.rankings .metric {gap: 8px}
+.rankings .metric span {height: 6px; background: #e7edf6}
+.rankings .metric i, .pair-value i {background: linear-gradient(90deg,color-mix(in srgb, var(--tone), white 38%),var(--tone)); border-radius: 12px}
+.rankings .metric b {font-size: clamp(15px,1.24vw,19px); font-weight: 680; letter-spacing: -.027em; width: auto; color: #1d3255; min-width: 5.3ch}
+.rankings [data-tone=delay] .metric b {min-width: 8ch}
+.rankings .in-order b {font-weight: 755; color: var(--tone)}
+#leaderboard .place {font-weight: 690; font-size: clamp(12px,1.03vw,16px)}
+#metric-charts .chart-value {font-size: clamp(14px,1.2vw,18px); font-weight: 690}
+#matrix td {font-size: clamp(12px,1.02vw,15px); font-weight: 615; letter-spacing: -.035em}
+#matrix td.first {font-weight: 790}
+.rankings .metric i {min-width: 1px}
+@media(prefers-reduced-motion:no-preference){
+  .metric i, .pair-value i {transform-origin: left; animation: grow-bar .53s cubic-bezier(.23,.8,.3,1) both}
+  @keyframes grow-bar {from{transform:scaleX(0)}to{transform:scaleX(1)}}
+}
+#compare-dialog {width: min(645px,94vw); border: none; margin: auto; padding:0}
+#compare-dialog::backdrop {background: #101f4177; backdrop-filter:blur(5px)}
+#compare-dialog .dialog-header {border-color:var(--line); background: white; padding: 18px 25px}
+#compare-title {font: 675 24px/1.25 var(--sans); letter-spacing:-.04em}
+.matchup {padding: 22px 26px}
+#compare-picker {justify-content: center; gap: 6px}
+.agent-selectors {display:grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 18px; margin: 22px 0}
+.agent-selectors label {display:flex; align-items:center; border:1px solid #cedbf0; padding: 11px 13px; gap:8px; border-radius:10px; background:var(--wash)}
+.agent-selectors select {width: 100%; min-width:0; font: 600 14px var(--sans); border:0; background:transparent; color:var(--ink)}
+.agent-selectors .model-mark {width:24px;height:24px;padding:0; border: none; background: transparent}
+.agent-selectors img {width:23px;height:23px}
+.pair-row {display:grid; grid-template-columns:1fr 36% 1fr; gap: 12px; align-items:center; text-align:center; font-size:14px; font-weight:600; padding-block:18px; border-top:1px solid var(--line)}
+.pair-row small {display:block; color:var(--muted); font-size:12px; margin-top:4px; font-weight:480}
+.pair-value {text-align:right; font-variant-numeric:tabular-nums; font-weight:520; font-size:19px}
+.pair-value:last-child {text-align:left}
+.pair-value.best {color: var(--tone);font-weight:720}
+.pair-value span {display:block; background:#edf2f9; border-radius:12px; height:7px; margin-top:8px}
+.pair-value i {display:block; height:100%}
+.pair-value:first-child span {transform:scaleX(-1)}
+#comparison-data p {font-size:12px; line-height:1.6; color:var(--muted); margin:12px 0 0}
+@media(max-width:1120px){
+  .board-modes button, #leaderboard .domain-picker button {font-size:13px;padding:8px 12px}
+  .board-options {gap:12px}
+  .rankings :is(th,td) {padding: 11px 10px; font-size:13px}
+  .rankings thead .glyph {width:16px; margin-right:4px}
+  .rankings tr > :last-child {padding-right:14px}
+}
+@media(max-width:960px){
+  .rankings thead .glyph {display:none}
+  .rankings thead th {font-size:12px}
+  .rankings .metric {display:grid; gap:4px}
+  .rankings .metric span {display:block; grid-row:2; height:4px; width:75px; justify-self:end}
+  .board-options {gap:12px 6px}
+  .board-modes button, #leaderboard .domain-picker button {font-size:12px; padding:7px 9px}
+}
+@media(max-width:800px){
+  .rank-title h2 {font-size:clamp(25px,5vw,35px)}
+  .rankings tr > :nth-child(2) {width:26%}
+  .rankings tr > :is(:nth-child(3),:nth-child(4),:nth-child(5),:nth-child(6)) {width:17%}
+  .rankings .long-unit {display:none}
+  .rankings thead th {font-size:11px}
+  .board-options {gap:14px; margin-top:18px}
+  .board-modes {order:-2}
+  .switch-view {order:-1; position:static; margin-left:auto}
+  .board-options .domain-picker {width:100%; justify-content:flex-start; gap:10px}
+  .rank-caption, #compare-agents {font-size:12px}
+  .rank-caption {align-items:first baseline}
+}
+@media(max-width:680px){
+  .rank-title h2 {font-size:clamp(23px,7.4vw,33px)}
+  .rankings tr > :nth-child(2) {width:49%}
+  .rankings tr > :first-child {width:8%;padding:0 2px}
+  .rankings tr > :is(:nth-child(3),:nth-child(4),:nth-child(5),:nth-child(6)) {width:21.5%}
+  .rankings .place {width:23px;height:23px; font-size:11px; border-radius:6px}
+  .rankings :is(td,th) {padding:10px 6px;font-size:12px}
+  .rankings tr > :last-child {padding-right:8px}
+  .rankings .metric span {width:52px}
+  .rankings thead th {height:39px}
+  .rankings .metric b {font-size: clamp(13px,3.95vw,16px); min-width: 0}
+  .rankings [data-tone=delay] .metric b {min-width:0;font-size:clamp(12px,3.3vw,15px);letter-spacing:-.04em}
+  .rankings.by-metric thead th {font-size:10px}
+  .rankings.by-metric thead button[data-sort] span[aria-hidden] {width:6px;margin-left:1px}
+  .rankings.by-metric .harness-hint {display:none}
+  .board-options {gap:12px 4px;margin-block:13px}
+  .board-modes {padding:3px; border-radius:11px}
+  .board-modes button {padding:7px 10px}
+  .board-options .domain-picker {justify-content:space-between;gap:0}
+  #leaderboard .domain-picker button {padding:7px 9px; font-size:12px}
+  .rank-caption {margin: 9px 0}
+  #sort-note {max-width:61%;font-size:10px; line-height:1.45; text-wrap:balance}
+  #compare-agents {gap:4px; font-size:11px}
+  .matrix-hint {display:none}
+  #compare-dialog .dialog-header,.matchup {padding:15px}
+  #compare-title {font-size:21px}
+  .agent-selectors {gap:7px; margin:15px 0}
+  .agent-selectors select {font-size:12px}
+  .agent-selectors label {gap:3px; padding:9px 5px; flex-wrap:wrap;justify-content:center}
+  #compare-picker {gap:0; justify-content:space-between}
+  #leaderboard #compare-picker button {padding-inline:6px}
+  .pair-row {gap:4px;font-size:12px;grid-template-columns:1fr 33% 1fr}
+  .pair-value {font-size:14px}
+}
+@media(max-width:405px){
+  .board-modes button {font-size:11px;padding-inline:8px}
+  .rankings .harness-hint {display:none}
+  .rankings.by-metric thead button {font-size:10px}
+  .rankings .care-suffix {display:none}
+  .rankings.by-metric thead th:last-child {padding-left:0}
+  .rankings tr > :nth-child(2) {width:46%}
+  .rankings tr > :is(:nth-child(3),:nth-child(4),:nth-child(5),:nth-child(6)) {width:23%}
+  #leaderboard .domain-picker button {padding-inline:6px}
+}
+@media(max-width:360px){
+  .board-modes button {font-size:10.5px; padding-inline:6px}
+  .rankings [data-tone=delay] .metric b {font-size:11.5px}
+  .rank-model small {font-size:8px;white-space:normal}
+  #leaderboard .domain-picker button {font-size:11px; padding-inline:5px}
+  #leaderboard #compare-picker button {font-size:10px; padding-inline:4px}
+  .rankings .metric span {width:44px}
+  .rankings.by-metric thead button {font-size:9px}
+  .rankings tbody > tr > * {font-size:11px}
+}

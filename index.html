@@ -3,93 +3,471 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="ProfessionalBench evaluates AI agents on real-world professional workflows across finance, law, and healthcare, preserving Know–Act–Close responsibilities.">
-  <meta name="theme-color" content="#05364c">
-  <meta property="og:title" content="ProfessionalBench | Real work. Full responsibility.">
-  <meta property="og:description" content="435 professional tasks. 30 subdomains. Seven evaluated agents. Explore responsibility-preserving evaluation of real professional work.">
+  <meta name="description" content="ProfessionalBench contains 435 tasks from real workflows in finance, law and healthcare. Compare seven AI agents and replay their work.">
+  <meta name="theme-color" content="#f8f9fc">
+  <meta property="og:title" content="ProfessionalBench · Humanlaya Research">
+  <meta property="og:description" content="Explore 435 professional tasks across 355 workflows in finance, law and healthcare. See how AI agents handle the work from start to finish.">
   <meta property="og:type" content="website">
-  <title>ProfessionalBench — Real work. Full responsibility.</title>
+  <title>ProfessionalBench · Humanlaya Research</title>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css?v=20261014-paper-palette">
   <link rel="stylesheet" href="experience.css?v=20261014-paper-palette">
-  <link rel="stylesheet" href="narrative.css?v=20261014-bubble-tour">
-
-
-<link rel="canonical" href="https://professionalbench.github.io/">
-  <link rel="stylesheet" href="replay.css?v=20261014-replay-2">
+  <link rel="stylesheet" href="narrative.css?v=10">
+  <link rel="canonical" href="https://professionalbench.github.io/">
+  <link rel="stylesheet" href="replay.css?v=13">
+  <link rel="stylesheet" href="report.css?v=11">
+  <link rel="stylesheet" href="workflow.css?v=13">
+  <link rel="stylesheet" href="leaderboard.css?v=9">
+  <link rel="stylesheet" href="construction.css?v=8">
+  <link rel="stylesheet" href="findings.css?v=9">
+  <link rel="stylesheet" href="kac.css?v=15">
+  <noscript><style>.film-controls, #workflow-canvas, #watch-compression, .board-options, .rank-caption, #rank-list {display: none}</style></noscript>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
-  <header class="topbar">
-    <div class="nav-wrap">
-      <a class="brand" href="#top" aria-label="ProfessionalBench home"><span class="brand-symbol" aria-hidden="true"><i></i><i></i><i></i></span><span>Professional<span class="brand-light">Bench</span></span></a>
-      <button class="nav-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="navigation">Menu <span aria-hidden="true">☰</span></button>
-      <nav id="navigation" aria-label="Main navigation">
-        <a href="#overview">Why ProfessionalBench</a><a href="#leaderboard">Results</a><a href="#efficiency">Efficiency</a><a href="#findings">Experiments</a><a href="#cases">Showcases</a><a href="#benchmark">Task space</a>
+
+  <header class="masthead">
+    <div class="wrap mast-inner">
+      <a class="company" href="https://humanlaya.com/" aria-label="Humanlaya home">
+        <img src="assets/humanlaya.svg" width="2000" height="310" alt="Humanlaya">
+      </a>
+      <nav id="navigation" aria-label="Sections">
+        <a href="#leaderboard">Leaderboard</a>
+        <a href="#overview">Motivation</a>
+        <a href="#benchmark">Benchmark</a>
+        <a href="#findings">Key findings</a>
+        <a href="#cases">Case studies</a>
       </nav>
-      
+      <a class="source-repo" href="https://github.com/ProfessionalBench" target="_blank" rel="noopener">GitHub <svg viewBox="0 0 24 24" class="glyph" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+      <button class="menu-trigger" aria-label="Toggle navigation" aria-expanded="false" aria-controls="navigation"><svg viewBox="0 0 24 24" class="glyph" aria-hidden="true"><path d="M3 7h18M3 17h18"/></svg></button>
     </div>
   </header>
   <main id="main">
-    <section class="hero hero-centered" id="top" aria-labelledby="hero-title"><div class="hero-orbit orbit-one" aria-hidden="true"></div><div class="hero-orbit orbit-two" aria-hidden="true"></div><div class="wrap hero-inner">
-
-<h1 id="hero-title">Professional<span>Bench</span><span class="title-stop">.</span></h1>
-<p class="hero-subtitle">Benchmarking AI agents on<br><em>real-world professional workflows.</em></p>
-<p class="hero-description">Real work. Full responsibility. Across <strong>finance, law, and healthcare</strong>, ProfessionalBench measures the judgment, execution, and verification that professional work demands.</p>
-<div class="button-row"><a class="button primary" href="#leaderboard">Explore results <span aria-hidden="true">↓</span></a><a class="button secondary" href="https://github.com/ProfessionalBench" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a></div>
-<div class="hero-byline"><a class="humanlaya-wordmark" href="https://github.com/ProfessionalBench" target="_blank" rel="noopener">Humanlaya Data</a></div>
-<a class="hero-scroll" href="#overview">Why this benchmark <span aria-hidden="true">↓</span></a>
-</div></section>
-<section class="section motivation-brief" id="overview" aria-labelledby="overview-title"><div class="wrap">
-<div class="brief-intro"><h2 id="overview-title">Real-world inputs are<br>only the beginning.</h2><p>A task can look realistic while the hardest parts of the job have already been done. ProfessionalBench covers real professional workflows and preserves the work the agent must do independently.</p></div>
-<p class="brief-responsibilities"><strong>Know</strong> — assess evidence. <strong>Act</strong> — execute the work. <strong>Close</strong> — verify the outcome.</p>
-<figure class="paper-figure editorial-figure " id="paper-figure-1"><button class="figure-button" type="button" data-figure="assets/overview.svg" data-figure-title="Figure 1 · The ProfessionalBench framework" aria-label="Enlarge Figure 1: The ProfessionalBench framework"><img src="assets/overview.svg" alt="Figure 1: Read left to right: map the professional work, preserve its responsibilities, then evaluate the outcome and diagnose what went wrong." loading="lazy" decoding="async" width="1500" height="460"><span class="zoom-chip" aria-hidden="true">↗</span></button><figcaption><span>Read left to right: map the professional work, preserve its responsibilities, then evaluate the outcome and diagnose what went wrong.</span></figcaption></figure>
-</div></section>
-<section class="benchmark-snapshot wrap" id="statistics" aria-label="Benchmark at a glance"><div class="stat-ribbon"><div><strong>435</strong><span>professional tasks</span></div><div><strong>30</strong><span>subdomains</span></div><div><strong>355</strong><span>anchor workflows</span></div><div><strong>15,109</strong><span>rubric items</span></div></div><p class="snapshot-note">Built with experts across finance, law, and healthcare. The results below use a balanced 90-task evaluation subset.</p>
-</section>
-<section class="section pale" id="leaderboard" aria-labelledby="leaderboard-title">
-      <div class="wrap">
-        <div class="section-heading"><div><h2 id="leaderboard-title">Today’s agents have<br><span class="text-teal">a long way to go.</span></h2></div><p class="section-aside">Seven model–harness configurations. Ninety tasks. Even the highest overall Professional Pass Rate is only 33.3%.</p></div>
-        <div class="results-card">
-          <div class="leaderboard-toolbar"><div class="segmented domain-selector" role="group" aria-label="Evaluation domain"><button type="button" class="selected" data-domain="overall" aria-pressed="true">Overall</button><button type="button" data-domain="finance" aria-pressed="false">Finance</button><button type="button" data-domain="legal" aria-pressed="false">Law</button><button type="button" data-domain="healthcare" aria-pressed="false">Healthcare</button></div><a class="download-link" href="data/professionalbench-results.csv?v=20261021-results" download="professionalbench-results.csv">Download results <span aria-hidden="true">↓</span></a></div>
-          <div class="leaderboard-summary"><span class="pill" id="scope-label">90 tasks · all three domains</span></div>
-          <div class="chart-pair"><div class="chart-card"><div class="chart-title"><h3>Outcome Score</h3><span>0–100 · higher is better</span></div><div class="chart-rows" id="score-chart" role="img" aria-label="Outcome Score chart"></div><div class="chart-axis"><span>0</span><span>50</span><span>100</span></div></div><div class="chart-card"><div class="chart-title"><h3>Professional Pass</h3><span>Percent · higher is better</span></div><div class="chart-rows" id="pass-chart" role="img" aria-label="Professional Pass Rate chart"></div><div class="chart-axis"><span>0%</span><span>50%</span><span>100%</span></div></div></div>
-          <div class="table-controls"><p>Compare evaluated configurations</p><label>Sort by <select id="sort-by"><option value="score">Outcome Score ↓</option><option value="pass">Professional Pass ↓</option><option value="delay">Execution time ↑</option><option value="cost">Cost ↑</option></select></label></div>
-          <div class="table-scroll" tabindex="0" role="region" aria-label="Leaderboard table; scroll horizontally on small screens"><table class="leaderboard-table"><caption class="sr-only">ProfessionalBench results for the selected domain</caption><thead><tr><th scope="col">Rank</th><th scope="col">Model / harness</th><th scope="col">Outcome Score</th><th scope="col">Professional Pass</th><th scope="col">Time <small>min/task</small></th><th scope="col">Cost <small>USD/task</small></th></tr></thead><tbody id="leaderboard-body"></tbody></table></div>
-          <p class="evaluation-note"><strong>Pass is not average score.</strong> Professional Pass requires an Outcome Score of at least 85. Critical requirements are enforced through disqualifying hurdles: any triggered hurdle sets the score to zero and prevents a pass. Scores and pass rates are shown separately on a 0–100 scale.</p>
-          
+    <section class="cover" id="top" aria-labelledby="report-title">
+      <div class="cover-spread wrap">
+      <div class="cover-inner">
+        <h1 id="report-title">Professional<span>Bench</span></h1>
+        <div class="report-subtitle">Benchmarking AI Agents<br> On Real-World Professional Workflows</div>
+        <p>Can AI agents handle a <span class="circled">professional workflow<svg viewBox="0 0 300 58" preserveAspectRatio="none" aria-hidden="true">
+          <path pathLength="1" d="M242 6C176 0 17 3 4 26C-8 52 70 56 170 54C266 52 300 47 297 28C294 6 222 1 121 7"/>
+        </svg></span> <span class="question-end">from start to finish?</span></p>
+        <div class="report-actions">
+          <a class="jump-primary" href="#leaderboard">View leaderboard <svg viewBox="0 0 24 24" class="glyph" aria-hidden="true"><path d="M12 4v16m-7-7 7 7 7-7"/></svg></a>
+          <a href="#findings">Key findings <svg viewBox="0 0 24 24" class="glyph" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
         </div>
-        <noscript><p>Interactive results require JavaScript. <a href="data/professionalbench-results.csv?v=20261021-results" download="professionalbench-results.csv">Read the complete CSV</a>.</p></noscript>
+      </div>
+      <div class="film-slot">
+        <figure class="workflow-film" aria-label="Why ProfessionalBench">
+          <div class="stage-box">
+            <svg id="workflow-canvas" viewBox="0 0 640 360" role="img" aria-labelledby="story-desc"></svg>
+            <noscript><img src="assets/professionalbench.gif?v=9" alt="A tax review illustrates how workflow compression removes decisions and how ProfessionalBench restores them."></noscript>
+          </div>
+          <figcaption class="film-controls">
+            <button type="button" id="film-play" aria-label="Pause animation">
+              <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path id="film-play-icon" d="M8 5v14M16 5v14"/></svg>
+            </button>
+            <div class="chapter-track" role="group" aria-label="Animation chapters">
+              <button type="button">Real work</button><button type="button">Case</button>
+              <button type="button">Problem</button><button type="button">Solution</button><button type="button">Checks</button>
+            </div>
+            <button type="button" id="film-again" title="Replay" aria-label="Replay animation">
+              <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/></svg>
+            </button>
+            <button type="button" id="film-size" title="Expand" aria-label="Expand animation">
+              <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg>
+            </button>
+          </figcaption>
+          <p id="story-desc" class="sr-only">How can a benchmark capture the decisions professionals make? A tax reviewer has to choose the correct record, work out what changes and verify the totals. If a task supplies the source, dictates edits and prechecks the totals, an agent can deliver the right file without making those decisions. This is workflow compression. ProfessionalBench asks the agent to judge, act and verify. Experts restore missing responsibilities, and graders check the files, execution records and final state.</p>
+        </figure>
+      </div>
+      </div>
+    </section>
+    <dialog id="film-dialog" aria-label="ProfessionalBench animation">
+      <div class="cinema-head"><strong>ProfessionalBench</strong><a class="gif-link" href="assets/professionalbench.gif?v=9" download>Download GIF ↓</a><button type="button" id="film-close" aria-label="Close animation">×</button></div>
+    </dialog>
+
+    <div class="reading-layout">
+      <nav id="contents" aria-label="On this page">
+        <p>On this page</p>
+        <div>
+          <a href="#leaderboard"><small>01</small>Leaderboard</a>
+        </div>
+        <div>
+          <a href="#overview"><small>02</small>Motivation</a>
+          <a href="#judgment">Expert review</a>
+        </div>
+        <div>
+          <a href="#benchmark"><small>03</small>Benchmark</a>
+          <a href="#statistics">Task collection</a>
+          <a href="#framework">Know, Act, Close</a>
+          <a href="#task-breakdown">Task breakdown</a>
+        </div>
+        <div>
+          <a href="#findings"><small>04</small>Key findings</a>
+          <a href="#scores">Scores</a>
+          <a href="#efficiency">Time &amp; cost</a>
+          <a href="#interventions">Interventions</a>
+          <a href="#failures">Failure analysis</a>
+        </div>
+        <div>
+          <a href="#cases"><small>05</small>Case studies</a>
+          <a href="#replays">Full recordings</a>
+          <a href="#briefs">Task briefs</a>
+          <a href="#case-studies">Worked examples</a>
+        </div>
+      </nav>
+    <div class="report-body">
+    <section class="ranking wrap" id="leaderboard" aria-labelledby="leaderboard-title">
+      <div class="rank-title">
+        <h2 id="leaderboard-title">Leaderboard</h2>
+        <span id="scope-label" aria-live="polite"></span>
+        <a class="export" href="data/professionalbench-results.csv?v=table3-v1" download="professionalbench-results.csv"><svg viewBox="0 0 24 24" class="glyph" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg> Download CSV</a>
+      </div>
+      <div class="board-options">
+        <div class="board-modes" role="group" aria-label="Compare results">
+          <button type="button" data-mode="domain" aria-pressed="true">By domain</button>
+          <button type="button" data-mode="metric" aria-pressed="false">By metric</button>
+          <button type="button" data-mode="matrix" id="all-domains" aria-pressed="false">Full table</button>
+        </div>
+        <div class="domain-picker" id="metric-picker" role="group" aria-label="Metric across all domains" hidden>
+          <button type="button" data-metric="score">Score</button>
+          <button type="button" data-metric="pass">Pass rate</button>
+          <button type="button" data-metric="delay">Time</button>
+          <button type="button" data-metric="cost">Cost</button>
+        </div>
+        <span class="matrix-hint" hidden>All 112 values · Select a column to sort</span>
+        <div class="domain-picker" id="domain-picker" role="group" aria-label="Evaluation domain"><button type="button" class="selected" data-domain="overall" aria-pressed="true">Overall</button><button type="button" data-domain="finance" aria-pressed="false">Finance</button><button type="button" data-domain="legal" aria-pressed="false">Law</button><button type="button" data-domain="healthcare" aria-pressed="false">Healthcare</button></div>
+        <div class="switch-view" role="group" aria-label="Results view">
+          <button type="button" data-view="table" aria-label="Table view" title="Table view" aria-pressed="true"><svg viewBox="0 0 24 24" class="glyph" aria-hidden="true"><path d="M3 4h18v16H3zM3 9h18M3 14h18M9 9v11"/></svg></button>
+          <button type="button" data-view="chart" aria-label="Bar charts" title="Bar charts" aria-pressed="false"><svg viewBox="0 0 24 24" class="glyph" aria-hidden="true"><path d="M4 5v15h16M9 14v2m5-7v7m5-12v12"/></svg></button>
+        </div>
+      </div>
+      <div class="rank-caption"><span id="sort-note" aria-live="polite"></span>
+        <button id="compare-agents" type="button">Compare agents <svg aria-hidden="true" viewBox="0 0 24 24" class="glyph"><path d="M3 8h17m-4-4 4 4-4 4M21 16H4m4 4-4-4 4-4"/></svg></button>
+      </div>
+      <dialog id="compare-dialog" aria-labelledby="compare-title">
+        <div class="dialog-header"><h2 id="compare-title">Compare agents</h2>
+          <button class="close-dialog" type="button" data-close="compare-dialog" aria-label="Close comparison">×</button>
+        </div>
+        <div class="matchup">
+          <div id="compare-picker" class="domain-picker" role="group" aria-label="Comparison domain"></div>
+          <div class="agent-selectors">
+            <label><span id="mark-left"></span><select id="agent-left" aria-label="First agent"></select></label>
+            <label><span id="mark-right"></span><select id="agent-right" aria-label="Second agent"></select></label>
+          </div>
+          <div id="comparison-data" aria-live="polite"></div>
+        </div>
+      </dialog>
+      <div id="all-results" hidden>
+        <div class="wide-scroll" tabindex="0" role="region" aria-label="Results for every domain. Scroll across to see all columns.">
+          <table id="matrix">
+            <caption class="sr-only">ProfessionalBench main results, 30 tasks per domain and 90 overall</caption>
+            <thead></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div class="table-key"><span><b>Best</b> and <u>second best</u> by score and pass rate</span><span>Time in minutes · Cost in USD · Per task</span></div>
+      </div>
+      <div class="rank-scroll" id="rank-list" role="region" aria-label="Results. Select a column heading to sort.">
+        <table class="rankings">
+          <caption class="sr-only">ProfessionalBench results</caption>
+          <thead>
+            <tr>
+              <th scope="col">Rank</th>
+              <th scope="col">Model <span class="harness-hint">/ Harness</span></th>
+              <th scope="col"><button data-sort="score" aria-label="Outcome Score"><span class="long-unit">Outcome </span>Score<span aria-hidden="true"></span></button></th>
+              <th scope="col"><button data-sort="pass" aria-label="Professional Pass Rate">Pass<span class="long-unit"> Rate</span><span aria-hidden="true"></span></button></th>
+              <th scope="col"><button data-sort="delay" aria-label="Time per task">Time<span class="long-unit"> / task</span><span aria-hidden="true"></span></button></th>
+              <th scope="col"><button data-sort="cost" aria-label="Cost per task">Cost<span class="long-unit"> / task</span><span aria-hidden="true"></span></button></th>
+            </tr>
+          </thead>
+          <tbody id="leaderboard-body"></tbody>
+        </table>
+        <button type="button" class="swap-columns" aria-controls="leaderboard-body">Show time and cost per task ⇄</button>
+      </div>
+      <div id="metric-charts" class="chart-pair" hidden><div class="chart-card"><div class="chart-title"><h3>Outcome Score</h3><span>0–100 · higher is better</span></div><div class="chart-rows" id="score-chart" role="img" aria-label="Outcome Score chart"></div><div class="chart-axis"><span>0</span><span>50</span><span>100</span></div></div><div class="chart-card"><div class="chart-title"><h3>Professional Pass</h3><span>Percent · higher is better</span></div><div class="chart-rows" id="pass-chart" role="img" aria-label="Professional Pass Rate chart"></div><div class="chart-axis"><span>0%</span><span>50%</span><span>100%</span></div></div></div>
+      <noscript>Interactive results require JavaScript. Use Download CSV for all scores.</noscript>
+      <div class="board-info">
+        <details>
+          <summary>How to read the scores</summary>
+          <p>Each task earns an Outcome Score from 0 to 100. A critical error sets the score to zero. A task passes at 85 or above. The table reports the average score and the percentage of tasks that passed.</p>
+          <p>Each model runs in the harness listed under its name. Time and cost are averages per task. Select a column heading to rank by that metric. Select it again to reverse the order. Ties share a rank. Score and pass bars use a scale of 0 to 100. Time and cost bars use the largest observed value across all domains for each metric. Select any agent to compare it with another.</p>
+          <p>Overall results cover 90 tasks drawn from the full set of 435, with 30 in each domain. The <a href="#task-breakdown">task breakdown</a> describes the full set.</p>
+        </details>
+        <button class="heatmap-link" data-figure="assets/task-results.svg" data-figure-title="Scores on all 90 tasks · Figure 19">View task heatmap ↗</button>
+        <a href="#efficiency">Compare time and cost <svg viewBox="0 0 24 24" class="glyph" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
       </div>
     </section>
 
-<section class="section wrap" id="efficiency" aria-labelledby="efficiency-title"><div class="section-heading"><div><h2 id="efficiency-title">What does performance cost?</h2></div><p class="section-aside">Compare outcome against execution time. Larger circles mean higher cost. Models highlight in turn; hover over the chart or legend to explore.</p></div>
+<section class="section motivation-brief" id="overview" aria-labelledby="overview-title"><div class="wrap">
+  <div class="audit-layout">
+    <div class="audit-story">
+      <p class="section-label">Motivation</p>
+      <h2 id="overview-title">What gets lost when work becomes a test?</h2>
+      <p>Before we entrust an AI agent with professional work, we need to know how well it handles the decisions a practitioner faces. The hard part is turning a real assignment into a benchmark task without giving those decisions away.</p>
+      <p>Consider a tax reviewer who receives two conflicting records. The reviewer must decide which one is reliable, plan the corrections and check the revised return against the evidence.</p>
+      <p>Suppose the task author selects the right record, lists the edits in order and supplies verified totals. An agent can follow the instructions and submit a perfect return. That result tells us little about whether it could spot an outdated record, plan the work or catch a mistake on its own.</p>
+      <p>We call this <strong>workflow compression</strong>. Decisions that belong to the professional have already been made for the agent.</p>
+      <button id="watch-compression" type="button" aria-controls="workflow-canvas">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11"/><path d="M10 7.6v8.8l7-4.4z" fill="white"/></svg>
+        Watch the workflow compress
+      </button>
+    </div>
+    <figure class="audit-chart" aria-labelledby="audit-heading">
+      <h3 id="audit-heading">Who makes the decisions?</h3>
+      <p>Experts reviewed 1,486 tasks across five existing benchmarks. The share that left evidence selection, planning and verification to the agent ranged from 6.7% to 45.0%.</p>
+      <table aria-label="Share of tasks that retain all three responsibilities, verified by experts">
+        <thead><tr><th scope="col">Benchmark</th><th scope="col">All three retained</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">GDPval <small>(220)</small></th><td><i style="--share:45.0%"></i>45.0%</td></tr>
+          <tr><th scope="row">PRBench <small>(220)</small></th><td><i style="--share:33.2%"></i>33.2%</td></tr>
+          <tr><th scope="row">ALE <small>(157)</small></th><td><i style="--share:26.8%"></i>26.8%</td></tr>
+          <tr><th scope="row">EnterpriseOps-Gym <small>(649)</small></th><td><i style="--share:12.0%"></i>12.0%</td></tr>
+          <tr><th scope="row">APEX-Agents-v1.1 <small>(240)</small></th><td><i style="--share:6.7%"></i>6.7%</td></tr>
+          <tr><th scope="row">ProfessionalBench <small>(Unified)</small></th><td><i style="--share:100%"></i>100.0%</td></tr>
+        </tbody>
+      </table>
+      <figcaption>Table 13b · Experts audited the <a href="#leaderboard">Unified evaluation subset</a> of ProfessionalBench. These percentages describe which decisions the tasks leave to the agent.</figcaption>
+    </figure>
+  </div>
+  <div class="audit-result" id="judgment">
+    <h3>How we preserve professional judgment</h3>
+    <p>We designed ProfessionalBench to reduce workflow compression. Experts map a practitioner’s decisions and restore any that the task author has already made for the agent. The agent must judge the evidence (<b>Know</b>), plan and carry out the work (<b>Act</b>), and verify the result (<b>Close</b>). We used this process to build 435 tasks across finance, law and healthcare.</p>
+  </div>
+<figure class="paper-figure editorial-figure " id="paper-figure-1"><button class="figure-button" type="button" data-figure="assets/overview.svg" data-figure-title="Figure 1 · The ProfessionalBench framework" aria-label="Enlarge Figure 1: The ProfessionalBench framework"><img src="assets/overview.svg" alt="Figure 1: Read left to right: map the professional work, preserve its responsibilities, then evaluate the outcome and diagnose what went wrong." loading="lazy" decoding="async" width="1500" height="460"><span class="zoom-chip" aria-hidden="true">↗</span></button><figcaption><span>Read left to right: map the professional work, preserve its responsibilities, then evaluate the outcome and diagnose what went wrong.</span></figcaption></figure>
+</div></section>
+
+<section id="benchmark" aria-labelledby="construction-title">
+  <section class="section construction-section" id="construction" aria-labelledby="construction-title">
+    <div class="wrap">
+      <div class="section-heading">
+        <div><p class="section-label">Benchmark</p><h2 id="construction-title">How experts built the tasks</h2></div>
+        <p class="section-aside">Follow a practitioner’s case from the first draft to the final release. When validation exposes a missing decision, the task goes back to the experts for revision.</p>
+      </div>
+      <figure id="paper-figure-2" class="build-wrap">
+        <div id="task-builder" data-duration="66" hidden>
+          <svg id="build-diagram"></svg>
+          <div class="build-comment"><p id="build-caption"></p></div>
+          <div class="build-controls">
+            <button type="button" id="build-play" aria-label="Play animation"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg></button>
+            <button type="button" id="build-replay" aria-label="Replay from the start" title="Replay from the start"><svg viewBox="0 0 24 24" class="glyph" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/></svg></button>
+            <div class="build-stages" role="group" aria-label="Jump to a construction stage">
+              <button type="button" aria-label="1. Define the task space" title="Jump to task space construction"><i>1</i><span>Source</span></button>
+              <button type="button" aria-label="2. Recover responsibilities" title="Jump to responsibility recovery"><i>2</i><span>Recover</span></button>
+              <button type="button" aria-label="3. Build and validate" title="Jump to implementation and validation"><i>3</i><span>Validate</span></button>
+              <button type="button" aria-label="4. Review and release" title="Jump to quality assurance"><i>4</i><span>Release</span></button>
+            </div>
+            <button type="button" id="build-size" title="Expand animation" aria-label="Expand animation" aria-haspopup="dialog"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg></button>
+          </div>
+        </div>
+        <img id="build-fallback" src="assets/construction-slide.svg" width="1560" height="656" loading="lazy" alt="The four stages of task construction" aria-describedby="build-description">
+        <figcaption class="build-source">
+          <details>
+            <summary>Read the four stages</summary>
+            <ol id="build-description">
+              <li><strong>Define the work.</strong> Practitioners use standards, regulations and real cases to map domains, subdomains, professional units and anchor workflows. Each proposal specifies a role, an objective and deliverables.</li>
+              <li><strong>Restore decisions.</strong> An expert who did not write the task compares it with the source workflow. The author confirms how to recover omitted or pre-solved judgments, actions and checks while keeping the original objective.</li>
+              <li><strong>Build and validate.</strong> The task package includes instructions, inputs, an execution environment and grading configuration. Agents test whether it runs and can be graded. Experts check realism and responsibility boundaries. Design failures go back to stage two. Each rubric item has a weight and a verifiable condition.</li>
+              <li><strong>Review and release.</strong> Automated checks, independent expert review and a full test run determine admission. Failed packages undergo revision and retesting. Accepted tasks, environments and evaluation configurations are versioned and frozen for release.</li>
+            </ol>
+          </details>
+          <div class="build-links">
+            <button type="button" class="heatmap-link" data-figure="assets/construction-slide.svg" data-figure-title="Figure 2 · From real workflows to validated tasks">Original figure ↗</button>
+            <a class="heatmap-link" href="assets/ProfessionalBench-construction.mp4?v=6" download>Download MP4 ↓</a>
+          </div>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+  <dialog id="build-dialog" aria-label="How experts built the tasks">
+    <div class="build-dialog-title"><strong>How experts built the tasks</strong><button id="build-close" type="button" aria-label="Close animation">×</button></div>
+  </dialog>
+
+<section class="benchmark-snapshot wrap" id="statistics" aria-label="Benchmark at a glance"><div class="stat-ribbon"><div><strong>435</strong><span>professional tasks</span></div><div><strong>30</strong><span>subdomains</span></div><div><strong>355</strong><span>anchor workflows</span></div><div><strong>15,109</strong><span>rubric items</span></div></div><p class="snapshot-note">Practitioners in finance, law and healthcare helped turn their everyday work into executable tasks.</p>
+</section>
+
+<section class="section motivation framework-section" id="framework" aria-labelledby="framework-title">
+  <div class="wrap">
+    <div class="section-heading">
+      <div><h2 id="framework-title">How we evaluate a workflow</h2></div>
+      <p class="section-aside">Our main evaluation, called Unified, leaves three responsibilities to the agent. This tax review example shows how they fit together.<a class="chapter-link" href="#interventions">See what changes with help ↓</a></p>
+    </div>
+    <div class="kac-workflow">
+      <div class="kac-toolbar" hidden>
+        <div class="kac-status" aria-hidden="true"><strong></strong><span></span></div>
+        <button type="button" class="kac-toggle" aria-controls="kac-sequence">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path/></svg><span></span>
+        </button>
+      </div>
+      <div class="kac-grid" id="kac-sequence">
+        <article class="kac-card know" data-kac="know">
+          <div class="kac-copy">
+            <h3>Know</h3>
+            <h4>Make the judgment.</h4>
+            <p>Assess the evidence and decide what applies. In a tax review, distinguish current records from superseded sources.</p>
+          </div>
+        </article>
+        <article class="kac-card act" data-kac="act">
+          <div class="kac-copy">
+            <h3>Act</h3>
+            <h4>Do the work.</h4>
+            <p>Plan, execute, and adapt. Correct the return using the right evidence and handle the consequences of each change.</p>
+          </div>
+        </article>
+        <article class="kac-card close" data-kac="close">
+          <div class="kac-copy">
+            <h3>Close</h3>
+            <h4>Verify the outcome.</h4>
+            <p>Check the result, resolve discrepancies, and leave traceable evidence that the work is complete.</p>
+          </div>
+        </article>
+      </div>
+    </div>
+    <p class="kac-connection">These responsibilities depend on one another. A polished deliverable can still rest on the wrong evidence or hide a problem that was never checked.</p>
+  </div>
+</section>
+
+<section class="section wrap" id="task-breakdown" aria-labelledby="benchmark-title">
+  <div class="section-heading">
+    <div><h2 id="benchmark-title">Inside the 435 tasks</h2></div>
+    <p class="section-aside">The full collection spans 30 subdomains, 127 professional units and 355 anchor workflows. These counts exclude assisted variants.</p>
+  </div>
+  <div class="task-tree" aria-label="Task hierarchy">
+    <div class="tree-root"><strong>ProfessionalBench</strong><span>3 domains</span></div>
+    <svg class="tree-fork" aria-hidden="true" viewBox="0 0 600 54" preserveAspectRatio="none">
+      <path d="M300 0 C300 40 100 14 100 54"/><path d="M300 0V54"/><path d="M300 0C300 40 500 14 500 54"/>
+    </svg>
+    <div id="domain-grid"></div>
+  </div>
+  <div class="figure-links" role="group" aria-label="Explore the task collection">
+    <button type="button" data-collection="files" aria-haspopup="dialog">Files &amp; deliverables</button>
+    <button type="button" id="paper-figure-10" data-figure="assets/taxonomy.svg" data-figure-title="Figure 10 · Professional units by domain and subdomain">Full taxonomy</button>
+    <button type="button" id="paper-figure-11" data-figure="assets/distributions.svg" data-figure-title="Figure 11 · Task and workflow distributions">Workflow density</button>
+    <button type="button" id="paper-figure-12" data-figure="assets/resources.svg" data-figure-title="Figure 12 · Resources, deliverables and rubrics by domain">Resource profiles</button>
+    <button type="button" data-collection="subset" aria-haspopup="dialog">Leaderboard subset</button>
+  </div>
+    </section>
+
+</section>
+
+<section id="findings" aria-labelledby="insights-title">
+  <div class="insights">
+      <div class="wrap">
+        <div class="findings-head">
+          <h2 id="insights-title">Key findings</h2>
+          <div class="finding-jumps" role="group" aria-label="Explore key findings">
+            <a href="#scores">Scores</a><a href="#efficiency">Time &amp; cost</a>
+            <a href="#interventions">Interventions</a><a href="#failures">Failure analysis</a>
+          </div>
+        </div>
+        <div id="scores">
+          <h3>The top two agents each passed 29 of 90 tasks</h3>
+          <p class="insight-intro">Both passed 32.2% of tasks. A pass requires at least 85 out of 100 points. A single critical error brings the score to zero.</p>
+        </div>
+        <div class="insight-layout">
+          <div class="insight-choices">
+            <div><button aria-expanded="true" aria-controls="insight-speed"><span>01</span>Similar scores, different speeds</button>
+              <p id="insight-speed"></p></div>
+            <div><button aria-expanded="false" aria-controls="insight-finance"><span>02</span>A tie in finance</button>
+              <p id="insight-finance" hidden></p></div>
+            <div><button aria-expanded="false" aria-controls="insight-passes"><span>03</span>When the rankings reverse</button>
+              <p id="insight-passes" hidden></p></div>
+            <div><button aria-expanded="false" aria-controls="insight-checks"><span>04</span>The value of a final check</button>
+              <p id="insight-checks" hidden></p></div>
+          </div>
+          <figure id="insight-figure" aria-live="polite"></figure>
+        </div>
+      </div>
+    </div>
+
+<section class="section wrap" id="efficiency" aria-labelledby="efficiency-title">
+  <p class="finding-back"><a href="#findings">Key findings</a><span aria-hidden="true">/</span>Time &amp; cost</p>
+  <div class="section-heading"><div><h2 id="efficiency-title">What does performance cost?</h2></div><p class="section-aside">DeepSeek-V4.1-Flash cost $0.43 per task and scored 53.04. GPT-5.6 Sol scored 10.42 points higher and finished in less than half the time at $2.67 per task. Larger circles indicate higher cost.</p></div>
 <div class="efficiency-card"><div class="efficiency-toolbar"><div class="segmented" role="group" aria-label="Efficiency chart domain"><button type="button" class="selected" data-eff-domain="overall" aria-pressed="true">Overall</button><button type="button" data-eff-domain="finance" aria-pressed="false">Finance</button><button type="button" data-eff-domain="legal" aria-pressed="false">Law</button><button type="button" data-eff-domain="healthcare" aria-pressed="false">Healthcare</button></div><div class="bubble-tour"><span id="bubble-tour-state">Auto highlight · 1 / 7</span><button type="button" id="bubble-tour-toggle" aria-label="Automatic model tour" aria-pressed="true">Ⅱ Pause tour</button></div></div>
 <div class="efficiency-layout"><div class="bubble-main"><div class="bubble-meta"><span id="bubble-scope">90 tasks · Overall</span><span id="bubble-size-legend">Circle area = cost (USD/task)</span></div><svg id="bubble-chart" viewBox="0 0 1100 505" role="group" aria-labelledby="bubble-title bubble-description"><title id="bubble-title">Execution time and Outcome Score; circle area represents cost</title><desc id="bubble-description">Horizontal position shows minutes per task, vertical position shows Outcome Score, and circle area is proportional to USD per task. Select a model bubble or use the model buttons below for exact results. The complete data is also in the leaderboard table.</desc></svg></div><aside class="model-inspector" id="model-inspector" aria-label="Selected model details"></aside></div>
 <div id="bubble-legend" class="bubble-legend" role="group" aria-label="Select a model for details"></div>
-<p class="source-line">Horizontal scales adapt to each domain; read the tick labels when comparing views. </p></div></section>
+<p class="source-line">The time scale changes with the selected domain.</p></div></section>
 
-<section class="section motivation framework-section" id="framework" aria-labelledby="framework-title"><div class="wrap"><div class="section-heading"><div><h2 id="framework-title">Preserve the whole workflow.</h2></div><p class="section-aside">A professional outcome depends on the judgments, actions, and checks that produce it. Each responsibility must remain with the agent.</p></div><div class="motivation-gaps"><div><h3>Cover the work.</h3><p>More tasks do not automatically mean better coverage. We organize professional units and workflows across finance, law, and healthcare, then build tasks to cover that space.</p></div><div><h3>Preserve the work.</h3><p>If a task supplies the judgment, the execution plan, or the final verification, those responsibilities go untested. We call this <strong>Workflow Compression</strong>—and build tasks that preserve the work the role should do independently.</p></div></div>
-<div class="motivation-example"><h3>Consider a tax return review.</h3><p>Which records are valid? How should the return be corrected? Has every change been checked? Supplying these answers changes what an agent must do—and what its score can tell us.</p></div>
-<div class="kac-grid">
-<article class="kac-card know"><span class="letter-icon" aria-hidden="true">K</span><h3>Know</h3><h4>Make the judgment.</h4><p>Assess the evidence and decide what applies. In a tax review, distinguish current records from superseded sources.</p></article>
-<article class="kac-card act"><span class="letter-icon" aria-hidden="true">A</span><h3>Act</h3><h4>Do the work.</h4><p>Plan, execute, and adapt. Correct the return using the right evidence and handle the consequences of each change.</p></article>
-<article class="kac-card close"><span class="letter-icon" aria-hidden="true">C</span><h3>Close</h3><h4>Verify the outcome.</h4><p>Check the result, resolve discrepancies, and leave traceable evidence that the work is complete.</p></article>
-</div><p class="kac-connection">These responsibilities depend on one another. A polished deliverable can still rest on the wrong evidence—or hide a problem that was never checked.</p>
+<section class="section pale" id="interventions" aria-labelledby="interventions-title"><div class="wrap">
+  <p class="finding-back"><a href="#findings">Key findings</a><span aria-hidden="true">/</span>Interventions</p>
+  <div class="section-heading">
+    <div><h2 id="interventions-title">Which kind of help makes the biggest difference?</h2></div>
+    <p class="section-aside">Verification support raised the average score by 9.78 points, the largest gain. The effect varied by agent and domain. Each test used the same grading rules.</p>
+  </div>
+  <div class="experiment" id="experiment">
+    <div class="experiment-top">
+      <div><h3>Mean change in Outcome Score</h3>
+        <p class="plot-note">Compared with the independent run on the same task</p>
+      </div>
+      <button type="button" id="trial-tour" class="motion-button">Play comparison</button>
+    </div>
+    <div class="gain-layout">
+      <div id="compression-bars" role="group" aria-label="Select the help supplied"></div>
+      <div id="intervention-detail" aria-live="polite"></div>
+    </div>
+    <figure id="matched-plot" aria-labelledby="matched-title">
+      <figcaption>
+        <h3 id="matched-title">Mean scores by domain</h3>
+        <div class="plot-key"><span>Unified</span><span id="help-label"></span><span>Decrease</span></div>
+      </figcaption>
+      <div id="trial-domains" role="group" aria-label="Chart domain"></div>
+      <div id="trial-groups"></div>
+      <p id="trial-takeaway"></p>
+    </figure>
+    <p class="plot-note">30 tasks × 3 agents · 10 tasks per domain · 90 matched pairs per variant. Scores range from 0 to 100.</p>
+  </div>
+  <p class="findings-caveat">Some supplied materials satisfy scoring criteria directly. These gains measure the effect of assistance. They do not establish independent performance.</p>
+  <div class="figure-links">
+    <button type="button" id="paper-figure-4" data-figure="assets/compression.svg" data-figure-title="Figure 4 · All four scoring conditions">Compare all four settings</button>
+    <button type="button" data-figure="assets/matched-results.svg" data-figure-title="Figure 20 · Matched trials">All 90 matched pairs</button>
+  </div>
 </div></section>
 
-<section class="section pale" id="findings" aria-labelledby="findings-title"><div class="wrap">
-      <div class="section-heading"><div><h2 id="findings-title">Same acceptance criteria.<br><span class="text-teal">Different work left to the agent.</span></h2></div><p class="section-aside">Pre-resolving one responsibility dimension changes measured performance. Higher scores do not establish stronger independent professional capability.</p></div>
-      <div class="intervention-layout"><div class="compression-card"><div class="chart-title"><h3>Mean change in Outcome Score</h3><span>Points vs. Unified</span></div><div id="compression-bars"></div><p class="source-line">30 tasks · 3 agents · 90 matched pairs per variant</p></div><div class="intervention-card"><div class="segmented" role="group" aria-label="Compression dimension"><button type="button" data-compression="know" aria-pressed="false">Know</button><button type="button" data-compression="act" aria-pressed="false">Act</button><button type="button" data-compression="close" aria-pressed="true" class="selected">Close</button></div><div id="intervention-detail" aria-live="polite"></div></div></div>
-<figure class="paper-figure editorial-figure " id="paper-figure-4"><button class="figure-button" type="button" data-figure="assets/compression.svg" data-figure-title="Figure 4 · What changes when work is pre-resolved?" aria-label="Enlarge Figure 4: What changes when work is pre-resolved?"><img src="assets/compression.svg" alt="Figure 4: Mean Outcome Scores on 30 tasks, comparing Unified tasks with Know-, Act-, and Close-compressed variants." loading="lazy" decoding="async" width="1500" height="495"><span class="zoom-chip" aria-hidden="true">↗</span></button><figcaption><span>Mean Outcome Scores on 30 tasks, comparing Unified tasks with Know-, Act-, and Close-compressed variants.</span></figcaption></figure>
-      <p class="findings-caveat">Objective, role boundary, deliverables, budget, rubrics, weights, and professional gates remain fixed—including criteria directly supported by supplied materials. These are average effects: compression does not improve every individual run. </p>
-      <div class="diagnosis-panel"><div><h3>Execution and closure dominate.</h3><p>Act and Close account for <strong>73.5%</strong> of primary diagnoses in Unified runs. Act is the largest category in finance and law; Close is largest in healthcare.</p></div><div><div class="failure-stack" id="failure-stack" aria-label="Distribution of primary failure diagnoses"></div><div class="failure-legend" id="failure-legend"></div><p class="source-line">Shares of classified trials’ primary diagnoses—not task failure probabilities. </p></div></div>
-<figure class="paper-figure editorial-figure " id="paper-figure-5"><button class="figure-button" type="button" data-figure="assets/failure-attribution.svg" data-figure-title="Figure 5 · Where professional workflows break down" aria-label="Enlarge Figure 5: Where professional workflows break down"><img src="assets/failure-attribution.svg" alt="Figure 5: Each classified trial contributes one primary diagnosis. Percentages describe the composition of diagnoses." loading="lazy" decoding="async" width="1500" height="403"><span class="zoom-chip" aria-hidden="true">↗</span></button><figcaption><span>Each classified trial contributes one primary diagnosis. Percentages describe the composition of diagnoses.</span></figcaption></figure>
-    </div></section>
+<section id="failures" class="section wrap" aria-labelledby="failures-heading">
+  <p class="finding-back"><a href="#findings">Key findings</a><span aria-hidden="true">/</span>Failure analysis</p>
+  <div class="section-heading">
+    <div><h2 id="failures-heading">Where do agents lose credit?</h2></div>
+    <p class="section-aside">Execution and verification account for <strong>73.5%</strong> of primary diagnoses. Execution leads in finance and law. Verification leads in healthcare.</p>
+  </div>
+  <figure id="failure-plot" aria-labelledby="flow-heading">
+    <div class="flow-tools">
+      <div id="failure-domains" role="group" aria-label="Diagnosis domain">
+        <button type="button" data-diagnosis="overall" aria-pressed="true">Overall</button>
+        <button type="button" data-diagnosis="finance" aria-pressed="false">Finance</button>
+        <button type="button" data-diagnosis="legal" aria-pressed="false">Law</button>
+        <button type="button" data-diagnosis="healthcare" aria-pressed="false">Healthcare</button>
+      </div>
+      <button type="button" class="motion-button" id="flow-replay">Replay flow</button>
+    </div>
+    <figcaption id="flow-heading" aria-live="polite"></figcaption>
+    <div id="failure-flow"></div>
+    <p class="plot-note">Each classified independent run contributes one primary diagnosis. All percentages use the selected group as the denominator. Totals can differ slightly due to rounding.</p>
+  </figure>
+  <div class="figure-links">
+    <button type="button" id="paper-figure-5" data-figure="assets/failure-attribution.svg" data-figure-title="Figure 5 · Primary diagnoses by domain">All domains and failure types</button>
+  </div>
+</section>
 
-<section class="section wrap" id="case-studies" aria-labelledby="case-studies-title"><div class="section-heading"><div><h2 id="case-studies-title">What changes when part of the work is done?</h2></div><p class="section-aside">Three examples connect the supplied support, the remaining work, and the final professional acceptance decision.</p></div><div class="study-figures"><figure class="paper-figure editorial-figure " id="paper-figure-6"><button class="figure-button" type="button" data-figure="assets/case-home-purchase.svg" data-figure-title="Figure 6 · Home-purchase planning: pass transitions" aria-label="Enlarge Figure 6: Home-purchase planning: pass transitions"><img src="assets/case-home-purchase.svg" alt="Figure 6: Home-purchase planning: all three compressed variants pass in the illustrated run; the Unified run does not." loading="lazy" decoding="async" width="1500" height="864"><span class="zoom-chip" aria-hidden="true">↗</span></button><figcaption><span>Home-purchase planning: all three compressed variants pass in the illustrated run; the Unified run does not.</span></figcaption></figure><figure class="paper-figure editorial-figure " id="paper-figure-13"><button class="figure-button" type="button" data-figure="assets/case-legal-compression.svg" data-figure-title="Figure 13 · Law: data-breach litigation defense" aria-label="Enlarge Figure 13: Law: data-breach litigation defense"><img src="assets/case-legal-compression.svg" alt="Figure 13: Data-breach litigation defense: Know and Close compression change the illustrated outcome to Passed." loading="lazy" decoding="async" width="1500" height="865"><span class="zoom-chip" aria-hidden="true">↗</span></button><figcaption><span>Data-breach litigation defense: Know and Close compression change the illustrated outcome to Passed.</span></figcaption></figure><figure class="paper-figure editorial-figure " id="paper-figure-14"><button class="figure-button" type="button" data-figure="assets/case-healthcare-compression.svg" data-figure-title="Figure 14 · Healthcare: pathology consultation" aria-label="Enlarge Figure 14: Healthcare: pathology consultation"><img src="assets/case-healthcare-compression.svg" alt="Figure 14: Pathology consultation: higher Outcome Scores under compression still do not satisfy Professional Pass." loading="lazy" decoding="async" width="1500" height="852"><span class="zoom-chip" aria-hidden="true">↗</span></button><figcaption><span>Pathology consultation: higher Outcome Scores under compression still do not satisfy Professional Pass.</span></figcaption></figure></div></section>
+</section>
 
-<section class="section wrap" id="cases" aria-labelledby="cases-title"><div class="section-heading"><div><h2 id="cases-title">Professional work, up close.</h2></div><p class="section-aside">Explore three examples from the paper, with task materials, required deliverables, and responsibility-aligned evaluation.</p></div><div class="case-grid" id="case-grid"><article class="case-card finance" id="paper-figure-7">
+<section id="cases" class="section wrap" aria-labelledby="cases-title">
+  <h2 id="cases-title">Case studies</h2>
+
+<section class="replay-explorer" id="replays" aria-labelledby="replay-heading">
+  <div class="replay-intro">
+    <div>
+      <h3 id="replay-heading">Full recordings</h3>
+      <p>Compare the event logs, submitted files and grading notes for all seven agents.</p>
+    </div>
+    <span class="replay-edition">3 tasks <span>×</span> 7 models</span>
+  </div>
+  <div id="replay-cards" class="replay-cards"><p>Loading recorded cases…</p></div>
+  <p class="replay-caption"><span class="compare-hint">Hover over a model to compare its scores across cases. </span>Select a bar to replay the run. Scores come from an earlier release and may differ from the updated evaluation.</p>
+  <noscript><p>Enable JavaScript for the interactive replay, or <a href="cases/manifest.json">download the case index</a>.</p></noscript>
+</section>
+
+  <div class="case-brief-title" id="briefs"><h3>Inside the task briefs</h3><p>Explore source documents, deliverables and grading criteria. The finance brief covers repayment restructuring. The replay above follows a separate home purchase case.</p></div>
+  <div class="case-grid" id="case-grid"><article class="case-card finance" id="paper-figure-7">
  <div class="case-card-head"><span>Finance</span></div>
  <h3>Repayment restructuring</h3><p>Assess a distressed borrower, compare repayment scenarios, and propose conditions and monitoring.</p>
  <button type="button" class="case-image" data-figure="assets/case-finance.svg" data-figure-title="Finance task example · Figure 7" aria-label="Enlarge Figure 7: Finance: repayment restructuring"><img src="assets/case-finance.svg" alt="Figure 7: task instructions, input evidence, KAC responsibilities and expected deliverables" loading="lazy" width="1500" height="910"><span>View full task figure ↗</span></button>
@@ -104,41 +482,60 @@
  <h3>Endocrine admission assessment</h3><p>Integrate clinical evidence into a staged assessment and verify consistency across the required files.</p>
  <button type="button" class="case-image" data-figure="assets/case-healthcare.svg" data-figure-title="Healthcare task example · Figure 9" aria-label="Enlarge Figure 9: Healthcare: endocrine assessment"><img src="assets/case-healthcare.svg" alt="Figure 9: task instructions, input evidence, KAC responsibilities and expected deliverables" loading="lazy" width="1500" height="908"><span>View full task figure ↗</span></button>
  <div class="case-card-foot"><span>4 inputs · 4 deliverables</span></div>
- </article></div><section class="replay-explorer" id="replays" aria-labelledby="replay-heading">
-  <div class="replay-intro"><div><span class="replay-eyebrow">THE CASE EXPLORER</span><h3 id="replay-heading">Explore concrete cases.</h3><p>Press Start to watch a recorded trajectory unfold. Each case brings together the full task, seven model scores, submitted results, and the rubric verdicts behind each score.</p></div><span class="replay-edition">3 tasks <span>×</span> 7 models</span></div>
-  <div id="replay-cards" class="replay-cards" aria-live="polite"><p>Loading recorded cases…</p></div>
-  <p class="replay-caption">Original Unified runs · Full retained conversations, including recorded subagent sessions · No new scoring</p>
-  <noscript><p>Enable JavaScript for the interactive replay, or <a href="cases/manifest.json">download the case index</a>.</p></noscript>
-</section></section>
+ </article></div>
+</section>
 
-<section class="section construction-section" id="construction" aria-labelledby="construction-title"><div class="wrap"><div class="section-heading"><div><h2 id="construction-title">From real workflows<br>to validated tasks.</h2></div><p class="section-aside">Experts map source workflows, recover missing Know–Act–Close responsibilities, and jointly validate task packages and rubrics. Independent review and end-to-end smoke tests complete the process.</p></div><figure class="paper-figure editorial-figure " id="paper-figure-2"><button class="figure-button" type="button" data-figure="assets/construction.svg" data-figure-title="Figure 2 · From real workflows to validated tasks" aria-label="Enlarge Figure 2: From real workflows to validated tasks"><img src="assets/construction.svg" alt="Figure 2: Expert-guided construction preserves the work, then validates tasks and their acceptance criteria." loading="lazy" decoding="async" width="1500" height="629"><span class="zoom-chip" aria-hidden="true">↗</span></button><figcaption><span>Expert-guided construction preserves the work, then validates tasks and their acceptance criteria.</span></figcaption></figure></div></section>
+<section class="section wrap" id="case-studies" aria-labelledby="case-studies-title"><div class="section-heading"><div><h2 id="case-studies-title">What changes when part of the work is done?</h2></div><p class="section-aside">Giving an agent a plan or a final check can change the verdict. In the contract review, even a 32.73-point improvement left the result below the pass threshold.</p></div><div class="study-figures">
+<figure class="paper-figure editorial-figure" id="paper-figure-6">
+  <button type="button" class="figure-button" data-figure="assets/case-futures.svg" data-figure-title="Figure 6 · Finance · Crude-oil futures timestamps" aria-label="Enlarge Figure 6 · Finance · Crude-oil futures timestamps">
+    <img src="assets/case-futures.svg" alt="Figure 6 · Finance · Crude-oil futures timestamps" loading="lazy" decoding="async" width="1500" height="867">
+    <span class="zoom-chip" aria-hidden="true">↗</span>
+  </button>
+  <figcaption><span><strong>Finance · Crude-oil futures timestamps.</strong> Claude Opus 5 scored 75.86 on its own. All three kinds of support raised its score above the pass threshold.</span></figcaption>
+</figure>
+<figure class="paper-figure editorial-figure" id="paper-figure-13">
+  <button type="button" class="figure-button" data-figure="assets/case-legal-compression.svg" data-figure-title="Figure 13 · Law · Chatbot services contract" aria-label="Enlarge Figure 13 · Law · Chatbot services contract">
+    <img src="assets/case-legal-compression.svg" alt="Figure 13 · Law · Chatbot services contract" loading="lazy" decoding="async" width="1500" height="867">
+    <span class="zoom-chip" aria-hidden="true">↗</span>
+  </button>
+  <figcaption><span><strong>Law · Chatbot services contract.</strong> Claude Opus 5 improved from 47.27 to as much as 80.00, still short of the 85 points required to pass.</span></figcaption>
+</figure>
+<figure class="paper-figure editorial-figure" id="paper-figure-14">
+  <button type="button" class="figure-button" data-figure="assets/case-healthcare-compression.svg" data-figure-title="Figure 14 · Healthcare · Postpartum hemorrhage response" aria-label="Enlarge Figure 14 · Healthcare · Postpartum hemorrhage response">
+    <img src="assets/case-healthcare-compression.svg" alt="Figure 14 · Healthcare · Postpartum hemorrhage response" loading="lazy" decoding="async" width="1500" height="867">
+    <span class="zoom-chip" aria-hidden="true">↗</span>
+  </button>
+  <figcaption><span><strong>Healthcare · Postpartum hemorrhage response.</strong> Gemini 3.8 Flash passed with execution or verification support. Supplying evidence alone raised its score to 53.42.</span></figcaption>
+</figure></div></section>
 
-<section class="section wrap" id="benchmark" aria-labelledby="benchmark-title">
-      <div class="section-heading"><div><h2 id="benchmark-title">Three domains.<br>A structured professional task space.</h2></div><p class="section-aside">435 validated KAC-Unified tasks spanning 355 anchor workflows. Counts refer to the full collection and exclude compression variants.</p></div>
-      <div class="taxonomy-rail" aria-label="Five levels of the task hierarchy"><span><b>3</b> Domains</span><i aria-hidden="true">→</i><span><b>30</b> Subdomains</span><i aria-hidden="true">→</i><span><b>127</b> Professional Units</span><i aria-hidden="true">→</i><span><b>355</b> Anchor Workflows</span><i aria-hidden="true">→</i><span><b>435</b> Tasks</span></div>
-      <div class="domain-grid" id="domain-grid"></div>
-      <div class="resource-rail"><div><strong>8,308</strong><span>input files</span></div><div><strong>1,880</strong><span>required deliverables</span></div><div><strong>19.1</strong><span>inputs per task on average</span></div><div class="formats"><span>PDF</span><span>DOCX</span><span>XLSX</span><span>MD</span></div></div>
-<figure class="paper-figure editorial-figure " id="paper-figure-10"><button class="figure-button" type="button" data-figure="assets/taxonomy.svg" data-figure-title="Figure 10 · The complete professional task taxonomy" aria-label="Enlarge Figure 10: The complete professional task taxonomy"><img src="assets/taxonomy.svg" alt="Figure 10: Professional Units organized by domain and subdomain, with full-collection coverage totals." loading="lazy" decoding="async" width="1429" height="600"><span class="zoom-chip" aria-hidden="true">↗</span></button><figcaption><span>Professional Units organized by domain and subdomain, with full-collection coverage totals.</span></figcaption></figure><div class="figure-pair anatomy-figures"><figure class="paper-figure editorial-figure " id="paper-figure-11"><button class="figure-button" type="button" data-figure="assets/distributions.svg" data-figure-title="Figure 11 · Task and workflow distributions" aria-label="Enlarge Figure 11: Task and workflow distributions"><img src="assets/distributions.svg" alt="Figure 11: Task totals, distinct Anchor Workflows, and workflow density across the professional taxonomy." loading="lazy" decoding="async" width="1429" height="605"><span class="zoom-chip" aria-hidden="true">↗</span></button><figcaption><span>Task totals, distinct Anchor Workflows, and workflow density across the professional taxonomy.</span></figcaption></figure><figure class="paper-figure editorial-figure " id="paper-figure-12"><button class="figure-button" type="button" data-figure="assets/resources.svg" data-figure-title="Figure 12 · Resources, deliverables, and rubrics" aria-label="Enlarge Figure 12: Resources, deliverables, and rubrics"><img src="assets/resources.svg" alt="Figure 12: Three domains with different profiles of input evidence, required deliverables, and rubric density." loading="lazy" decoding="async" width="1429" height="706"><span class="zoom-chip" aria-hidden="true">↗</span></button><figcaption><span>Three domains with different profiles of input evidence, required deliverables, and rubric density.</span></figcaption></figure></div>      <p class="source-line">The 90-task evaluation subset covers 26 subdomains and 72 Professional Units; it is not the entire 435-task collection. </p>
-    </section>
-
-<section class="section wrap project-section" id="project" aria-labelledby="project-title"><div class="project-card"><div><h2 id="project-title">Explore ProfessionalBench.</h2><p>Explore the reported results and follow ProfessionalBench on GitHub.</p><div class="button-row"><a class="button secondary" href="https://github.com/ProfessionalBench" target="_blank" rel="noopener">GitHub organization ↗</a></div></div><div class="citation-block" id="citation"><div class="chart-title"><h3>Manuscript citation</h3><button type="button" class="copy-button" id="copy-citation">Copy</button></div><pre id="citation-text">@misc{humanlaya2026professionalbench,
+<section class="section wrap project-section" id="project" aria-labelledby="project-title"><div class="project-card"><div><h2 id="project-title">Resources</h2><p>Follow ProfessionalBench on GitHub or cite this study.</p><div class="button-row"><a class="button secondary" href="https://github.com/ProfessionalBench" target="_blank" rel="noopener">GitHub organization ↗</a></div></div><div class="citation-block" id="citation"><div class="chart-title"><h3>Manuscript citation</h3><button type="button" class="copy-button" id="copy-citation">Copy</button></div><pre id="citation-text">@misc{humanlaya2026professionalbench,
   title  = {ProfessionalBench: Benchmarking AI Agents on
             Real-World Professional Workflows},
   author = {{Humanlaya Data}},
-  year   = {2026},
-  month  = oct,
-  note   = {Manuscript, October 14, 2026}
-}</pre><small>Manuscript citation · Replace with archival metadata when available.</small><span id="copy-status" class="sr-only" aria-live="polite"></span></div></div></section>
+  year   = {2026}
+}</pre><small>Humanlaya Data · 2026</small><span id="copy-status" class="sr-only" aria-live="polite"></span></div></div></section>
+    </div>
+    </div>
   </main>
-  <footer class="wrap footer"><div><a class="brand" href="#top">ProfessionalBench<span class="title-stop">.</span></a><p>Real work. Full responsibility.</p></div><div class="footer-right"><p>Humanlaya Data · October 2026</p><p><a href="#citation">Citation</a><span>·</span><a href="https://github.com/ProfessionalBench" target="_blank" rel="noopener">GitHub</a></p></div></footer>
+  <footer class="wrap footer"><div><a class="company" href="https://humanlaya.com/"><img src="assets/humanlaya.svg" alt="Humanlaya" width="2000" height="310"></a></div><div class="footer-right"><p>Humanlaya Data · 2026</p><p><a href="#top">Back to top ↑</a><span>·</span><a href="https://github.com/ProfessionalBench" target="_blank" rel="noopener">GitHub</a></p></div></footer>
 
-  
+
+  <dialog id="collection-dialog" aria-labelledby="collection-title">
+    <div class="dialog-header"><h2 id="collection-title"></h2><button class="close-dialog" type="button" data-close="collection-dialog" aria-label="Close details">×</button></div>
+    <div id="collection-details"></div>
+  </dialog>
   <dialog id="figure-dialog" class="figure-dialog" aria-labelledby="figure-dialog-title"><div class="dialog-header"><h2 id="figure-dialog-title">Paper figure</h2><button class="close-dialog" type="button" data-close="figure-dialog" aria-label="Close enlarged figure">×</button></div><div class="figure-tools"><div class="figure-zoom" role="group" aria-label="Figure zoom"><button type="button" id="figure-zoom-out" aria-label="Zoom out">−</button><output id="figure-zoom-value" aria-live="polite">100%</output><button type="button" id="figure-zoom-in" aria-label="Zoom in">+</button><button type="button" id="figure-zoom-fit">Fit</button></div><span id="figure-format-note">Scroll to explore details</span><a id="figure-original" href="assets/overview.svg" target="_blank" rel="noopener">Open original ↗</a></div><div class="figure-scroll" tabindex="0" aria-label="Enlarged figure; use zoom controls and scroll to inspect details"><div class="figure-canvas"><img id="figure-dialog-image" alt="Enlarged figure from the ProfessionalBench manuscript"></div></div></dialog>
 
-<script src="data/benchmark-data.js?v=20261021-results"></script>
-<script src="app.js?v=20261014-paper-palette"></script>
-<script src="data/case-studies.js?v=20261014-paper-palette"></script>
-<script src="experience.js?v=20261014-larger-bubbles"></script>
+<script src="data/benchmark-data.js?v=8"></script>
+<script src="app.js?v=9"></script>
+<script src="findings.js?v=8"></script>
+<script src="assets/workflow-icons.js"></script>
+<script src="workflow.js?v=13"></script>
+<script src="kac.js?v=15"></script>
+<script src="assets/construction-slide.js?v=6"></script>
+<script src="construction.js?v=7"></script>
+<script src="data/case-studies.js?v=table3-v1"></script>
+<script src="experience.js?v=10"></script>
 <dialog id="replay-dialog" class="replay-dialog" aria-labelledby="replay-title">
   <div class="replay-shell">
     <header class="replay-head"><div><span id="replay-kicker" class="replay-eyebrow"></span><h2 id="replay-title"></h2><p id="replay-subtitle"></p></div><button id="replay-close" class="replay-close" type="button" aria-label="Close case replay">×</button></header>
@@ -153,6 +550,6 @@
     <footer class="replay-foot"><span>Recorded benchmark run · Original language preserved · Playback does not execute tools</span><span id="replay-live" role="status" aria-live="polite"></span></footer>
   </div>
 </dialog>
-<script src="replay.js?v=20261014-replay-2" defer></script>
+<script src="replay.js?v=13" defer></script>
 </body>
 </html>

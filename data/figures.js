@@ -1,7 +1,7 @@
 window.PROFESSIONAL_FIGURES = [
   {
     "id": 1,
-    "page": 2,
+    "page": 1,
     "src": "assets/overview.svg",
     "title": "The ProfessionalBench framework",
     "category": "design",
@@ -13,11 +13,11 @@ window.PROFESSIONAL_FIGURES = [
   {
     "id": 2,
     "page": 4,
-    "src": "assets/construction.svg",
+    "src": "assets/construction-slide.svg",
     "title": "From real workflows to validated tasks",
     "category": "design",
-    "width": 1500,
-    "height": 629,
+    "width": 1560,
+    "height": 656,
     "visible": true,
     "format": "svg"
   },
@@ -39,7 +39,7 @@ window.PROFESSIONAL_FIGURES = [
     "title": "What changes when work is pre-resolved?",
     "category": "results",
     "width": 1500,
-    "height": 495,
+    "height": 473,
     "visible": true,
     "format": "svg"
   },
@@ -57,17 +57,17 @@ window.PROFESSIONAL_FIGURES = [
   {
     "id": 6,
     "page": 10,
-    "src": "assets/case-home-purchase.svg",
-    "title": "Home-purchase planning: pass transitions",
+    "src": "assets/case-futures.svg",
+    "title": "Finance · Crude-oil futures timestamps",
     "category": "cases",
     "width": 1500,
-    "height": 864,
+    "height": 867,
     "visible": true,
     "format": "svg"
   },
   {
     "id": 7,
-    "page": 14,
+    "page": 15,
     "src": "assets/case-finance.svg",
     "title": "Finance: repayment restructuring",
     "category": "cases",
@@ -100,7 +100,7 @@ window.PROFESSIONAL_FIGURES = [
   },
   {
     "id": 10,
-    "page": 21,
+    "page": 22,
     "src": "assets/taxonomy.svg",
     "title": "The complete professional task taxonomy",
     "category": "design",
@@ -111,7 +111,7 @@ window.PROFESSIONAL_FIGURES = [
   },
   {
     "id": 11,
-    "page": 22,
+    "page": 23,
     "src": "assets/distributions.svg",
     "title": "Task and workflow distributions",
     "category": "design",
@@ -133,29 +133,29 @@ window.PROFESSIONAL_FIGURES = [
   },
   {
     "id": 13,
-    "page": 24,
+    "page": 25,
     "src": "assets/case-legal-compression.svg",
-    "title": "Law: data-breach litigation defense",
+    "title": "Law · Chatbot services contract",
     "category": "cases",
     "width": 1500,
-    "height": 865,
+    "height": 867,
     "visible": true,
     "format": "svg"
   },
   {
     "id": 14,
-    "page": 25,
+    "page": 26,
     "src": "assets/case-healthcare-compression.svg",
-    "title": "Healthcare: pathology consultation",
+    "title": "Healthcare · Postpartum hemorrhage response",
     "category": "cases",
     "width": 1500,
-    "height": 852,
+    "height": 867,
     "visible": true,
     "format": "svg"
   },
   {
     "id": 15,
-    "page": 28,
+    "page": 29,
     "src": "assets/gdpval-compression.webp",
     "title": "Act compression in GDPval",
     "category": "design",
@@ -165,16 +165,6 @@ window.PROFESSIONAL_FIGURES = [
   },
   {
     "id": 16,
-    "page": 28,
-    "src": "assets/ale-act-compression.webp",
-    "title": "Act compression in ALE",
-    "category": "design",
-    "width": 1429,
-    "height": 609,
-    "visible": false
-  },
-  {
-    "id": 17,
     "page": 29,
     "src": "assets/ale-know-compression.webp",
     "title": "Know compression in ALE",
@@ -182,5 +172,27 @@ window.PROFESSIONAL_FIGURES = [
     "width": 1429,
     "height": 604,
     "visible": false
+  },
+  {
+    "id": 19,
+    "page": 31,
+    "src": "assets/task-results.svg",
+    "title": "Task scores across domains",
+    "category": "results",
+    "width": 1500,
+    "height": 808,
+    "visible": true,
+    "format": "svg"
+  },
+  {
+    "id": 20,
+    "page": 31,
+    "src": "assets/matched-results.svg",
+    "title": "Task scores with and without support",
+    "category": "results",
+    "width": 1500,
+    "height": 471,
+    "visible": true,
+    "format": "svg"
   }
 ];
