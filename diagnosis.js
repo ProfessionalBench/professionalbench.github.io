@@ -14,14 +14,25 @@
       'Grading notes flag two incorrect totals. The execution trace shows the agent entering a formula in B5 and copying the result into the report.'],
     [19.5, 'Build the card', 'agent', 'GPT-6-Sol · Stage I', 'Record the facts on an analysis card',
       'The agent links R01 and R02 to the trace. Step 07 omitted B4 ($50). Step 08 copied $200 into the report. The card records these facts and sources before diagnosis.'],
-    [26.5, 'Diagnose', 'agent', 'GPT-6-Sol · Stage II', 'What is the smallest repair?',
-      'A fresh request sees only the analysis card and taxonomy. Extending the sum by one row restores $250. The method was right, pointing to an implementation bug.'],
-    [34, 'Verify links', 'script', 'Script + expert review', 'Check the evidence links',
+    [26.5, 'Diagnose', 'agent', 'GPT-6-Sol · Stage II'],
+    [52, 'Verify links', 'script', 'Script + expert review', 'Check the evidence links',
       'The script checks citations, rubric IDs, missing items and duplicates. If the evidence is incomplete or conflicting, the case goes to a human reviewer and stays unclassified.'],
-    [40.5, 'Count', 'script', 'Aggregation script', 'Two missed criteria, one primary error',
+    [58.5, 'Count', 'script', 'Aggregation script', 'Two missed criteria, one primary error',
       'The report inherited the workbook error. Both findings trace back to the same formula, so this run contributes one diagnosis under Act. Secondary issues stay on record.']
   ];
-  const duration = 47;
+  const duration = 65;
+  const diagnosisStep = 4;
+  // Appendix E.2: compare the effect of a minimal repair with other actions held fixed.
+  const decisions = [
+    {at:0, tab:'Impact', scene:testReport, title:'Would fixing the report be enough?',
+      copy:'Stage II uses only the analysis card and taxonomy. The report copied the workbook total. Changing the report alone would fix R02, but R01 would still be $50 short.'},
+    {at:6, tab:'Repair', scene:testRange, title:'What is the smallest repair?',
+      copy:'Keep SUM and the inputs unchanged. Extending the range to B4 would restore the missing $50. Copying the result as before would put $250 in both files.'},
+    {at:12.8, tab:'Category', scene:matchStage, title:'Why does the repair point to Act?',
+      copy:'The evidence and delivery process stay the same. The repair changes how the agent calculates the total. The taxonomy places that operation under Act.'},
+    {at:18.5, tab:'Subtype', scene:matchType, title:'Why an implementation bug?',
+      copy:'SUM was the right method. The card shows no sign of an authority violation. The agent selected one row too few, so the matching Act subtype is an implementation bug.'}
+  ];
   const endOf = i => steps[i+1]?.[0] ?? duration;
   const white='#f3f8ff', dim='#afc5e6', blue='#8bbdff', mint='#5ae2cc',
         rose='#ff9fba', gold='#ffd078', violet='#c7a6ff';
@@ -152,20 +163,101 @@
       reveal(4.98,txt(316,257,'08',blue,18,620)+txt(361,257,'$200',white,20,610)+txt(566,257,'Report',white,18,580,'end'),0,5)+
       draw('M424 250H494m-7 -6l7 6-7 6',blue,5.09,.52);
   }
-  function repair(){
-    return [[115,'page','Analysis card'],[485,'stack','Taxonomy']].map(([x,k,name])=>
-      panel(x-94,21,188,51)+icon(x-68,46,blue,k)+txt(x-45,52,name,white,18)+
-      relay(`M${x} 72 C${x} 101 300 76 300 113`,blue,.35,1.25)).join('')+
-    panel(71,113,458,156)+txt(96,153,'Cell B5',dim,19)+txt(228,222,'=SUM(B2:',white,27,570,'end')+
-    txt(275,222,')',white,29,570)+line('M333 133V248')+
-    reveal(.2,rect(232,188,41,46,'#58324e',6,rose)+center(252,221,'B3',rose,26,640)+
-      center(430,221,'$200',rose,34,650),0,0,3.62)+
-    reveal(1.8,txt(430,153,'Before',dim,17,550,'middle'),0,0,3.62)+
-    scan(228,184,49,50,2.28,1.39,blue)+
-    reveal(3.66,rect(232,188,41,46,'#14484b',6,mint)+center(252,221,'B4',mint,26,640)+
-      center(430,153,'After',mint,17,550),0,4)+
-    draw('M296 212H318m-7 -6l7 6-7 6',mint,3.94,.45)+
-    reveal(4.32,center(430,221,'$250',mint,34,650),6)+mark(501,146,mint,4.88);
+  // Both alternatives are illustrative counterfactuals, not new scores for the original run.
+  function testReport(t){
+    return panel(14,15,260,270)+icon(42,45,blue,'page')+txt(67,52,'Analysis card',white,21,620)+
+      line('M14 70H274')+
+      txt(35,110,'R01',blue,18,620)+txt(87,110,'Sheet',white,19)+txt(253,110,'$200',rose,21,630,'end')+
+      txt(35,239,'R02',blue,18,620)+txt(87,239,'Report',white,19)+txt(253,239,'$200',rose,21,630,'end')+
+      relay('M220 126V208',blue,t+.22,1.1)+draw('M213 201l7 7 7-7',blue,t+1.12,.27)+
+      reveal(t+.51,txt(35,173,'Copied from B5',dim,18),0,-6)+
+      panel(326,15,260,270)+center(456,52,'Report-only fix',white,21,620)+line('M326 70H586 M345 173H567')+
+      relay('M274 232H326',mint,t+1.42,.75)+
+      reveal(t+2,txt(348,210,'R02',blue,18,620)+txt(409,210,'$250',mint,21,630)+
+        txt(348,248,'Report corrected',mint,18,580),5)+mark(550,204,mint,t+2.36)+
+      relay('M274 103H326',rose,t+2.88,.75)+
+      reveal(t+3.4,txt(348,110,'R01',blue,18,620)+txt(409,110,'$200',rose,21,630)+
+        txt(348,148,'Still $50 short',rose,18,580),5)+mark(550,104,rose,t+3.76,false);
+  }
+  // Keep the taxonomy codes visible alongside their translated meanings.
+  const code=(x,y,name,c,size=19)=>`<g translate="no">${txt(x,y,name,c,size,650)}</g>`;
+  function matchStage(t){
+    const categories=[
+      ['Know','Rules & evidence',mint],
+      ['Act','Method & execution',blue],
+      ['Close','Checks & delivery',violet],
+      ['Infra','Tools & limits',dim]
+    ];
+    return panel(14,15,238,270)+icon(42,45,blue,'page')+txt(68,52,'Analysis card',white,21,620)+
+      line('M14 70H252 M30 198H236')+
+      txt(34,103,'07',blue,18,630)+txt(71,103,'Set B5',white,19,600)+
+      txt(34,139,'=SUM(B2:B3)',white,22,600)+txt(34,175,'Skipped row',dim,18)+txt(233,175,'B4   $50',rose,18,630,'end')+
+      txt(34,232,'08',dim,18,630)+txt(71,232,'Update report',dim,18)+txt(34,263,'$200',white,19,610)+
+      line('M96 256H144m-7 -6l7 6-7 6',dim,2)+txt(233,263,'Report',dim,18,540,'end')+
+      panel(304,15,282,270)+icon(334,45,blue,'stack')+txt(361,52,'Taxonomy',white,21,620)+
+      line('M304 70H586')+
+      reveal(t+.55,rect(23,79,219,110,'#ff9fba0a',9,rose))+
+      draw('M143 146h27',rose,t+1.16,.56,2.6)+
+      relay('M242 135H266Q278 135 278 146Q278 150 290 150H313',blue,t+1.9,1.38)+
+      categories.map(([name,meaning,tone],i)=>{
+        const y=99+51*i;
+        return (i===1?reveal(t+3.05,rect(313,y-22,264,44,'#2455ad',9,blue)): '')+
+          code(326,y+6,name,i===1?white:tone,18)+txt(562,y+6,meaning,white,17,540,'end');
+      }).join('')+
+      draw('M371 166h187',blue,t+3.75,.77,1.6);
+  }
+  function testRange(t){
+    const change=t+2.1, done=change+1.3;
+    return panel(14,15,212,270)+icon(42,45,blue,'sheet')+txt(67,52,'Expenses',white,21,620)+
+      line('M14 70H226 M14 226H226')+
+      rect(27,81,186,88,'#5ae2cc0a',8)+
+      `<rect x="27" y="81" width="186" height="88" rx="8" fill="#5ae2cc0c" stroke="${mint}" stroke-width="2" data-extend="${change} 1.3 88 136"/>`+
+      reveal(t+.2,rect(27,177,186,40,'#ff9fba16',8,rose),0,0,change+.36)+
+      [120,80,50].map((n,i)=>txt(43,108+48*i,'B'+(2+i),dim,18,600)+
+        txt(193,108+48*i,'$'+n,white,21,610,'end')).join('')+
+      txt(43,262,'B5',blue,18,620)+
+      reveal(t-.4,txt(193,263,'$200',rose,24,640,'end'),0,0,done)+
+      reveal(done,txt(193,263,'$250',mint,24,640,'end'),0,5)+
+      relay('M213 197H240Q254 197 254 180V150Q254 136 266 136H280',mint,change+.41,1.07)+
+      panel(280,15,306,270)+txt(303,52,'Cell B5',white,21,620)+txt(564,52,'Range only',blue,18,580,'end')+
+      line('M280 70H586 M302 180H564')+
+      txt(302,105,'Same method',dim,17)+
+      txt(302,149,'=',white,27)+txt(322,149,'SUM',mint,26,650)+txt(386,149,'(B2:',white,26,580)+
+      txt(496,149,')',white,26,580)+
+      reveal(t-.4,rect(445,115,47,45,'#59334e',7,rose)+center(469,148,'B3',rose,25,640),0,0,change+.76)+
+      scan(446,114,45,45,change,.84,blue)+
+      reveal(change+.77,rect(445,115,47,45,'#13474d',7,mint)+center(469,148,'B4',mint,25,640),0,6)+
+      center(353,211,'R01',dim,18)+center(511,211,'R02',dim,18)+
+      reveal(t-.4,center(353,250,'$200',rose,26,630),0,0,done)+
+      reveal(done,center(353,250,'$250',mint,26,650),0,5)+
+      draw('M410 240H453m-8 -7l8 7-8 7',mint,done+.5,.82,2.5)+
+      reveal(t-.4,center(511,250,'$200',rose,26,630),0,0,done+1.25)+
+      reveal(done+1.25,center(511,250,'$250',mint,26,650),0,5);
+  }
+  function matchType(t){
+    const comparisons=[
+      ['SUM is correct','Strategy or reasoning'],
+      ['No sign of overreach','Boundary or safety violation'],
+      ['One row omitted','Implementation bug']
+    ];
+    return panel(14,15,572,270)+icon(40,44,blue,'page')+txt(65,51,'Evidence and repair',white,19,620)+
+      icon(319,44,blue,'stack')+txt(344,51,'Act subtypes',white,19,620)+line('M14 69H586')+
+      comparisons.map(([fact,type],i)=>{
+        const y=97+i*50, at=t+.2+i*1.25, match=i===2;
+        const c=match?mint:dim;
+        return (match?reveal(at+.68,rect(24,y-22,552,44,'#154847',9,mint)): '')+
+          txt(307,y+6,type,match?white:dim,18,match?620:510)+
+          reveal(at,txt(36,y+6,fact,white,18,550),-7)+
+          draw(`M236 ${y}h24`,c,at+.31,.42)+mark(279,y,c,at+.68,match);
+      }).join('')+
+      reveal(t+4.05,rect(24,230,552,44,'#2557b5',10,'#76acff')+
+        code(43,259,'Act',white,21)+line('M96 252h29m-7 -6l7 6-7 6',white,2.1)+
+        txt(144,259,'Implementation bug',white,21,650)+txt(557,258,'Primary error','#ddeaff',17,560,'end'),0,6);
+  }
+  function diagnose(){
+    return decisions.map(({at,scene},i)=>
+      `<g data-decision="${i}">${scene(at)}</g>`
+    ).join('');
   }
   function validate(){
     return panel(22,32,224,236)+icon(52,63,gold,'log')+txt(76,69,'Record checks',white,18,610)+line('M22 89H246')+
@@ -197,7 +289,7 @@
       reveal(3.42,rect(395,79,184,60,'#2755b8',11,blue)+center(487,102,'Act',white,18,630)+
         center(487,126,'Implementation bug','#deecff',16,540));
   }
-  const frames=[rubric,grade,evidence,reconstruct,repair,validate,count];
+  const frames=[rubric,grade,evidence,reconstruct,diagnose,validate,count];
   el('art').innerHTML=`<svg id="diagnosis-scenes" viewBox="0 0 600 300" aria-hidden="true" stroke-linejoin="round">
     <defs>
       <linearGradient id="dx-panel" x2="0.28" y2="1">
@@ -211,8 +303,19 @@
   </svg>`;
   el('path').innerHTML=steps.map(([,name],i)=>
     `<button type="button"><span>${i+1}</span><b>${name}</b></button>`).join('');
-  el('copy').innerHTML=steps.map(([,,role,actor,title,text])=>
-    `<div class="dx-caption" aria-hidden="true"><span class="dx-${role}">${actor}</span><h4>${title}</h4><p>${text}</p></div>`).join('');
+  const explanation=(title,text)=>`<h4>${title}</h4><p>${text}</p>`;
+  const decisionPanels=`<div class="dx-reasons">${decisions.map(({title,copy})=>
+    `<div aria-hidden="true">${explanation(title,copy)}</div>`).join('')}</div>
+    <div class="dx-choices" role="group" aria-label="Steps in the diagnosis">${decisions.map(({tab})=>
+      `<button type="button">${tab}</button>`).join('')}</div>`;
+  el('copy').innerHTML=steps.map(([,,role,actor,title,text],i)=>
+    `<div class="dx-caption" aria-hidden="true"><span class="dx-${role}">${actor}</span>
+    ${i===diagnosisStep?decisionPanels:explanation(title,text)}</div>`).join('');
+  const decisionButtons=Array.from(film.querySelectorAll('.dx-choices button'));
+  const decisionText=Array.from(film.querySelectorAll('.dx-reasons > div'));
+  const decisionStart=steps[diagnosisStep][0];
+  const decisionEnd=i=>i+1<decisions.length?decisionStart+decisions[i+1].at:endOf(diagnosisStep);
+  let selectedDecision=-1;
   const chapters=Array.from(el('path').children);
   const play=el('play'), seek=el('seek');
   seek.max=duration;
@@ -235,6 +338,25 @@
         if(x||y)move(node,x*(1-p),y*(1-p));
       });
     }
+    // Wipe between panels during playback. A paused frame always shows one whole panel.
+    for(const node of group.querySelectorAll('[data-decision]')){
+      const i=Number(node.dataset.decision);
+      const from=decisions[i].at, until=decisions[i+1]?.at??(endOf(diagnosisStep)-decisionStart);
+      tracks.push(t=>{
+        const wipe=playing&&!reduce?.matches&&i+1<decisions.length&&t>=until-.38;
+        const entering=playing&&!reduce?.matches&&i>0&&t>=from-.38&&t<from;
+        const show=entering||(t>=from&&t<until);
+        opacity(node,show?1:0);
+        if(!show)return;
+        if(wipe)node.style.clipPath=`inset(0 0 0 ${phase(t,until-.38,.38)*100}%)`;
+        else if(entering)node.style.clipPath=`inset(0 ${(1-phase(t,from-.38,.38))*100}% 0 0)`;
+        else node.style.clipPath='none';
+      });
+    }
+    for(const node of group.querySelectorAll('[data-extend]')){
+      const [at,span,from,to]=node.dataset.extend.split(' ').map(Number);
+      tracks.push(t=>node.setAttribute('height',from+(to-from)*phase(t,at,span)));
+    }
     for(const node of group.querySelectorAll('[data-draw]')){
       const [at,span]=node.dataset.draw.split(' ').map(Number);
       tracks.push(t=>{
@@ -254,7 +376,7 @@
     }
     return {group,tracks};
   });
-  const clock=n=>'0:'+String(Math.floor(n)).padStart(2,'0');
+  const clock=n=>Math.floor(n/60)+':'+String(Math.floor(n%60)).padStart(2,'0');
   function paint(){
     const index=steps.findLastIndex(([at])=>time>=at);
     if(index!==active){
@@ -268,7 +390,7 @@
         chapters[i].classList.toggle('passed',i<index);
       });
     }
-    const local=time-steps[index][0], shot=shots[index];
+    const local=Math.round((time-steps[index][0])*1000)/1000, shot=shots[index];
     // Cross-fade the outgoing shot with the next instead of cutting through an empty stage.
     const mix=playing&&!reduce?.matches&&index<steps.length-1?phase(time,endOf(index)-.35,.35):0;
     opacity(shot.group,1-mix);
@@ -280,7 +402,19 @@
         for(const track of next.tracks)track(0);
       }
     }
-    const sample=reduce?.matches ? endOf(index)-steps[index][0] : local;
+    let still=endOf(index);
+    if(index===diagnosisStep){
+      const choice=decisions.findLastIndex(({at})=>local>=at);
+      if(choice!==selectedDecision){
+        selectedDecision=choice;
+        decisionButtons.forEach((button,i)=>{
+          button.setAttribute('aria-pressed',String(i===choice));
+          decisionText[i].setAttribute('aria-hidden',String(i!==choice));
+        });
+      }
+      still=decisionEnd(choice)-.4;
+    }
+    const sample=reduce?.matches ? still-steps[index][0] : local;
     for(const track of shot.tracks)track(sample);
     seek.value=time;
     seek.style.setProperty('--progress',100*time/duration+'%');
@@ -316,15 +450,30 @@
   });
   el('restart').addEventListener('click',()=>{time=0;run(true);});
   seek.addEventListener('input',()=>{time=Number(seek.value);run(false);});
+  function showDecision(i){
+    time=playing?decisionStart+decisions[i].at+.25:decisionEnd(i)-.5;
+    previous=null;
+    paint();
+  }
+  decisionButtons.forEach((button,i)=>button.addEventListener('click',()=>showDecision(i)));
   chapters.forEach((button,i)=>button.addEventListener('click',()=>{
+    if(i===diagnosisStep)return showDecision(0);
     time=playing?steps[i][0]+.25:endOf(i)-.4;
     previous=null;
     paint();
   }));
+  function openDiagnosis(){
+    if(location.hash==='#diagnosis-act'){
+      time=decisionStart;
+      run(!reduce?.matches);
+    }
+  }
+  window.addEventListener('hashchange',openDiagnosis);
   reduce?.addEventListener('change',()=>run(false));
   document.addEventListener('visibilitychange',schedule);
   film.hidden=false;
   run(playing);
+  openDiagnosis();
   if('IntersectionObserver' in window){
     new IntersectionObserver(([entry])=>{
       visible=entry.isIntersecting&&entry.intersectionRatio>=.35;

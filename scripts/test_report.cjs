@@ -148,10 +148,10 @@ test('the seven diagnosis scenes are seekable with reduced motion and keep their
   seek.dispatchEvent(new w.Event('input'));
   await Promise.resolve();
   assert.equal(one('#diagnosis-path [aria-current]'),steps[4]);
-  assert.match(one('.dx-caption[aria-hidden=false]').textContent,/分析卡和分类表/);
+  assert.match(one('.dx-reasons [aria-hidden=false]').textContent,/分析卡和分类表.*R02.*R01/);
   click('#language-toggle');
   assert.equal(seek.value,'27');
-  assert.match(one('.dx-caption[aria-hidden=false]').textContent,/smallest repair/);
+  assert.match(one('.dx-reasons [aria-hidden=false]').textContent,/fixing the report/);
   assert.match(all('.dx-shot')[3].textContent,/=SUM\(B2:B3\)/);
 });
 
@@ -187,15 +187,63 @@ test('the diagnosis starts with an ungraded rubric and traces both failures to t
   assert.ok(!sample(20.5).includes('Analysis card'));
   assert.ok(card.includes('Analysis card')&&card.includes('R01 + R02')&&card.includes('B4   $50'));
   assert.doesNotMatch(card.join(' '),/Taxonomy|Implementation bug/);
-  const stage2=sample(32.5);
+  const reportOnly=sample(31.8);
+  assert.ok(reportOnly.includes('Analysis card')&&reportOnly.includes('Report-only fix'));
+  assert.ok(reportOnly.includes('Still $50 short')&&reportOnly.includes('Report corrected'));
+  assert.doesNotMatch(reportOnly.join(' '),/Implementation bug/);
+  for(const time of [32.4,32.5,39.2,39.3,44.9,45]){
+    sample(time);
+    assert.equal(all('.dx-shot [data-decision][opacity="1"]').length,1);
+  }
+  const before=sample(34);
+  assert.equal(before.filter(v=>v==='$200').length,3);
+  assert.equal(one('[data-extend]').getAttribute('height'),'88');
+  const corrected=sample(38.7);
+  assert.equal(one('[data-extend]').getAttribute('height'),'136');
+  assert.equal(corrected.filter(v=>v==='$250').length,3);
+  assert.ok(corrected.includes('SUM')&&corrected.includes('R01')&&corrected.includes('R02'));
+  const stage2=sample(44);
   assert.ok(stage2.includes('Analysis card')&&stage2.includes('Taxonomy'));
   assert.ok(!stage2.includes('Execution trace'));
+  for(const category of ['Know','Act','Close','Infra']) assert.ok(stage2.includes(category));
+  const cause=sample(51.4);
+  for(const type of ['Strategy or reasoning','Boundary or safety violation','Implementation bug']) assert.ok(cause.includes(type));
+  assert.ok(cause.includes('Act')&&cause.includes('Primary error'));
+  assert.equal(one('.dx-choices button[aria-pressed=true]').textContent,'Subtype');
+  sample(65);
+  assert.equal(one('#diagnosis-clock').textContent,'1:05 / 1:05');
   loadLanguage(w);
   click('#language-toggle');
   assert.deepEqual(all('#diagnosis-path b').slice(0,5).map(b=>b.textContent),['专家预设细则','逐项判分','对照轨迹','生成分析卡','判断主因']);
   assert.match(one('.diagnosis-intro').textContent,/失分项.*执行轨迹.*分析卡.*主因/);
   assert.deepEqual(sample(11.8).filter(s=>s.endsWith('通过')),['未通过','未通过','通过']);
   assert.match(sample(25.7).join(' '),/评分结果.*执行轨迹.*分析卡/);
+});
+
+test('the Act example deep link supports stepping through repairs without motion or a language reset',t=>{
+  const {w,one,all,click}=report(t);
+  w.history.replaceState(null,'','?lang=zh#diagnosis-act');
+  w.matchMedia=()=>({matches:true,addEventListener(){}});
+  w.requestAnimationFrame=()=>assert.fail('No autoplay in reduced motion');
+  w.eval(read('diagnosis.js'));
+  loadLanguage(w);
+  assert.equal(one('#construction-title').textContent,'题目如何构建？');
+  assert.equal(one('#build-dialog strong').textContent,'题目如何构建？');
+  assert.equal(one('#build-dialog').getAttribute('aria-label'),'题目如何构建？');
+  assert.equal(one('#diagnosis-path [aria-current] span').textContent,'5');
+  const choices=all('.dx-choices button');
+  assert.deepEqual(choices.map(b=>b.textContent),['失分影响','修复检验','匹配大类','匹配子类']);
+  const captions=[/只改报告.*R01 依然未通过/,/按原步骤复制合计/,/单元格范围.*Act/,/方法正确、具体操作出错/];
+  for(const [i,choice] of choices.entries()){
+    choice.click();
+    assert.deepEqual(all('.dx-choices [aria-pressed=true]'),[choice]);
+    assert.equal(all('.dx-reasons > [aria-hidden=false]').length,1);
+    assert.match(one('.dx-reasons > [aria-hidden=false]').textContent,captions[i]);
+  }
+  click('#language-toggle');
+  assert.equal(one('#construction-title').textContent,'How are the tasks built?');
+  assert.equal(one('.dx-choices button[aria-pressed=true]').textContent,'Subtype');
+  assert.match(one('.dx-reasons > [aria-hidden=false]').textContent,/implementation bug/);
 });
 
 test('the five chapters can be read while paused and all their icons are local', t => {

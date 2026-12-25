@@ -22,7 +22,7 @@
   <link rel="stylesheet" href="findings.css?v=12">
   <link rel="stylesheet" href="kac.css?v=15">
   <link rel="stylesheet" href="language.css?v=1">
-  <link rel="stylesheet" href="diagnosis.css?v=2">
+  <link rel="stylesheet" href="diagnosis.css?v=3">
   <noscript><style>.film-controls, #workflow-canvas, #watch-compression, .board-options, .rank-caption, #rank-list, #coverage-details {display: none}</style></noscript>
 </head>
 <body>
@@ -249,7 +249,7 @@
   <section class="section construction-section" id="construction" aria-labelledby="construction-title">
     <div class="wrap">
       <div class="section-heading">
-        <div><p class="section-label">Benchmark</p><h2 id="construction-title">How experts built the tasks</h2></div>
+        <div><p class="section-label">Benchmark</p><h2 id="construction-title">How are the tasks built?</h2></div>
         <p class="section-aside">Follow a practitioner’s case from the first draft to the final release. When validation exposes a missing decision, the task goes back to the experts for revision.</p>
       </div>
       <figure id="paper-figure-2" class="build-wrap">
@@ -287,8 +287,8 @@
       </figure>
     </div>
   </section>
-  <dialog id="build-dialog" aria-label="How experts built the tasks">
-    <div class="build-dialog-title"><strong>How experts built the tasks</strong><button id="build-close" type="button" aria-label="Close animation">×</button></div>
+  <dialog id="build-dialog" aria-label="How are the tasks built?">
+    <div class="build-dialog-title"><strong>How are the tasks built?</strong><button id="build-close" type="button" aria-label="Close animation">×</button></div>
   </dialog>
 
 <section class="benchmark-snapshot wrap" id="statistics" aria-label="Benchmark at a glance"><div class="stat-ribbon"><div><strong>435</strong><span>professional tasks</span></div><div><strong>30</strong><span>subdomains</span></div><div><strong>355</strong><span>anchor workflows</span></div><div><strong>15,109</strong><span>rubric items</span></div></div><p class="snapshot-note">Practitioners in finance, law and healthcare helped turn their everyday work into executable tasks.</p>
@@ -478,7 +478,7 @@
     <p class="section-aside">Execution and verification account for <strong>73.5%</strong> of primary diagnoses. Execution leads in finance and law. Verification leads in healthcare.</p>
   </div>
   <section id="diagnosis-film" aria-labelledby="diagnosis-title" hidden>
-    <header class="diagnosis-top">
+    <header class="diagnosis-top" id="diagnosis-act">
       <h3 id="diagnosis-title">How we identify the primary error</h3>
       <div class="diagnosis-key">
         <span class="dx-human">Expert</span><span class="dx-script">Script</span><span class="dx-agent">Agent</span>
@@ -601,7 +601,7 @@
 <script src="data/benchmark-data.js?v=11"></script>
 <script src="app.js?v=12"></script>
 <script src="findings.js?v=10"></script>
-<script src="diagnosis.js?v=2"></script>
+<script src="diagnosis.js?v=3"></script>
 <script src="assets/workflow-icons.js"></script>
 <script src="workflow.js?v=13"></script>
 <script src="kac.js?v=15"></script>
@@ -624,7 +624,7 @@
   </div>
 </dialog>
 <script src="replay.js?v=13" defer></script>
-<script src="data/zh.js?v=5"></script>
+<script src="data/zh.js?v=6"></script>
 <script src="language.js?v=2"></script>
 </body>
 </html>

@@ -57,7 +57,7 @@ button.type-line {
   container-type:inline-size; scroll-margin-top:16px;
 }
 .diagnosis-top,.diagnosis-key,.diagnosis-controls {display:flex; align-items:center}
-.diagnosis-top {justify-content:space-between; flex-wrap:wrap; gap:12px}
+.diagnosis-top {scroll-margin-top:46px; justify-content:space-between; flex-wrap:wrap; gap:12px}
 #diagnosis-title {font:635 clamp(18px,2cqw,24px)/1.35 var(--sans); margin:0; color:var(--ink)}
 #diagnosis-film .diagnosis-intro {margin:8px 0 0; color:#425979; font:460 clamp(14px,1.46cqw,16px)/1.6 var(--sans); text-wrap:pretty}
 .diagnosis-key {gap:18px; color:#465977; font:515 13px/1.4 var(--sans)}
@@ -95,7 +95,20 @@ button.type-line {
 #diagnosis-scenes {display:block; width:100%; height:100%; font-family:var(--sans); font-variant-numeric:tabular-nums}
 #diagnosis-copy {display:grid; align-items:center}
 #diagnosis-copy > div {grid-area:1/1; min-width:0}
-#diagnosis-copy .dx-caption[aria-hidden=true] {visibility:hidden; pointer-events:none}
+#diagnosis-copy [aria-hidden=true] {visibility:hidden; pointer-events:none}
+.dx-reasons {display:grid}
+.dx-reasons > div {grid-area:1/1; min-width:0}
+.dx-choices {display:flex; align-items:stretch; gap:3px; margin-top:15px; padding:4px; width:fit-content; max-width:100%; background:#eff3fa; border-radius:11px}
+.dx-choices button {
+  background:transparent; border:0; color:#465b7c; font:570 clamp(12px,1.26cqw,14px)/1.35 var(--sans);
+  border-radius:8px; padding:8px clamp(7px,1.1cqw,13px); cursor:pointer;
+}
+.dx-choices button:hover {background:white; color:var(--dx-blue)}
+.dx-choices button[aria-pressed=true] {background:#224fae; color:white}
+@container (max-width:700px) {
+  .dx-choices {margin-top:10px; width:100%}
+  .dx-choices button {flex:1; padding-inline:3px}
+}
 #diagnosis-copy span {font:590 13px/1.3 var(--sans); color:#455e84}
 #diagnosis-copy h4 {font:635 clamp(18px,2.12cqw,26px)/1.25 var(--sans); letter-spacing:-.027em; margin:12px 0; color:var(--ink); text-wrap:balance}
 #diagnosis-copy p {font-size:clamp(14px,1.54cqw,17px); line-height:1.65; color:#425979; margin:0; text-wrap:pretty}
