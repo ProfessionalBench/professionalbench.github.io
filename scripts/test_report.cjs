@@ -258,7 +258,7 @@ test('the contents track each subsection and highlight its chapter in the header
   }
 });
 
-test('the construction camera follows the revision loop and returns to the full slide', t => {
+test('construction holds the revision loop in frame and keeps slide objects stationary', t => {
   const {w, one, all} = report(t);
   Object.defineProperty(w.document,'hidden',{value:false});
   w.matchMedia = () => ({matches:true, addEventListener() {}});
@@ -279,11 +279,11 @@ test('the construction camera follows the revision loop and returns to the full 
   assert.deepEqual(parts.sort((a,b)=>a-b), Array.from({length:338},(_,i)=>i+2));
   const layer=name=>one(`#build-diagram [data-layer="${name}"]`);
   const alpha=name=>Number(layer(name).getAttribute('opacity'));
-  const orbit=one('#build-diagram [data-effect="orbit"]');
+  const outcome=one('#build-diagram [data-effect="outcome"]');
   const light=one('#build-diagram [data-effect="handoff"]');
   const original=()=>{
     assert.deepEqual(bounds(),[0,0,34369,14450]);
-    assert.equal(orbit.getAttribute('display'),'none');
+    assert.equal(+outcome.getAttribute('opacity'),0);
     assert.equal(light.getAttribute('display'),'none');
     assert.equal(all('#build-diagram [data-layer][transform],#build-diagram [data-layer][clip-path]').length,0);
     assert.ok(all('#build-diagram [data-layer][opacity]').every(el=>Number(el.getAttribute('opacity'))===1));
@@ -298,34 +298,39 @@ test('the construction camera follows the revision loop and returns to the full 
   w.requestAnimationFrame = callback => {frame=callback};
   one('#build-replay').click();
   frame(0);
+  const diagram=one('#build-diagram');
+  const reviewFrames=new Set(), scales=new Set();
+  const objects=all('#build-diagram [data-ppt], #build-diagram [data-layer]');
   const seek = cue=>{
     const ms=duration*1000*cue/46+.01;
     while(elapsed<ms) {
       elapsed=Math.min(ms,elapsed+100);
       frame(elapsed);
+      const now=elapsed*46/(duration*1000);
+      if(now>=2.25 && now<=43.25)scales.add(bounds()[2]);
+      if(now>=22 && now<=27.5)reviewFrames.add(diagram.getAttribute('viewBox'));
+      assert.ok(objects.every(node=>!node.hasAttribute('transform')));
     }
   };
   seek(5.2);
-  assert.ok(bounds()[2]<24000 && bounds()[1]>0);
+  assert.ok(bounds()[2]>=34369/2 && bounds()[2]<24000 && bounds()[1]>0);
   assert.ok(alpha('level-0')>alpha('level-3'));
   seek(13.3);
   assert.ok(alpha('know')>alpha('act'));
-  assert.ok(one('#build-diagram [data-ppt="52"]').hasAttribute('transform'));
-  assert.ok(layer('know').parentNode.hasAttribute('transform'));
-  seek(22.2);
-  const closeUp=bounds()[2];
-  const rejected=orbit.getAttribute('color');
-  assert.equal(orbit.getAttribute('display'),'inline');
+  seek(22.4);
+  const rejected=outcome.getAttribute('stroke');
+  assert.equal(+outcome.getAttribute('opacity'),1);
+  const [left,top,span,height]=bounds();
+  assert.ok(left<=8500 && left+span>=25200);
+  assert.ok(top<=1800 && top+height>=9500);
   seek(22.95);
-  const crossing=bounds()[0];
-  assert.ok(bounds()[2]>closeUp*1.5);
   assert.equal(light.getAttribute('display'),'inline');
   assert.ok(+light.querySelector('line').getAttribute('x2')>0);
   assert.equal(alpha('failed'),1);
   assert.ok(layer('arrow-249').hasAttribute('clip-path'));
   assert.ok(alpha('success')<1);
   seek(23.9);
-  assert.ok(bounds()[0]<crossing);
+  assert.equal(+outcome.getAttribute('opacity'),0);
   assert.equal(one('.build-stages [aria-current]'),all('.build-stages button')[1]);
   assert.match(one('#build-caption').textContent,/decision/);
   assert.ok(!layer('arrow-249').hasAttribute('clip-path'));
@@ -334,10 +339,10 @@ test('the construction camera follows the revision loop and returns to the full 
   assert.equal(light.getAttribute('display'),'inline');
   assert.ok(+light.querySelector('line').getAttribute('x2')<0);
   seek(27.1);
-  assert.equal(orbit.getAttribute('display'),'inline');
-  assert.notEqual(orbit.getAttribute('color'),rejected);
+  assert.equal(+outcome.getAttribute('opacity'),1);
+  assert.notEqual(outcome.getAttribute('stroke'),rejected);
   seek(27.5);
-  assert.ok(bounds()[0]>crossing);
+  assert.equal(reviewFrames.size,1);
   assert.equal(alpha('success'),1);
   assert.ok(alpha('failed')<1);
   seek(41);
@@ -347,6 +352,7 @@ test('the construction camera follows the revision loop and returns to the full 
   assert.match(one('#build-caption').textContent,/435 validated tasks.*355 workflows/);
   assert.ok(alpha('seal-2')<1);
   seek(46);
+  assert.equal(scales.size,1);
   original();
   assert.equal(one('#build-play').title,'Replay animation');
   one('#build-replay').click();

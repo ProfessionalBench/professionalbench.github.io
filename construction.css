@@ -6,6 +6,7 @@
   margin: 0 0 13px; color: var(--blue); font: 650 12px/1.3 var(--sans);
   text-transform: uppercase; letter-spacing: .12em;
 }
+.build-wrap {max-width: 1000px; margin-inline: auto}
 #build-fallback {width: 100%; height: auto}
 #build-fallback[hidden],#task-builder[hidden] {display: none}
 #task-builder {
@@ -30,11 +31,11 @@
 .build-stages button {
   display: inline-flex; gap: 6px; align-items: baseline; color: #586781;
   background: transparent; border: 0; padding: 6px 0;
-  font: 535 clamp(13px,1.32cqw,16px)/1.4 var(--sans);
+  font: 600 clamp(13px,1.32cqw,16px)/1.4 var(--sans);
 }
 .build-stages i {font-style: normal; font-size: .82em; font-variant-numeric: tabular-nums}
 .build-stages i::before {content: "0"}
-.build-stages button[aria-current] {color: var(--build-current); font-weight: 705}
+.build-stages button[aria-current] {color: var(--build-current); box-shadow: inset 0 -2px currentColor}
 .build-stages button:hover {color: var(--blue)}
 .build-comment {
   display: grid; place-items: center; padding: 11px 20px 6px;
@@ -81,8 +82,8 @@
   .build-stages {gap: 3cqw}
 }
 @container (max-width:579px) {
-  #build-diagram {aspect-ratio: 4 / 5; max-height: min(64dvh,565px)}
-  .build-comment {min-height: 74px}
+  #build-diagram {aspect-ratio: 7 / 8; max-height: min(60svh,525px)}
+  .build-comment {min-height: 77px}
   #build-caption {font-size: 14px}
   .build-controls > button {width: 30px; height: 30px}
   .build-controls {gap: 3px; padding-inline: 7px}
