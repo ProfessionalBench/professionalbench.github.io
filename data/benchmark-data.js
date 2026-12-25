@@ -277,21 +277,21 @@ window.PROFESSIONAL_BENCH = {
   ],
   "externalCoverage": {
     "crossDomain": [
-      {"name":"GDPval","audited":220,"finance":{"subdomains":10,"units":19},"legal":{"subdomains":3,"units":4},"healthcare":{"subdomains":3,"units":6}},
-      {"name":"APEX-v1-extended","audited":100,"finance":{"subdomains":9,"units":14},"legal":{"subdomains":7,"units":8},"healthcare":{"subdomains":2,"units":14}},
-      {"name":"APEX-Agents-v1.1","audited":240,"finance":{"subdomains":11,"units":18},"legal":{"subdomains":9,"units":15},"healthcare":{"subdomains":0,"units":0}},
-      {"name":"ALE","audited":157,"finance":{"subdomains":6,"units":8},"legal":{"subdomains":3,"units":5},"healthcare":{"subdomains":5,"units":10}},
-      {"name":"PRBench","audited":1100,"finance":{"subdomains":12,"units":33},"legal":{"subdomains":10,"units":26},"healthcare":{"subdomains":0,"units":0}}
+      {"name":"GDPval","source":"https://openai.com/index/gdpval/","audited":220,"finance":{"subdomains":10,"units":19},"legal":{"subdomains":3,"units":4},"healthcare":{"subdomains":3,"units":6}},
+      {"name":"APEX-v1-extended","source":"https://huggingface.co/datasets/mercor/APEX-v1-extended","audited":100,"finance":{"subdomains":9,"units":14},"legal":{"subdomains":7,"units":8},"healthcare":{"subdomains":2,"units":14}},
+      {"name":"APEX-Agents-v1.1","source":"https://www.mercor.com/blog/introducing-apex-agents-1-1/","audited":240,"finance":{"subdomains":11,"units":18},"legal":{"subdomains":9,"units":15},"healthcare":{"subdomains":0,"units":0}},
+      {"name":"ALE","source":"https://rdi.berkeley.edu/blog/agents-last-exam/","audited":157,"finance":{"subdomains":6,"units":8},"legal":{"subdomains":3,"units":5},"healthcare":{"subdomains":5,"units":10}},
+      {"name":"PRBench","source":"https://labs.scale.com/papers/prbench","audited":1100,"finance":{"subdomains":12,"units":33},"legal":{"subdomains":10,"units":26},"healthcare":{"subdomains":0,"units":0}}
     ],
     "domainSpecific": [
-      {"name":"APEX-Accounting","audited":10,"finance":{"subdomains":2,"units":3}},
-      {"name":"Finance Agent v2","audited":27,"finance":{"subdomains":2,"units":2}},
-      {"name":"FinGAIA","audited":150,"finance":{"subdomains":9,"units":16}},
-      {"name":"Harvey LAB","audited":2010,"legal":{"subdomains":10,"units":25}},
-      {"name":"LegalAgentBench","audited":300,"legal":{"subdomains":4,"units":7}},
-      {"name":"MedAgentBench","audited":300,"healthcare":{"subdomains":2,"units":3}},
-      {"name":"HealthAgentBench","audited":54,"healthcare":{"subdomains":4,"units":5}},
-      {"name":"HealthBench Professional","audited":525,"healthcare":{"subdomains":5,"units":33}}
+      {"name":"APEX-Accounting","source":"https://www.mercor.com/apex/apex-accounting-leaderboard/","audited":10,"finance":{"subdomains":2,"units":3}},
+      {"name":"Finance Agent v2","source":"https://www.vals.ai/benchmarks/fabv2","audited":27,"finance":{"subdomains":2,"units":2}},
+      {"name":"FinGAIA","source":"https://arxiv.org/abs/2507.17186","audited":150,"finance":{"subdomains":9,"units":16}},
+      {"name":"Harvey LAB","source":"https://www.harvey.ai/blog/introducing-harveys-legal-agent-benchmark","audited":2010,"legal":{"subdomains":10,"units":25}},
+      {"name":"LegalAgentBench","source":"https://arxiv.org/abs/2412.17259","audited":300,"legal":{"subdomains":4,"units":7}},
+      {"name":"MedAgentBench","source":"https://github.com/stanfordmlgroup/medagentbench","audited":300,"healthcare":{"subdomains":2,"units":3}},
+      {"name":"HealthAgentBench","source":"https://microsoft.github.io/HealthAgentBench/v1/","audited":54,"healthcare":{"subdomains":4,"units":5}},
+      {"name":"HealthBench Professional","source":"https://cdn.openai.com/dd128428-0184-4e25-b155-3a7686c7d744/HealthBench-Professional.pdf#page=3","audited":525,"healthcare":{"subdomains":5,"units":33}}
     ]
   },
   "domains": [

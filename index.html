@@ -19,7 +19,7 @@
   <link rel="stylesheet" href="workflow.css?v=13">
   <link rel="stylesheet" href="leaderboard.css?v=9">
   <link rel="stylesheet" href="construction.css?v=10">
-  <link rel="stylesheet" href="findings.css?v=11">
+  <link rel="stylesheet" href="findings.css?v=12">
   <link rel="stylesheet" href="kac.css?v=15">
   <link rel="stylesheet" href="language.css?v=1">
   <link rel="stylesheet" href="diagnosis.css?v=1">
@@ -366,30 +366,34 @@
         <p>We reviewed 1,817 tasks from five cross-domain benchmarks. Of the 1,536 tasks in finance, law or healthcare, 1,472 fit the ProfessionalBench taxonomy.</p>
       </div>
       <figure class="coverage-chart">
-        <figcaption>Widest professional unit coverage per domain across 13 benchmarks</figcaption>
-        <div id="coverage-bars"></div>
-        <p>PRBench covers all 12 finance and 10 law subdomains, yet leaves 8 finance units and 2 law units unrepresented.</p>
+        <figcaption>Highest professional unit coverage by domain</figcaption>
+        <div class="metric-switch" role="group" aria-label="Benchmarks included">
+          <button type="button" data-pool="all" aria-pressed="true">All 13 benchmarks</button>
+          <button type="button" data-pool="specialists" aria-pressed="false">8 domain-specific benchmarks</button>
+        </div>
+        <div id="coverage-bars" aria-live="polite"></div>
+        <p id="coverage-context">PRBench spans finance and law. HealthBench Professional focuses on clinical work.</p>
       </figure>
     </div>
     <details id="coverage-details">
       <summary>
-        <span>Compare all 13 benchmarks</span>
+        <span id="coverage-summary">Compare all 13 benchmarks</span>
         <small>Appendix F.4 · Table 10</small>
         <svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
       </summary>
       <div class="coverage-tools">
-        <div role="group" aria-label="Coverage by category">
-          <button type="button" data-coverage="units" aria-pressed="true" aria-controls="coverage-table">Professional units</button>
-          <button type="button" data-coverage="subdomains" aria-pressed="false" aria-controls="coverage-table">Subdomains</button>
+        <div class="metric-switch" role="group" aria-label="Coverage by category">
+          <button type="button" data-coverage="units" aria-pressed="true" aria-controls="coverage-list">Professional units</button>
+          <button type="button" data-coverage="subdomains" aria-pressed="false" aria-controls="coverage-list">Subdomains</button>
         </div>
-        <p id="coverage-note">Each fraction counts distinct categories covered out of all categories in that domain. A dash means the domain was not assessed.</p>
+        <p id="coverage-note">Each block represents one category. Filled blocks show how many are covered. Only assessed domains appear. Task counts refer to each benchmark’s full audit sample.</p>
       </div>
-      <table id="coverage-table" aria-describedby="coverage-note">
-        <caption class="sr-only">Professional unit coverage by benchmark</caption>
-        <thead><tr><th scope="col">Benchmark</th><th scope="col">Finance</th><th scope="col">Law</th><th scope="col">Healthcare</th></tr></thead>
-        <tbody id="coverage-cross"></tbody>
-        <tbody id="coverage-specialist"></tbody>
-      </table>
+      <div class="coverage-tabs metric-switch" role="group" aria-label="Coverage by domain">
+        <button type="button" data-field-tab="finance" aria-pressed="true">Finance</button>
+        <button type="button" data-field-tab="legal" aria-pressed="false">Law</button>
+        <button type="button" data-field-tab="healthcare" aria-pressed="false">Healthcare</button>
+      </div>
+      <div id="coverage-list" aria-describedby="coverage-note"></div>
     </details>
   </section>
 </section>
@@ -407,19 +411,17 @@
           </div>
         </div>
         <div id="scores">
-          <h3>The top two agents each passed 29 of 90 tasks</h3>
-          <p class="insight-intro">Both passed 32.2% of tasks. A pass requires at least 85 out of 100 points. A single critical error brings the score to zero.</p>
+          <h3>Scores and pass rates</h3>
+          <p class="insight-intro">Seven agents took on 30 tasks in each domain. A pass requires at least 85 out of 100 points. A single critical error brings the score to zero.</p>
         </div>
         <div class="insight-layout">
           <div class="insight-choices">
-            <div><button aria-expanded="true" aria-controls="insight-speed"><span>01</span>Similar scores, different speeds</button>
-              <p id="insight-speed"></p></div>
-            <div><button aria-expanded="false" aria-controls="insight-finance"><span>02</span>A tie in finance</button>
-              <p id="insight-finance" hidden></p></div>
+            <div><button aria-expanded="true" aria-controls="insight-leaders"><span>01</span>Who leads in each domain?</button>
+              <p id="insight-leaders">Claude Opus 5 leads on average score in finance. GPT-5.6 Sol leads in law and healthcare. By pass rate, Claude takes the lead in healthcare and the two tie in finance.</p></div>
+            <div><button aria-expanded="false" aria-controls="insight-speed"><span>02</span>Similar scores, different speeds</button>
+              <p id="insight-speed" hidden></p></div>
             <div><button aria-expanded="false" aria-controls="insight-passes"><span>03</span>When the rankings reverse</button>
               <p id="insight-passes" hidden></p></div>
-            <div><button aria-expanded="false" aria-controls="insight-checks"><span>04</span>The value of a final check</button>
-              <p id="insight-checks" hidden></p></div>
           </div>
           <figure id="insight-figure" aria-live="polite"></figure>
         </div>
@@ -595,8 +597,8 @@
   </dialog>
   <dialog id="figure-dialog" class="figure-dialog" aria-labelledby="figure-dialog-title"><div class="dialog-header"><h2 id="figure-dialog-title">Paper figure</h2><button class="close-dialog" type="button" data-close="figure-dialog" aria-label="Close enlarged figure">×</button></div><div class="figure-tools"><div class="figure-zoom" role="group" aria-label="Figure zoom"><button type="button" id="figure-zoom-out" aria-label="Zoom out">−</button><output id="figure-zoom-value" aria-live="polite">100%</output><button type="button" id="figure-zoom-in" aria-label="Zoom in">+</button><button type="button" id="figure-zoom-fit">Fit</button></div><span id="figure-format-note">Scroll to explore details</span><a id="figure-original" href="assets/overview.svg" target="_blank" rel="noopener">Open original ↗</a></div><div class="figure-scroll" tabindex="0" aria-label="Enlarged figure; use zoom controls and scroll to inspect details"><div class="figure-canvas"><img id="figure-dialog-image" alt="Enlarged figure from the ProfessionalBench manuscript"></div></div></dialog>
 
-<script src="data/benchmark-data.js?v=10"></script>
-<script src="app.js?v=11"></script>
+<script src="data/benchmark-data.js?v=11"></script>
+<script src="app.js?v=12"></script>
 <script src="findings.js?v=10"></script>
 <script src="diagnosis.js?v=1"></script>
 <script src="assets/workflow-icons.js"></script>
@@ -621,7 +623,7 @@
   </div>
 </dialog>
 <script src="replay.js?v=13" defer></script>
-<script src="data/zh.js?v=3"></script>
+<script src="data/zh.js?v=4"></script>
 <script src="language.js?v=2"></script>
 </body>
 </html>

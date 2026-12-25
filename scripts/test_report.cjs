@@ -42,7 +42,7 @@ test('switching languages preserves the current chart, filters, URL and original
   loadLanguage(w);
   assert.equal(one('#language-toggle span').textContent, '中文');
   click('[data-domain="finance"]');
-  click('[aria-controls="insight-checks"]');
+  click('[aria-controls="insight-passes"]');
   const figure = one('#insight-figure');
   const chart = figure.innerHTML;
   click('#language-toggle');
@@ -51,7 +51,7 @@ test('switching languages preserves the current chart, filters, URL and original
   assert.equal(w.location.hash, '#findings');
   assert.equal(one('#insights-title').textContent, '主要发现');
   assert.match(one('#scope-label').textContent, /30 道题 · 金融/);
-  assert.match(figure.textContent, /90 对比较/);
+  assert.match(figure.textContent, /每个智能体 90 道题/);
   assert.equal(source.textContent, 'Outcome Score');
   click('[data-diagnosis="healthcare"]');
   click('[data-compression="act"]');
@@ -543,13 +543,13 @@ test('chart, mobile metrics and research panels update with the active controls'
   assert.equal(one('[aria-sort] button').dataset.sort, 'delay');
   click('.swap-columns');
   assert.equal(one('[aria-sort] button').dataset.sort, 'score');
-  for (const [index, value] of ['0.51', '10 of 30', '4.53', '24.4%'].entries()) {
+  for (const [index, value] of ['Claude Opus 5', '0.51', '4.53'].entries()) {
     const button = all('.insight-choices button')[index];
     button.click();
     assert.equal(button.getAttribute('aria-expanded'), 'true');
     assert.equal(all('.insight-choices p:not([hidden])').length, 1);
     assert.ok(one('#'+button.getAttribute('aria-controls')).textContent.includes(value));
-    assert.equal(all('#insight-figure .comparison').length, 2);
+    assert.equal(all('#insight-figure .comparison').length, index===0?0:2);
   }
 });
 
@@ -679,7 +679,7 @@ test('external task mapping and domain coverage use separate Appendix F.4 denomi
   assert.equal(crossDomain.reduce((n,r)=>n+r.audited,0),1817);
   assert.match(one('.coverage-intro p').textContent,/1,817.*1,536.*1,472/);
   assert.equal(one('.mapping-rate strong').textContent,(1472/1536*100).toFixed(1)+'%');
-  assert.deepEqual(all('.coverage-value').map(el=>el.textContent),['33/41 80.5%','26/28 92.9%','33/58 56.9%']);
+  assert.deepEqual(all('#coverage-bars .coverage-value').map(el=>el.textContent),['33/41 80.5%','26/28 92.9%','33/58 56.9%']);
   assert.deepEqual(all('.coverage-row span:first-child').map(el=>el.textContent),
     ['Finance PRBench','Law PRBench','Healthcare HealthBench Professional']);
   assert.equal(one('#coverage-details').open,false);
@@ -688,34 +688,52 @@ test('external task mapping and domain coverage use separate Appendix F.4 denomi
   const entries=[...crossDomain,...domainSpecific];
   assert.deepEqual(entries.map(row=>domains.reduce((n,d)=>n+(row[d.id]?.units||0),0)),
     [29,36,33,23,59,3,2,16,25,7,3,5,33]);
-  for(const key of ['units','subdomains']){
-    click('[data-coverage="'+key+'"]');
-    assert.equal(one('[data-coverage][aria-pressed=true]').dataset.coverage,key);
-    const rows=all('#coverage-table tbody tr:has(td)');
-    assert.equal(rows.length,13);
-    for(const [i,row] of rows.entries()){
-      for(const [j,d] of domains.entries()){
-        const cell=row.cells[j+1].textContent;
-        const counts=entries[i][d.id];
-        if(!counts) {assert.equal(cell,'—');continue;}
-        assert.ok(counts[key]>=0 && counts[key]<=d[key]);
-        assert.equal(cell,counts[key]+'/'+d[key]+' '+(100*counts[key]/d[key]).toFixed(1)+'%');
+  assert.equal(one('#coverage-details table'),null);
+  for(const pool of ['all','specialists']){
+    click('[data-pool="'+pool+'"]');
+    const compared=pool==='all'?entries:domainSpecific;
+    assert.equal(all('#coverage-list li').length,pool==='all'?23:8);
+    assert.equal(one('.mapping-rate strong').textContent,'95.8%');
+    if(pool==='specialists'){
+      assert.deepEqual(all('#coverage-bars .coverage-value').map(el=>el.textContent),['16/41 39.0%','25/28 89.3%','33/58 56.9%']);
+      assert.deepEqual(all('.coverage-row span:first-child').map(el=>el.textContent),
+        ['Finance FinGAIA','Law Harvey LAB','Healthcare HealthBench Professional']);
+    }
+    for(const key of ['units','subdomains']){
+      click('[data-coverage="'+key+'"]');
+      assert.equal(one('[data-coverage][aria-pressed=true]').dataset.coverage,key);
+      for(const d of domains){
+        click('[data-field-tab="'+d.id+'"]');
+        assert.equal(one('.coverage-domain.selected').dataset.field,d.id);
+        const rows=all('.coverage-domain.selected li');
+        const expected=compared.filter(r=>r[d.id]).sort((a,b)=>b[d.id][key]-a[d.id][key]);
+        assert.equal(rows.length,expected.length);
+        for(const [i,row] of rows.entries()){
+          const benchmark=expected[i], covered=benchmark[d.id][key];
+          assert.equal(row.querySelector('a').textContent,benchmark.name);
+          assert.match(row.querySelector('a').href,/^https:\/\//);
+          assert.equal(row.querySelector('small span').textContent,crossDomain.includes(benchmark)?'Cross-domain':'Single-domain');
+          assert.ok(row.querySelector('small').textContent.includes(benchmark.audited.toLocaleString('en-US')));
+          assert.equal(row.querySelector('.coverage-value').textContent,covered+'/'+d[key]+' '+(100*covered/d[key]).toFixed(1)+'%');
+          assert.equal(row.querySelectorAll('.coverage-strip i').length,d[key]);
+          assert.equal(row.querySelectorAll('.covered').length,covered);
+        }
       }
     }
-    assert.equal(all('#coverage-table .unassessed').length,16);
-    assert.match(one('#coverage-cross tr:last-child td:last-child').textContent,/^0\/\d+ 0\.0%$/);
   }
   loadLanguage(w);
   click('#language-toggle');
   assert.equal(one('#coverage-details').open,true);
-  assert.equal(one('#coverage-table caption').textContent,'各基准的子领域覆盖率');
-  assert.match(one('#coverage-cross tr:last-child').textContent,/12\/12 100\.0%.*10\/10 100\.0%/);
-  click('[data-coverage=units]');
+  assert.equal(one('#coverage-summary').textContent,'对比 8 个单领域基准');
+  assert.match(one('.coverage-domain.selected li small').textContent,/单领域.*审查题数/);
+  click('[data-pool=all]');
   await Promise.resolve();
-  assert.equal(one('#coverage-table caption').textContent,'各基准的专业单元覆盖率');
-  assert.match(one('#coverage-specialist').textContent,/单一领域基准.*审查题数/);
+  assert.equal(one('.coverage-domain.selected').dataset.field,'healthcare');
+  assert.equal(all('.coverage-domain li .coverage-value').filter(el=>el.textContent==='0/8 0.0%').length,2);
+  assert.match(one('.coverage-domain[data-field=finance] li').textContent,/PRBench.*跨领域.*12\/12 100\.0%/s);
+  assert.match(one('.coverage-domain[data-field=legal] li').textContent,/PRBench.*10\/10 100\.0%/s);
   click('#language-toggle');
-  assert.equal(one('#coverage-table caption').textContent,'Professional unit coverage by benchmark');
+  assert.equal(one('#coverage-summary').textContent,'Compare all 13 benchmarks');
 });
 
 test('the collection tree reconciles all 30 branches, with files and subset in dialogs only', t => {
@@ -749,16 +767,43 @@ test('the collection tree reconciles all 30 branches, with files and subset in d
   }
 });
 
-test('each comparison uses its own task or matched-run denominator', t => {
-  const {all} = report(t);
-  const expected=[[90,29,29],[30,10,10],[90,17,18],[90,10,22]];
-  for(const [i,button] of all('.insight-choices button').entries()){
-    button.click();
-    const [total,...passed]=expected[i];
-    const fields=all('.pass-field');
-    assert.deepEqual(fields.map(el=>el.children.length),[total,total]);
-    assert.deepEqual(fields.map(el=>el.querySelectorAll('.filled').length),passed);
+test('findings show domain leaders from Table 3, time, then the pass rate reversal', async t => {
+  const {w,one,all,click}=report(t);
+  const choices=all('.insight-choices button');
+  assert.deepEqual(choices.map(b=>b.getAttribute('aria-controls')),['insight-leaders','insight-speed','insight-passes']);
+  const csv=read('data/professionalbench-results.csv').trim().split(/\r?\n/).slice(1).map(line=>line.split(','));
+  for(const metric of ['score','pass']){
+    click('[data-leader="'+metric+'"]');
+    const col=metric==='score'?4:5;
+    for(const domain of ['finance','legal','healthcare']){
+      const results=csv.filter(r=>r[3]===domain).sort((a,b)=>b[col]-a[col]||b[4]-a[4]).slice(0,2);
+      const rows=all('.leader-domain[data-field='+domain+'] .leader-row');
+      assert.deepEqual(rows.map(r=>r.firstElementChild.textContent),results.map(r=>r[0]));
+      assert.deepEqual(rows.map(r=>parseFloat(r.querySelector('b').textContent)),results.map(r=>+r[col]));
+      assert.equal(rows.filter(r=>r.classList.contains('first')).length,results[0][col]===results[1][col]?2:1);
+    }
+    click('#insight-figure a');
+    assert.equal(one('[data-mode][aria-pressed=true]').dataset.mode,'metric');
+    assert.equal(one('[data-metric][aria-pressed=true]').dataset.metric,metric);
   }
+  loadLanguage(w);
+  click('#language-toggle');
+  assert.match(one('.leader-domain small').textContent,/并列第一/);
+  assert.match(one('#insight-figure').textContent,/各领域前两名.*平均分.*通过率/s);
+  const expected=[[29,29],[17,18]];
+  for(const [i,button] of choices.slice(1).entries()){
+    button.click();
+    const fields=all('.pass-field');
+    assert.deepEqual(fields.map(el=>el.children.length),[90,90]);
+    assert.deepEqual(fields.map(el=>el.querySelectorAll('.filled').length),expected[i]);
+  }
+  click('#insight-figure a');
+  assert.equal(one('[data-mode][aria-pressed=true]').dataset.mode,'domain');
+  assert.equal(one('[aria-sort] button').dataset.sort,'pass');
+  choices[0].click();
+  await Promise.resolve();
+  assert.equal(one('[data-leader][aria-pressed=true]').dataset.leader,'pass');
+  assert.equal(one('.leader-domain small').textContent,'并列第一');
 });
 
 test('the trial comparison keeps nine baselines fixed and includes negative effects', t => {

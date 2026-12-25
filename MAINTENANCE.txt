@@ -19,8 +19,9 @@ ProfessionalBench 网页维护
 - 运行 npm run preview 或 python3 scripts/preview.py。访问 http://127.0.0.1:4173/ 或 http://127.0.0.1:4173/professionalbench/ 。本地预览不推送代码。
 - 新版封面、导航、排行榜和研究发现使用 index.html、report.css、leaderboard.css、app.js、findings.css 和 findings.js。Logo 为 assets/humanlaya.svg，字体和插画都随站点加载。
 - #task-breakdown 中的任务树读取 data/benchmark-data.js 的 domains。branches 为图 11 中的子领域计数，coverage 为表 11 的榜单子集计数。原图 10 至 12、文件数据和子集说明由按钮打开。点击 Finance、Law 或 Healthcare 可查看对应的子领域明细。
-- #coverage 使用附录 F.4 和表 10。95.8% 是 5 个跨领域基准中 1,472 / 1,536 道领域内任务的映射率。13 个基准的分类覆盖率由 app.js 从 externalCoverage 和各领域的类别总数计算。缺少某领域表示未评估，0 表示已评估但未覆盖。更新时同步检查 index.html 和 data/zh.js 中的示例与映射率。
-- #scores 按通过数绘制点阵，每个点代表一道任务或一次运行。点的位置不代表任务编号。得分条以 100 为上限，耗时和费用条分别按两个模型在该项的最大值缩放。
+- #coverage 使用附录 F.4 和表 10。95.8% 是 5 个跨领域基准中 1,472 / 1,536 道领域内任务的映射率。13 个基准的分类覆盖率由 app.js 从 externalCoverage 和各领域的类别总数计算。全部基准和仅单领域两种范围同时控制概览与明细，不改变左侧映射率。明细每格统计一个类别，缺少某领域表示未评估而省略，0 表示已评估但未覆盖。source 指向各基准的说明，覆盖数量来自表 10。
+- #scores 首项按领域展示平均分或通过率前两名，并保留并列第一。后两项对比主榜的耗时和通过率。核验效果仅在干预实验中展开。更新数据时同步核对 index.html、app.js 和 data/zh.js 中的说明。
+- #scores 后两项按通过数绘制点阵，每个点代表一道任务。点的位置不代表任务编号。得分条以 100 为上限，耗时和费用条分别按两个模型在该项的最大值缩放。
 - #interventions 的汇总增益和通过率使用表 4，分领域均分使用图 4 的一位小数值。后者有舍入，更新汇总数据时直接使用表 4。每种干预都和同一次独立运行比较，三种增益不累加。手机按领域切换，桌面并排显示。
 - #failures 按图 5 的主诊断占比绘制分流图。每项子类型的百分比以所选范围的全部主诊断为分母。分支宽度在各自上级内按比例消化舍入误差，标签保留原值。动效随滚动进入视口触发，系统设置减少动态效果时直接显示静态结果。
 - 正文按 Leaderboard、Motivation、Benchmark、Key findings、Case studies 排列。#benchmark 从 #construction 开始，完整任务构成见 #task-breakdown。#findings 包含 #scores、#efficiency、#interventions 和 #failures。#cases 先展示 #replays 的归档轨迹。

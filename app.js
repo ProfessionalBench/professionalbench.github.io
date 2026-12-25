@@ -139,80 +139,94 @@
   }
 
 
-  // Each dot is one task count. Position carries no ordering or identity.
   function setupFindings(){
     const {gpt,claude,kimi,qwen}=Object.fromEntries(D.models.map(m=>[m.id,m]));
-    const row=(model,domain='overall')=>({
-      name:model.name, logo:mark(model), ...model.results[domain]
-    });
-    const n=D.meta.evaluationTasks, financeN=D.meta.tasksPerDomain;
+    const figure=$('#insight-figure');
+    let metric='score';
+    function showLeaders(){
+      figure.innerHTML=`<figcaption>Top two in each domain
+        <div class="metric-switch" role="group" aria-label="Ranking metric">
+          <button type="button" data-leader="score">Average score</button>
+          <button type="button" data-leader="pass">Pass rate</button>
+        </div></figcaption>
+        <div id="domain-leaders"></div>
+        <div class="score-foot"><span>30 tasks per domain</span><a class="chapter-link" href="#leaderboard">Compare all agents ↑</a></div>`;
+      const controls=$$('[data-leader]',figure);
+      function render(key){
+        metric=key;
+        setSelected(controls,'leader',key);
+        $('.chapter-link',figure).dataset.leaderMetric=key;
+        $('#domain-leaders').innerHTML=D.domains.map(({id,name})=>{
+          const sorted=sortModels(id,key);
+          const value=model=>model.results[id][key];
+          const best=value(sorted[0]);
+          const rows=sorted.filter((model,i)=>i<2||value(model)===best).map(model=>{
+            const v=value(model);
+            return `<div class="leader-row${v===best?' first':''}">
+              <span>${mark(model)}${escape(model.name)}</span>
+              <span class="leader-track" aria-hidden="true"><i style="width:${percent(v)}%"></i></span>
+              <b>${valueText(key,v)}</b>
+            </div>`;
+          }).join('');
+          return `<section class="leader-domain" data-field="${id}">
+            <h4>${icons[id]}${name}${value(sorted[1])===best?'<small>Tied for first</small>':''}</h4>${rows}
+          </section>`;
+        }).join('');
+      }
+      for(const button of controls) button.addEventListener('click',()=>render(button.dataset.leader));
+      render(metric);
+    }
+
+    // The two overall comparisons use one dot for every task in the main evaluation.
+    const n=D.meta.evaluationTasks;
+    const row=model=>({name:model.name,logo:mark(model),...model.results.overall});
     const a=gpt.results.overall, b=claude.results.overall;
-    const fa=gpt.results.finance, fb=claude.results.finance;
-    const close=D.compression.find(item=>item.id==='close');
-    const passed=(r,total=n)=>Math.round(r.pass*total/100);
-    const trialN=D.matched.tasksPerDomain*D.domains.length*D.matched.agents.length;
+    const passed=r=>Math.round(r.pass*n/100);
     const stories={
       'insight-speed': {
-        title:'Overall', total:n, rows:[row(gpt),row(claude)],
+        rows:[row(gpt),row(claude)],
         text:`Only ${number(a.score-b.score,2)} points separated the two leaders. ${claude.name} took ${number(b.delay/a.delay,2)} times as long per task as ${gpt.name}.`,
         link:'#efficiency',action:'Explore time and cost ↓'
       },
-      'insight-finance': {
-        title:'Finance', total:financeN, rows:[row(gpt,'finance'),row(claude,'finance')],
-        text:`${claude.name} scored ${number(fb.score-fa.score,2)} points higher in finance. Both agents passed ${passed(fa,financeN)} of ${financeN} tasks.`,
-        link:'#leaderboard',action:'Compare finance results ↑'
-      },
       'insight-passes': {
-        title:'Overall', total:n, rows:[row(kimi),row(qwen)],
+        rows:[row(kimi),row(qwen)],
         text:`${kimi.name} scored ${number(kimi.results.overall.score-qwen.results.overall.score,2)} points higher on average, yet passed ${passed(kimi.results.overall)} tasks to ${qwen.name}’s ${passed(qwen.results.overall)}. Partial credit lifts the average even when a task falls short of the pass threshold.`,
         link:'#leaderboard',action:'Rank agents by pass rate ↑'
-      },
-      'insight-checks': {
-        title:'Verification support', total:trialN,
-        rows:[{name:'Independent',pass:D.meta.independentPass},{name:'With checks',pass:close.pooledPass}],
-        text:`In a separate experiment on 30 tasks and three agents, verification aids raised the pooled pass rate from ${number(D.meta.independentPass,1)}% to ${number(close.pooledPass,1)}%. With the same grading rules, ${close.failToPass} more runs passed.`,
-        link:'#interventions',action:'Explore the experiment ↓'
       }
     };
     const buttons=$$('.insight-choices button');
     function show(button){
-      const data=stories[button.getAttribute('aria-controls')];
+      const key=button.getAttribute('aria-controls');
       for(const item of buttons){
         const selected=item===button;
         item.setAttribute('aria-expanded',String(selected));
         item.setAttribute('aria-disabled',String(selected));
         document.getElementById(item.getAttribute('aria-controls')).hidden=!selected;
       }
-      const experiment=data.rows[0].score===undefined;
-      const panel=(r,index)=>{
-        const count=passed(r,data.total);
-        const dots=Array.from({length:data.total},(_,i)=>
+      if(key==='insight-leaders') return showLeaders();
+      const data=stories[key];
+      const panel=r=>{
+        const count=passed(r);
+        const dots=Array.from({length:n},(_,i)=>
           `<i${i<count?` class="filled" style="--i:${i}"`:''}></i>`).join('');
-        const metric=(label,value,key)=>{
-          let scale='';
-          if(key){
-            const limit=key==='score'?100:Math.max(...data.rows.map(item=>item[key]));
-            scale=` class="meter" style="--width:${100*r[key]/limit}%"`;
-          }
-          return `<div${scale}><dt>${label}</dt><dd>${value}</dd></div>`;
+        const meter=(label,key)=>{
+          const limit=key==='score'?100:Math.max(...data.rows.map(item=>item[key]));
+          return `<div class="meter" style="--width:${100*r[key]/limit}%"><dt>${label}</dt><dd>${valueText(key,r[key])}</dd></div>`;
         };
         return `<section class="comparison">
-          <h4>${r.logo||''}${escape(r.name)}</h4>
+          <h4>${r.logo}${escape(r.name)}</h4>
           <div class="pass-lead"><strong>${number(r.pass,1)}<small>%</small></strong><span>pass rate</span></div>
           <div class="pass-field" aria-hidden="true">${dots}</div>
-          <p><b>${count}</b> of ${data.total} ${experiment?'runs':'tasks'} passed</p>
-          <dl>${experiment?
-            metric('Score gain',index?'+'+number(close.gain,2):'Baseline')+metric('New passes',index?'+'+close.failToPass:'—'):
-            metric('Outcome Score',number(r.score,2),'score')+metric('Time per task',number(r.delay,2)+' min','delay')+metric('Cost per task','$'+number(r.cost,2),'cost')}
-          </dl></section>`;
+          <p><b>${count}</b> of ${n} tasks passed</p>
+          <dl>${meter('Outcome Score','score')}${meter('Time per task','delay')}${meter('Cost per task','cost')}</dl></section>`;
       };
-      $('#insight-figure').innerHTML=`<figcaption>${data.title}<span>${data.total} ${experiment?'matched pairs':'tasks per agent'}</span></figcaption>
+      figure.innerHTML=`<figcaption>Overall<span>${n} tasks per agent</span></figcaption>
         <div class="score-pair">${data.rows.map(panel).join('')}</div>
-        <div class="score-foot"><span>Each dot represents one ${experiment?'run':'task'}</span><a class="chapter-link" href="${data.link}">${data.action}</a></div>`;
+        <div class="score-foot"><span>Each dot represents one task</span><a class="chapter-link" href="${data.link}">${data.action}</a></div>`;
     }
     for(const button of buttons){
       const key=button.getAttribute('aria-controls');
-      document.getElementById(key).textContent=stories[key].text;
+      if(stories[key]) document.getElementById(key).textContent=stories[key].text;
       button.addEventListener('click',()=>{if(button.getAttribute('aria-expanded')!=='true')show(button);});
     }
     show(buttons[0]);
@@ -286,41 +300,60 @@
   // Table 10 counts distinct categories. Only the separate F.4 mapping rate counts tasks.
   function setupCoverage(){
     const {crossDomain,domainSpecific}=D.externalCoverage;
-    const entries=[...crossDomain,...domainSpecific];
-    const rate=(n,total)=>number(100*n/total,1)+'%';
-    $('#coverage-bars').innerHTML=D.domains.map(({id,name,units})=>{
-      const assessed=entries.filter(row=>row[id]);
-      const widest=assessed.reduce((a,b)=>a[id].units>=b[id].units?a:b);
-      const count=widest[id].units;
-      return `<div class="coverage-row" data-field="${id}">
-        <span><b>${name}</b> ${escape(widest.name)}</span>
-        <span class="coverage-value">${count}/${units} <strong>${rate(count,units)}</strong></span>
-        <span class="coverage-strip" aria-hidden="true" style="--total:${units};--covered:${count}"></span>
-      </div>`;
-    }).join('');
+    const all=[...crossDomain,...domainSpecific];
+    const pools=$$('[data-pool]'), levels=$$('[data-coverage]'), tabs=$$('[data-field-tab]');
+    let entries=all, level='units', field='finance';
 
-    const buttons=$$('[data-coverage]');
-    function show(key){
-      for(const button of buttons) button.setAttribute('aria-pressed',String(button.dataset.coverage===key));
-      $('#coverage-table caption').textContent=key==='units'?
-        'Professional unit coverage by benchmark':'Subdomain coverage by benchmark';
-      function group(label,rows){
-        return `<tr><th colspan="4" scope="rowgroup">${label}</th></tr>`+rows.map(row=>{
-          const cells=D.domains.map(domain=>{
-            // An unassessed domain is distinct from zero observed categories.
-            const counts=row[domain.id];
-            if(!counts) return '<td class="unassessed">—</td>';
-            const n=counts[key], total=domain[key];
-            return `<td data-field="${domain.id}"><span>${n}/${total}</span> <b>${rate(n,total)}</b></td>`;
-          }).join('');
-          return `<tr><th scope="row">${escape(row.name)}<small><span>Audited tasks</span> ${row.audited.toLocaleString('en-US')}</small></th>${cells}</tr>`;
-        }).join('');
-      }
-      $('#coverage-cross').innerHTML=group('Cross-domain benchmarks',crossDomain);
-      $('#coverage-specialist').innerHTML=group('Domain-specific benchmarks',domainSpecific);
+    // An absent field is unassessed. A recorded zero still gets a full row of empty blocks.
+    const ranked=(id,key)=>entries.filter(row=>row[id]).sort((a,b)=>b[id][key]-a[id][key]);
+    function blocks(count,total){
+      const rate=number(100*count/total,1)+'%';
+      return `<span class="coverage-value">${count}/${total} <strong>${rate}</strong></span>
+        <span class="coverage-strip" aria-hidden="true" style="--total:${total}">${'<i class="covered"></i>'.repeat(count)}${'<i></i>'.repeat(total-count)}</span>`;
     }
-    for(const button of buttons) button.addEventListener('click',()=>show(button.dataset.coverage));
-    show('units');
+    function summary(pool){
+      setSelected(pools,'pool',pool);
+      entries=pool==='all'?all:domainSpecific;
+      $('#coverage-bars').innerHTML=D.domains.map(({id,name,units})=>{
+        const [widest]=ranked(id,'units');
+        return `<div class="coverage-row" data-field="${id}">
+          <span><b>${name}</b> ${escape(widest.name)}</span>
+          ${blocks(widest[id].units,units)}
+        </div>`;
+      }).join('');
+      $('#coverage-context').textContent=pool==='all'?
+        'PRBench spans finance and law. HealthBench Professional focuses on clinical work.':
+        'The eight benchmarks include three in finance, two in law and three in healthcare.';
+      $('#coverage-summary').textContent=pool==='all'?'Compare all 13 benchmarks':'Compare the 8 domain-specific benchmarks';
+      details();
+    }
+    function selectField(id){
+      field=id;
+      setSelected(tabs,'fieldTab',id);
+      for(const group of $$('.coverage-domain')) group.classList.toggle('selected',group.dataset.field===id);
+    }
+    function details(){
+      setSelected(levels,'coverage',level);
+      $('#coverage-list').innerHTML=D.domains.map(domain=>{
+        const rows=ranked(domain.id,level).map(row=>{
+          const scope=crossDomain.includes(row)?'Cross-domain':'Single-domain';
+          return `<li>
+            <a href="${escape(row.source)}" target="_blank" rel="noopener">${escape(row.name)}</a>
+            <small><span>${scope}</span><span><span>Audited tasks</span> ${row.audited.toLocaleString('en-US')}</span></small>
+            ${blocks(row[domain.id][level],domain[level])}
+          </li>`;
+        }).join('');
+        return `<section class="coverage-domain" data-field="${domain.id}">
+          <h4>${domain.name}</h4><ol>${rows}</ol>
+        </section>`;
+      }).join('');
+      selectField(field);
+    }
+    for(const button of pools) button.addEventListener('click',()=>summary(button.dataset.pool));
+    for(const button of levels) button.addEventListener('click',()=>{level=button.dataset.coverage;details();});
+    for(const button of tabs) button.addEventListener('click',()=>selectField(button.dataset.fieldTab));
+    summary('all');
+    if(location.hash==='#coverage-details') $('#coverage-details').open=true;
   }
 
   function showCollection(key){
@@ -396,9 +429,14 @@
       setView($('#metric-charts').hidden ? 'table' : 'chart');
     }
     if (target.matches('#insight-figure a[href="#leaderboard"]')) {
-      const finance = !$('#insight-finance').hidden;
-      Object.assign(state, {domain: finance ? 'finance' : 'overall', sort: finance ? 'score' : 'pass', reverse: false});
-      setView('table');
+      const metric=target.dataset.leaderMetric;
+      if(metric){
+        Object.assign(cross,{metric,domain:'overall',reverse:false});
+        setView('across');
+      }else{
+        Object.assign(state,{domain:'overall',sort:'pass',reverse:false});
+        setView('table');
+      }
     }
     if(target.dataset.collection)showCollection(target.dataset.collection);
     if(target.dataset.close){document.getElementById(target.dataset.close).close();}
