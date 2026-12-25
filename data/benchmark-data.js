@@ -4,7 +4,7 @@ window.PROFESSIONAL_BENCH = {
     "paperTitle": "ProfessionalBench: Benchmarking AI Agents on Real-World Professional Workflows",
     "institution": "Humanlaya Data",
     "manuscriptDate": "2026",
-    "paper": null,
+    "paper": "https://openreview.net/pdf?id=BXbgt7pyxc",
     "repository": "https://github.com/ProfessionalBench",
     "evaluationTasks": 90,
     "tasksPerDomain": 30,

@@ -22,6 +22,7 @@
   <link rel="stylesheet" href="findings.css?v=11">
   <link rel="stylesheet" href="kac.css?v=15">
   <link rel="stylesheet" href="language.css?v=1">
+  <link rel="stylesheet" href="diagnosis.css?v=1">
   <noscript><style>.film-controls, #workflow-canvas, #watch-compression, .board-options, .rank-caption, #rank-list, #coverage-details {display: none}</style></noscript>
 </head>
 <body>
@@ -58,6 +59,7 @@
         </svg></span> <span class="question-end">from start to finish?</span></p>
         <div class="report-actions">
           <a class="jump-primary" href="#leaderboard">View leaderboard <svg viewBox="0 0 24 24" class="glyph" aria-hidden="true"><path d="M12 4v16m-7-7 7 7 7-7"/></svg></a>
+          <a class="paper-link" href="https://openreview.net/pdf?id=BXbgt7pyxc" target="_blank" rel="noopener">Paper <svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
           <a href="#findings">Key findings <svg viewBox="0 0 24 24" class="glyph" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
         </div>
       </div>
@@ -113,7 +115,7 @@
           <a href="#scores">Scores</a>
           <a href="#efficiency">Time &amp; cost</a>
           <a href="#interventions">Interventions</a>
-          <a href="#failures">Failure analysis</a>
+          <a href="#failures">Potential errors</a>
         </div>
         <div>
           <a href="#cases"><small>05</small>Case studies</a>
@@ -401,7 +403,7 @@
           <h2 id="insights-title">Key findings</h2>
           <div class="finding-jumps" role="group" aria-label="Explore key findings">
             <a href="#scores">Scores</a><a href="#efficiency">Time &amp; cost</a>
-            <a href="#interventions">Interventions</a><a href="#failures">Failure analysis</a>
+            <a href="#interventions">Interventions</a><a href="#failures">Potential errors</a>
           </div>
         </div>
         <div id="scores">
@@ -426,7 +428,7 @@
 
 <section class="section wrap" id="efficiency" aria-labelledby="efficiency-title">
   <p class="finding-back"><a href="#findings">Key findings</a><span aria-hidden="true">/</span>Time &amp; cost</p>
-  <div class="section-heading"><div><h2 id="efficiency-title">What does performance cost?</h2></div><p class="section-aside">DeepSeek-V4.1-Flash cost $0.43 per task and scored 53.04. GPT-5.6 Sol scored 10.42 points higher and finished in less than half the time at $2.67 per task. Larger circles indicate higher cost.</p></div>
+  <div class="section-heading"><div><h2 id="efficiency-title">What does performance cost?</h2></div></div>
 <div class="efficiency-card"><div class="efficiency-toolbar"><div class="segmented" role="group" aria-label="Efficiency chart domain"><button type="button" class="selected" data-eff-domain="overall" aria-pressed="true">Overall</button><button type="button" data-eff-domain="finance" aria-pressed="false">Finance</button><button type="button" data-eff-domain="legal" aria-pressed="false">Law</button><button type="button" data-eff-domain="healthcare" aria-pressed="false">Healthcare</button></div><div class="bubble-tour"><span id="bubble-tour-state">Auto highlight · 1 / 7</span><button type="button" id="bubble-tour-toggle" aria-label="Automatic model tour" aria-pressed="true">Ⅱ Pause tour</button></div></div>
 <div class="efficiency-layout"><div class="bubble-main"><div class="bubble-meta"><span id="bubble-scope">90 tasks · Overall</span><span id="bubble-size-legend">Circle area = cost (USD/task)</span></div><svg id="bubble-chart" viewBox="0 0 1100 505" role="group" aria-labelledby="bubble-title bubble-description"><title id="bubble-title">Execution time and Outcome Score; circle area represents cost</title><desc id="bubble-description">Horizontal position shows minutes per task, vertical position shows Outcome Score, and circle area is proportional to USD per task. Select a model bubble or use the model buttons below for exact results. The complete data is also in the leaderboard table.</desc></svg></div><aside class="model-inspector" id="model-inspector" aria-label="Selected model details"></aside></div>
 <div id="bubble-legend" class="bubble-legend" role="group" aria-label="Select a model for details"></div>
@@ -435,7 +437,7 @@
 <section class="section pale" id="interventions" aria-labelledby="interventions-title"><div class="wrap">
   <p class="finding-back"><a href="#findings">Key findings</a><span aria-hidden="true">/</span>Interventions</p>
   <div class="section-heading">
-    <div><h2 id="interventions-title">Which kind of help makes the biggest difference?</h2></div>
+    <div><h2 id="interventions-title">Which intervention helps most?</h2></div>
     <p class="section-aside">Verification support raised the average score by 9.78 points, the largest gain. The effect varied by agent and domain. Each test used the same grading rules.</p>
   </div>
   <div class="experiment" id="experiment">
@@ -468,11 +470,30 @@
 </div></section>
 
 <section id="failures" class="section wrap" aria-labelledby="failures-heading">
-  <p class="finding-back"><a href="#findings">Key findings</a><span aria-hidden="true">/</span>Failure analysis</p>
+  <p class="finding-back"><a href="#findings">Key findings</a><span aria-hidden="true">/</span>Potential errors</p>
   <div class="section-heading">
-    <div><h2 id="failures-heading">Where do agents lose credit?</h2></div>
+    <div><h2 id="failures-heading">What might have gone wrong?</h2></div>
     <p class="section-aside">Execution and verification account for <strong>73.5%</strong> of primary diagnoses. Execution leads in finance and law. Verification leads in healthcare.</p>
   </div>
+  <section id="diagnosis-film" aria-labelledby="diagnosis-title" hidden>
+    <header class="diagnosis-top">
+      <h3 id="diagnosis-title">How we identify the primary error</h3>
+      <div class="diagnosis-key">
+        <span class="dx-human">Expert</span><span class="dx-script">Script</span><span class="dx-agent">Agent</span>
+      </div>
+    </header>
+    <div id="diagnosis-path" role="group" aria-label="Jump to a diagnosis step"></div>
+    <div class="diagnosis-stage">
+      <div id="diagnosis-art" aria-hidden="true"></div>
+      <div id="diagnosis-copy"></div>
+    </div>
+    <div class="diagnosis-controls">
+      <button type="button" id="diagnosis-play" aria-label="Play animation"><svg viewBox="0 0 24 24" aria-hidden="true"><path/></svg></button>
+      <button type="button" id="diagnosis-restart" aria-label="Replay from the start"><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a8 8 0 1 1 2 7M4 4v7h7"/></svg></button>
+      <input id="diagnosis-seek" type="range" aria-label="Diagnosis animation position" min="0" step="0.1" value="0">
+      <span id="diagnosis-clock"></span>
+    </div>
+  </section>
   <figure id="failure-plot" aria-labelledby="flow-heading">
     <div class="flow-tools">
       <div id="failure-domains" role="group" aria-label="Diagnosis domain">
@@ -485,7 +506,11 @@
     </div>
     <figcaption id="flow-heading" aria-live="polite"></figcaption>
     <div id="failure-flow"></div>
-    <p class="plot-note">Each classified independent run contributes one primary diagnosis. All percentages use the selected group as the denominator. Totals can differ slightly due to rounding.</p>
+    <details id="diagnosis-guide">
+      <summary>Guide to all 11 error types</summary>
+      <div id="diagnosis-definitions"></div>
+    </details>
+    <p class="plot-note">Each classified independent run counts once. Percentages show the distribution of primary diagnoses within the selected group. The evidence suggests possible causes, with some uncertainty.</p>
   </figure>
   <div class="figure-links">
     <button type="button" id="paper-figure-5" data-figure="assets/failure-attribution.svg" data-figure-title="Figure 5 · Primary diagnoses by domain">All domains and failure types</button>
@@ -552,7 +577,7 @@
   <figcaption><span><strong>Healthcare · Postpartum hemorrhage response.</strong> Gemini 3.8 Flash passed with execution or verification support. Supplying evidence alone raised its score to 53.42.</span></figcaption>
 </figure></div></section>
 
-<section class="section wrap project-section" id="project" aria-labelledby="project-title"><div class="project-card"><div><h2 id="project-title">Resources</h2><p>Follow ProfessionalBench on GitHub or cite this study.</p><div class="button-row"><a class="button secondary" href="https://github.com/ProfessionalBench" target="_blank" rel="noopener">GitHub organization ↗</a></div></div><div class="citation-block" id="citation"><div class="chart-title"><h3>Manuscript citation</h3><button type="button" class="copy-button" id="copy-citation">Copy</button></div><pre id="citation-text">@misc{humanlaya2026professionalbench,
+<section class="section wrap project-section" id="project" aria-labelledby="project-title"><div class="project-card"><div><h2 id="project-title">Resources</h2><p>Read the paper, explore the project or cite the study.</p><div class="button-row"><a class="button secondary" href="https://openreview.net/pdf?id=BXbgt7pyxc" target="_blank" rel="noopener">Paper PDF ↗</a><a class="button secondary" href="https://github.com/ProfessionalBench" target="_blank" rel="noopener">GitHub organization ↗</a></div></div><div class="citation-block" id="citation"><div class="chart-title"><h3>Manuscript citation</h3><button type="button" class="copy-button" id="copy-citation">Copy</button></div><pre id="citation-text">@misc{humanlaya2026professionalbench,
   title  = {ProfessionalBench: Benchmarking AI Agents on
             Real-World Professional Workflows},
   author = {{Humanlaya Data}},
@@ -570,9 +595,10 @@
   </dialog>
   <dialog id="figure-dialog" class="figure-dialog" aria-labelledby="figure-dialog-title"><div class="dialog-header"><h2 id="figure-dialog-title">Paper figure</h2><button class="close-dialog" type="button" data-close="figure-dialog" aria-label="Close enlarged figure">×</button></div><div class="figure-tools"><div class="figure-zoom" role="group" aria-label="Figure zoom"><button type="button" id="figure-zoom-out" aria-label="Zoom out">−</button><output id="figure-zoom-value" aria-live="polite">100%</output><button type="button" id="figure-zoom-in" aria-label="Zoom in">+</button><button type="button" id="figure-zoom-fit">Fit</button></div><span id="figure-format-note">Scroll to explore details</span><a id="figure-original" href="assets/overview.svg" target="_blank" rel="noopener">Open original ↗</a></div><div class="figure-scroll" tabindex="0" aria-label="Enlarged figure; use zoom controls and scroll to inspect details"><div class="figure-canvas"><img id="figure-dialog-image" alt="Enlarged figure from the ProfessionalBench manuscript"></div></div></dialog>
 
-<script src="data/benchmark-data.js?v=9"></script>
+<script src="data/benchmark-data.js?v=10"></script>
 <script src="app.js?v=11"></script>
-<script src="findings.js?v=9"></script>
+<script src="findings.js?v=10"></script>
+<script src="diagnosis.js?v=1"></script>
 <script src="assets/workflow-icons.js"></script>
 <script src="workflow.js?v=13"></script>
 <script src="kac.js?v=15"></script>
@@ -595,7 +621,7 @@
   </div>
 </dialog>
 <script src="replay.js?v=13" defer></script>
-<script src="data/zh.js?v=2"></script>
-<script src="language.js?v=1"></script>
+<script src="data/zh.js?v=3"></script>
+<script src="language.js?v=2"></script>
 </body>
 </html>

@@ -85,6 +85,76 @@ test('explicit language links override the local preference and work without sto
   }
 });
 
+test('paper links and bilingual findings keep the chart legend and explain every diagnostic type', async t => {
+  const {w,one,all,click}=report(t);
+  const pdf='https://openreview.net/pdf?id=BXbgt7pyxc';
+  assert.equal(w.PROFESSIONAL_BENCH.meta.paper,pdf);
+  assert.equal(one('.report-actions .paper-link').href,pdf);
+  assert.ok(one('#project a[href="'+pdf+'"]'));
+  assert.equal(one('#efficiency .section-aside'),null);
+  assert.match(one('#bubble-size-legend').textContent,/cost/i);
+  const types=w.PROFESSIONAL_BENCH.failures.flatMap(f=>Array.from(f.types));
+  assert.deepEqual(all('#diagnosis-definitions dt').map(e=>e.textContent),Array.from(types));
+  const original=all('#diagnosis-definitions dd').map(e=>e.textContent);
+  assert.equal(new Set(original).size,11);
+  assert.ok(original.every(text=>text.length>30));
+  w.history.replaceState(null,'','#diagnosis-guide');
+  w.dispatchEvent(new w.HashChangeEvent('hashchange'));
+  assert.equal(one('#diagnosis-guide').open,true);
+  loadLanguage(w);
+  click('#language-toggle');
+  assert.equal(one('#contents [href="#interventions"]').textContent,'干预实验');
+  assert.equal(one('#contents [href="#failures"]').textContent,'潜在错误分析');
+  assert.equal(all('#diagnosis-definitions h4').length,4);
+  for(const item of all('#diagnosis-definitions :is(h4,p,dt,dd)')) assert.match(item.textContent,/[\u4e00-\u9fff]/);
+  for(const tab of all('#failure-domains button')){
+    tab.click();
+    await Promise.resolve();
+    for(const [i,button] of all('.type-line').entries()){
+      button.click();
+      const tip=one('#'+button.getAttribute('aria-controls'));
+      assert.equal(tip.hidden,false);
+      assert.equal(tip.textContent,all('#diagnosis-definitions dd')[i].textContent);
+      assert.equal(all('.type-tip:not([hidden])').length,1);
+    }
+    one('.type-line[aria-expanded=true]').dispatchEvent(new w.KeyboardEvent('keydown',{key:'Escape',bubbles:true}));
+    assert.equal(one('.type-tip:not([hidden])'),null);
+  }
+  click('#language-toggle');
+  assert.deepEqual(all('.type-tip').map(e=>e.textContent),original);
+});
+
+test('the seven diagnosis scenes are seekable with reduced motion and keep their place across languages', async t => {
+  const {w,one,all,click}=report(t);
+  w.matchMedia=()=>({matches:true,addEventListener(){}});
+  w.requestAnimationFrame=()=>assert.fail('No autoplay in reduced motion');
+  w.eval(read('diagnosis.js'));
+  assert.ok(one('#diagnosis-film + #failure-plot'));
+  assert.equal(one('#diagnosis-film').hidden,false);
+  const steps=all('#diagnosis-path button');
+  assert.equal(steps.length,7);
+  loadLanguage(w);
+  click('#language-toggle');
+  for(const [index,button] of steps.entries()){
+    button.click();
+    assert.equal(one('#diagnosis-path [aria-current=step]'),button);
+    assert.match(one('.dx-caption[aria-hidden=false] h4').textContent,/[\u4e00-\u9fff]/);
+    const shots=all('.dx-shot').filter(node=>node.style.display!=='none');
+    assert.deepEqual(shots,[all('.dx-shot')[index]]);
+    assert.doesNotMatch(shots[0].innerHTML,/NaN|undefined/);
+  }
+  const seek=one('#diagnosis-seek');
+  seek.value='27';
+  seek.dispatchEvent(new w.Event('input'));
+  await Promise.resolve();
+  assert.equal(one('#diagnosis-path [aria-current]'),steps[4]);
+  assert.match(one('.dx-caption[aria-hidden=false]').textContent,/分析卡和分类表/);
+  click('#language-toggle');
+  assert.equal(seek.value,'27');
+  assert.match(one('.dx-caption[aria-hidden=false]').textContent,/smallest repair/);
+  assert.match(all('.dx-shot')[3].textContent,/=SUM\(B2:B3\)/);
+});
+
 test('the five chapters can be read while paused and all their icons are local', t => {
   const {w, one, all} = report(t);
   w.matchMedia = () => ({matches: true, addEventListener() {}});

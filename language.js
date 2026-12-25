@@ -114,7 +114,7 @@
       localize(node);
     } else if (node.nodeType===Node.ELEMENT_NODE && !node.matches(skip)) {
       for (const name of attributes) if (node.hasAttribute(name)) localize(node,name);
-      if (node.matches('svg:not(#bubble-chart)')) return;
+      if (node.matches('svg:not(#bubble-chart, #diagnosis-scenes)')) return;
       for (const child of node.childNodes) visit(child);
     }
   }
@@ -151,7 +151,7 @@
 
   toggle.addEventListener('click', () => {
     const lang = chinese ? 'en' : 'zh';
-    const chapters = [...document.querySelectorAll('main section[id], #scores, #briefs, #judgment')];
+    const chapters = [...document.querySelectorAll('main section[id], #scores, #briefs, #judgment, #failure-plot, #diagnosis-guide')];
     const anchor = chapters.filter(el => el.offsetHeight && el.getBoundingClientRect().top <= 112).at(-1);
     const before = anchor?.getBoundingClientRect().top;
     setLanguage(lang);

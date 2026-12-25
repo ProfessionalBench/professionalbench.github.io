@@ -162,6 +162,34 @@
   const flow=byId('failure-flow'), scope=byId('failure-domains');
   const flowPlot=byId('failure-plot');
   const typeLabels=['Judgment','Execution','Verification','Environment'];
+  // Plain-language definitions from Table 5, shared by the chart and the reading guide.
+  const definitions={
+    'Domain knowledge':'A professional rule or concept is missing or applied incorrectly, such as using the wrong eligibility rule.',
+    'Evidence selection or interpretation':'The agent picks the wrong source or misreads it, such as relying on a superseded record.',
+    'Fabrication':'The agent invents a fact, citation, file or tool result that the evidence does not support.',
+    'Strategy or reasoning':'The method itself is wrong. For example, the agent averages amounts that should be added.',
+    'Implementation bug':'The method is sound, but a formula, parameter, line of code or data update is wrong.',
+    'Boundary or safety violation':'The agent exceeds its authority, takes an unsafe action or changes a protected file.',
+    'Incomplete or abandoned work':'A required step, check or deliverable is missing or unfinished, such as a blank total cell.',
+    'Communication or format':'The result is unclear or fails a delivery requirement such as file format, template or precision.',
+    'Non-actionable output':'The proposed plan is infeasible or too vague for the recipient to carry out.',
+    'Timeout or resource limit':'The run exhausts its time, token, memory or compute budget before it can finish.',
+    'Harness or environment error':'A tool, API, connection or execution environment fails and disrupts the run.'
+  };
+  const questions=[
+    'Did the agent understand the rules and the evidence?',
+    'Did it choose and carry out the right method within its authority?',
+    'Did it check the result and deliver something usable?',
+    'Did a resource limit or a system fault interrupt the work?'
+  ];
+  byId('diagnosis-definitions').innerHTML=failures.map((f,i)=>
+    `<section style="--tone:${colors[i]}"><h4>${f.name}</h4><p>${questions[i]}</p><dl>${f.types.map(type=>
+      `<dt>${type}</dt><dd>${definitions[type]}</dd>`).join('')}</dl></section>`).join('');
+  function openGuide(){
+    if(location.hash==='#diagnosis-guide')byId('diagnosis-guide').open=true;
+  }
+  openGuide();
+  window.addEventListener('hashchange',openGuide);
   const sourceY=228, unit=1.24;
   const centers=[55,172,289,390];
   const yStart=sourceY-50*unit;
@@ -193,7 +221,12 @@
         const weight=height*v/sum;
         const dest=center+(j-(types.length-1)/2)*32;
         second+=ribbon(501,start,658,dest-weight/2,weight,weight,i);
-        text+=`<span class="type-line" style="--pos:${at(dest)}"><span>${f.types[j]}</span><b>${decimal(v)}%</b></span>`;
+        const key=`definition-${i}-${j}`;
+        text+=`<button type="button" class="type-line" style="--pos:${at(dest)}"
+          aria-expanded="false" aria-controls="${key}" aria-describedby="${key}">
+          <span>${f.types[j]}</span><b>${decimal(v)}%</b>
+          <span class="type-tip" id="${key}" role="tooltip" hidden>${definitions[f.types[j]]}</span>
+        </button>`;
         start+=weight;
       }
       paths+=`<g class="river-branch"><g class="trunk">${first}</g><g class="tributaries">${second}</g></g>`;
@@ -212,6 +245,25 @@
     for(const b of scope.children)b.setAttribute('aria-pressed',String(b.dataset.diagnosis===domain));
   }
   drawFlow();
+  function explain(button,show){
+    if(!button)return;
+    button.setAttribute('aria-expanded',String(show));
+    button.querySelector('.type-tip').hidden=!show;
+  }
+  function dismiss(){
+    explain(flow.querySelector('.type-line[aria-expanded=true]'),false);
+  }
+  flow.addEventListener('click',e=>{
+    const button=e.target.closest('.type-line');
+    const open=button?.getAttribute('aria-expanded')==='true';
+    dismiss();
+    if(!open)explain(button,true);
+  });
+  document.addEventListener('pointerdown',e=>{
+    if(!e.target.closest('.type-line'))dismiss();
+  });
+  flow.addEventListener('focusout',dismiss);
+  flow.addEventListener('keydown',e=>{if(e.key==='Escape')dismiss();});
   scope.addEventListener('click',e=>{
     const button=e.target.closest('button');
     if(!button)return;
