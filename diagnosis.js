@@ -6,22 +6,22 @@
   if (!film) return;
 
   const steps = [
-    [0, 'Rubric', 'human', 'Expert review', 'Set the acceptance criteria',
-      'Experts set weights and critical checks. In this example, three expenses total $250. Both the workbook and the report must show that amount.'],
-    [5.4, 'Grading', 'script', 'Script + grading agent', 'Find unmet requirements',
-      'Automated checks and professional judgment flag two entries. The workbook and the report both show $200. The score alone cannot explain why.'],
-    [11.4, 'Evidence', 'script', 'Evidence script', 'Trace each finding to its source',
-      'The script links grading notes, files and tool logs to the affected criteria. It sets missing evidence and grader errors aside for separate review.'],
-    [17.2, 'Reconstruct', 'agent', 'GPT-6-Sol · Stage I', 'Reconstruct the run',
-      'The agent reads the evidence in blocks and combines its notes into an analysis card. It records the skipped row, any corrections and the effect on the report. Classification comes later.'],
-    [24, 'Diagnose', 'agent', 'GPT-6-Sol · Stage II', 'What is the smallest repair?',
-      'A fresh request sees only the card and the taxonomy. Extending the formula by one row fixes the total without changing the method. That points to an implementation bug.'],
-    [31.5, 'Validation', 'script', 'Script + expert review', 'Check the evidence links',
+    [0, 'Set criteria', 'human', 'Task expert', 'Experts set the rubric before the run',
+      'Experts set requirements, weights and critical checks. Here, both files are required and each must show the same $250 total.'],
+    [6, 'Grade each item', 'script', 'Script + grading agent', 'After submission, which items pass?',
+      'The script and grading agent apply the rubric. Both totals are $50 short, so R01 and R02 fail. Both files are present, so R03 passes.'],
+    [12.5, 'Trace evidence', 'script', 'Evidence script', 'What failed, and what did the agent do?',
+      'Grading notes flag two incorrect totals. The execution trace shows the agent entering a formula in B5 and copying the result into the report.'],
+    [19.5, 'Build the card', 'agent', 'GPT-6-Sol · Stage I', 'Record the facts on an analysis card',
+      'The agent links R01 and R02 to the trace. Step 07 omitted B4 ($50). Step 08 copied $200 into the report. The card records these facts and sources before diagnosis.'],
+    [26.5, 'Diagnose', 'agent', 'GPT-6-Sol · Stage II', 'What is the smallest repair?',
+      'A fresh request sees only the analysis card and taxonomy. Extending the sum by one row restores $250. The method was right, pointing to an implementation bug.'],
+    [34, 'Verify links', 'script', 'Script + expert review', 'Check the evidence links',
       'The script checks citations, rubric IDs, missing items and duplicates. If the evidence is incomplete or conflicting, the case goes to a human reviewer and stays unclassified.'],
-    [38, 'Count', 'script', 'Aggregation script', 'Two missed criteria, one primary error',
+    [40.5, 'Count', 'script', 'Aggregation script', 'Two missed criteria, one primary error',
       'The report inherited the workbook error. Both findings trace back to the same formula, so this run contributes one diagnosis under Act. Secondary issues stay on record.']
   ];
-  const duration = 44;
+  const duration = 47;
   const endOf = i => steps[i+1]?.[0] ?? duration;
   const white='#f3f8ff', dim='#afc5e6', blue='#8bbdff', mint='#5ae2cc',
         rose='#ff9fba', gold='#ffd078', violet='#c7a6ff';
@@ -63,66 +63,94 @@
     line(`M${x} ${y}h${w}`,c,6,'filter="url(#dx-glow)"')+
     line(`M${x} ${y}h${w}`,c,1.6)+'</g>';
 
-  // The same sheet stays registered across the hand-off from expert to grader.
-  function sheet(correct){
-    const tone=correct?mint:rose;
-    return panel(26,30,220,240)+icon(54,60,blue,'sheet')+txt(79,66,'Expenses')+
-      line('M26 86H246 M26 210H246 M96 86V210')+
-      [120,80,50].map((n,i)=>txt(49,114+i*40,'B'+(2+i),dim,17)+
-        txt(218,114+i*40,'$'+n,white,21,570,'end')).join('')+
-      txt(49,247,'B5',dim,17)+txt(218,249,correct?'$250':'$200',tone,29,650,'end');
+  // Keep the rubric fixed. Submitted values and verdicts exist only after the hand-off.
+  const items=[
+    {id:'R01',name:'Sheet total',required:'$250',actual:'$200'},
+    {id:'R02',name:'Report total',required:'$250',actual:'$200'},
+    {id:'R03',name:'Files submitted',required:'2',actual:'2'}
+  ];
+  function rubricPanel(graded){
+    const tone=graded?gold:rose;
+    const header=panel(16,14,568,272)+icon(46,45,tone,graded?'book':'person')+
+      txt(72,52,graded?'Rubric results':'Expert rubric',white,22,630)+
+      rect(370,28,195,34,tone+'14',17)+
+      center(468,51,graded?'After submission':'Before the run',tone,18,600)+
+      line('M16 76H584 M34 116H349 M34 169H349 M34 222H349')+
+      txt(36,103,'Criterion',dim,18)+center(301,103,'Required',dim,18);
+    const criteria=items.map(({id,name,required},i)=>{
+      const y=143+i*53;
+      const row=txt(36,y+7,id,blue,17,600)+txt(85,y+7,name,white,18)+center(301,y+7,required,white,21,630);
+      return graded?row:reveal(1.55+i*.8,row,-9);
+    }).join('');
+    return header+criteria;
   }
-
   function rubric(){
-    return sheet(true)+relay('M246 240H263Q290 240 290 212V115Q290 89 316 89H334',mint,1.3,1.25)+
-      scan(37,90,198,116,.1,1.25,mint)+
-      reveal(.45,panel(334,41,239,218)+icon(363,72,rose,'book')+txt(389,78,'Rubric')+
-        line('M334 100H573'),12)+
-      ['Sheet total','Report total','Files present'].map((name,i)=>
-        reveal(1.4+i*.62,txt(350,134+47*i,'R0'+(i+1),dim,16)+txt(396,134+47*i,name,white,17),10)+
-        mark(549,128+47*i,rose,2.38+i*.62)).join('');
+    return rubricPanel(false)+rect(367,88,198,181,'#102340',11,'#385277')+
+      icon(395,111,blue,'sheet')+txt(419,118,'Expenses',white,19,600)+
+      [120,80,50].map((n,i)=>reveal(.1+.26*i,
+        txt(391,150+i*29,'B'+(2+i),dim,17)+txt(542,150+i*29,'$'+n,white,19,550,'end'),0,5)).join('')+
+      line('M388 221H544')+reveal(1.06,txt(391,252,'Total',dim,18)+txt(542,252,'$250',mint,23,640,'end'))+
+      draw('M364 248H360Q349 248 349 237V154Q349 143 338 143',mint,1.37,.6,1.8)+
+      draw('M349 207Q349 196 338 196',mint,2.18,.3,1.8);
   }
   function grade(){
-    return sheet(false)+scan(38,88,196,163,0,1.6,gold)+
-      reveal(1.38,rect(37,217,198,47,'#ff86a012',8,rose))+
-      relay('M246 240C292 240 279 114 327 114',rose,1.65)+
-      relay('M246 240C290 240 285 171 327 171',rose,2.4)+
-      panel(327,30,247,240)+txt(347,68,'Expected',dim,18)+txt(550,69,'$250',mint,24,630,'end')+
-      line('M327 86H574')+
-      ['Sheet','Report','Files'].map((name,i)=>txt(342,120+i*57,'R0'+(i+1),dim,16)+
-        txt(382,120+i*57,name,white,17)+
-        reveal(2.45+i*.71,txt(517,120+i*57,i===2?'2/2':'$200',i===2?mint:rose,18,620,'end'),-4)+
-        mark(546,114+i*57,i===2?mint:rose,2.65+i*.71,i===2)).join('');
+    return rubricPanel(true)+line('M349 116H565 M349 169H565 M349 222H565')+
+      center(407,103,'Submitted',dim,18)+center(521,103,'Verdict',dim,18)+
+      items.map(({actual,required},i)=>{
+        const y=143+i*53, start=.55+i*1.15;
+        const pass=actual===required, c=pass?mint:rose;
+        return reveal(start,center(407,y+7,actual,c,21,630),0,6)+
+          reveal(start+.53,rect(468,y-18,97,36,c+'16',10)+
+            center(532,y+7,pass?'Pass':'Fail',c,18,630))+
+          mark(489,y,c,start+.56,pass);
+      }).join('')+
+      scan(33,116,533,154,.05,3.87,gold);
+  }
+
+  // These two panels stay in place when the evidence converges on the Stage I card.
+  function sources(){
+    return panel(15,16,203,119)+icon(41,44,gold,'book')+txt(64,51,'Rubric results',white,19,620)+
+      line('M15 64H218')+
+      items.map(({id,required,actual},i)=>{
+        const x=52+i*64, pass=required===actual;
+        return center(x,89,id,dim,17,580)+center(x,119,pass?'Pass':'Fail',pass?mint:rose,18,620);
+      }).join('')+
+      panel(15,165,203,119)+icon(41,192,blue,'log')+txt(64,199,'Execution trace',white,18,620)+
+      line('M15 212H218')+
+      txt(33,240,'07',blue,18,610)+txt(72,240,'Set B5',white,18)+
+      txt(33,270,'08',blue,18,610)+txt(72,270,'Update report',white,18);
   }
   function evidence(){
-    const sources=[['log','Tool log','07'],['sheet','Workbook','B5'],['page','Report','p.1'],['book','Grading','R01–02']];
-    return sources.map(([kind,label,ref],i)=>{
-      const y=48+i*68;
-      return relay(`M227 ${y}C299 ${y} 289 ${98+34*i} 368 ${98+34*i}`,gold,.36+.63*i,1.32)+
-        reveal(.15*i,panel(25,y-25,202,50)+icon(50,y,gold,kind)+txt(74,y+6,label,white,18)+
-          txt(212,y+6,ref,dim,16,550,'end'),-12);
-    }).join('')+
-    rect(390,32,165,216,'#1e365c',16,'#41557b')+
-    panel(378,43,189,216)+panel(366,54,213,216)+
-    icon(396,83,gold,'stack')+txt(422,89,'Source index',white,18,610)+
-    sources.map(([,,ref],i)=>reveal(1.55+.63*i,
-      txt(389,126+36*i,ref,gold,17)+line(`M470 ${120+36*i}h${[42,54,35,47][i]}`,'#526c94',6),-10)+
-      mark(551,120+36*i,mint,1.88+.63*i)).join('');
+    return sources()+
+      relay('M218 76H273',gold,.35,.8)+relay('M218 224H273',blue,1.55,.8)+
+      reveal(.65,panel(273,16,312,119)+txt(293,51,'Where points were lost',gold,20,610)+
+        line('M273 64H585'),9)+
+      items.slice(0,2).map(({id,actual,required},i)=>reveal(1.1+.48*i,
+        txt(293,92+31*i,id,dim,17,580)+txt(343,92+31*i,i?'Report':'Sheet',white,18)+
+        txt(565,92+31*i,actual+' ≠ '+required,rose,18,600,'end'),0,5)).join('')+
+      reveal(1.85,panel(273,165,312,119)+txt(293,199,'What the agent did',blue,20,610)+
+        line('M273 212H585'),9)+
+      reveal(2.36,txt(293,240,'07',dim,17,580)+txt(341,240,'B5',blue,18,610)+
+        txt(398,240,'=SUM(B2:B3)',white,19,580),0,5)+
+      reveal(3.32,txt(293,270,'08',dim,17,580)+txt(341,270,'B5',blue,18,610)+
+        txt(447,270,'Report',white,18)+txt(565,270,'$200',rose,18,610,'end'),0,5)+
+      draw('M378 263H432m-7 -6l7 6-7 6',blue,3.63,.62);
   }
   function reconstruct(){
-    return ['07','B5','p.1'].map((r,i)=>{
-      const y=55+i*95;
-      return panel(29,y-25,105,52)+txt(47,y+7,r,blue,19,620)+
-        line(`M90 ${y-5}h26m-26 10h16`,'#7194c5',3)+
-        relay(`M134 ${y}C188 ${y} 163 150 215 150`,blue,.25+i*.64,1.6);
-    }).join('')+
-    panel(215,26,352,248)+icon(246,57,blue,'page')+txt(274,64,'Analysis card',white,21,620)+
-    line('M215 86H567')+
-    reveal(1.1,txt(237,120,'Formula',dim,17)+txt(546,120,'=SUM(B2:B3)',white,19,600,'end'),7)+
-    reveal(2.1,rect(229,138,323,42,'#482c49',8)+txt(240,166,'Skipped row',rose,18)+txt(538,166,'B4   $50',rose,19,600,'end'),7)+
-    reveal(3.15,txt(241,211,'Sheet',dim,16)+txt(420,211,'Report',dim,16)+
-      txt(241,244,'$200',white,24,650),0,6)+relay('M313 236H395',rose,3.5,.88)+
-    draw('M387 229l8 7-8 7',rose,4.25,.25)+reveal(4.28,txt(420,244,'$200',white,24,650),-9);
+    const loss='M218 76H235Q257 76 257 98V150';
+    const trace='M218 224H235Q257 224 257 202V150';
+    return sources()+relay(loss,gold,.25,1.42)+relay(trace,blue,.25,1.42)+
+      relay('M257 150H297',mint,1.67,.57)+
+      reveal(1.56,disk(257,150,12,mint+'28')+disk(257,150,5,mint))+
+      reveal(1.94,panel(297,16,288,268)+
+        icon(323,45,blue,'page')+txt(346,52,'Analysis card',white,21,640)+
+        line('M297 69H585 M315 141H567 M315 219H567'),10)+
+      reveal(2.45,txt(316,98,'R01 + R02',gold,18,620)+
+        txt(316,127,'Both totals',dim,18)+txt(566,127,'$200 ≠ $250',rose,19,600,'end'),0,5)+
+      reveal(3.35,txt(316,171,'07',blue,18,620)+txt(365,171,'=SUM(B2:B3)',white,19,600),0,5)+
+      reveal(4.11,txt(316,202,'Skipped row',dim,18)+txt(566,202,'B4   $50',rose,19,620,'end'),0,5)+
+      reveal(4.98,txt(316,257,'08',blue,18,620)+txt(361,257,'$200',white,20,610)+txt(566,257,'Report',white,18,580,'end'),0,5)+
+      draw('M424 250H494m-7 -6l7 6-7 6',blue,5.09,.52);
   }
   function repair(){
     return [[115,'page','Analysis card'],[485,'stack','Taxonomy']].map(([x,k,name])=>
@@ -162,8 +190,9 @@
       ['Know','Act','Close','Infrastructure'].map((name,i)=>{
         const y=41+68*i,c=[mint,blue,violet,dim][i];
         const route=`M320 150C371 150 345 ${y} 395 ${y}`;
+        const label=center(487,y+6,name,c,18,570);
         return (i===1?relay(route,blue,2.65,1):line(route,'#374f70',1.6))+
-          rect(395,y-25,184,50,'#142b4a',10,'#314968')+center(487,y+6,name,c,18,570);
+          rect(395,y-25,184,50,'#142b4a',10,'#314968')+(i===1?reveal(-.5,label,0,0,3.54):label);
       }).join('')+
       reveal(3.42,rect(395,79,184,60,'#2755b8',11,blue)+center(487,102,'Act',white,18,630)+
         center(487,126,'Implementation bug','#deecff',16,540));

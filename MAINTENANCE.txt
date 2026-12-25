@@ -2,7 +2,7 @@ ProfessionalBench 网页维护
 
 潜在错误分析与论文入口
 - 首页和资源区的论文链接使用 OpenReview，地址与 data/benchmark-data.js 的 meta.paper 一致。站点不存放 PDF 副本。
-- #diagnosis-film 由 diagnosis.js 和 diagnosis.css 绘制。七个场景按附录 E 讲解归因流程。三笔费用和表格公式是演示数据，独立于流线图的统计。步骤可直接跳转，离开视口暂停，偏好减少动态效果时默认显示静帧。
+- #diagnosis-film 由 diagnosis.js 和 diagnosis.css 绘制。七个场景按附录 E 讲解归因流程。前两幕共用评分细则，提交后才显示实际值和逐项判定。第三、四幕将评分记录与执行轨迹关联到分析卡，第五幕再依据分析卡和分类表归因。三笔费用和表格公式是演示数据，独立于流线图的统计。步骤可直接跳转，离开视口暂停，偏好减少动态效果时默认显示静帧。
 - 流线图和下方的释义表共用 findings.js 里的 definitions，分类及定义依据论文表 5。修改解说或图中文字后同步更新 data/zh.js。
 
 站点：https://professionalbench.github.io/

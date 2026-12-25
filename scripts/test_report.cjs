@@ -155,6 +155,49 @@ test('the seven diagnosis scenes are seekable with reduced motion and keep their
   assert.match(all('.dx-shot')[3].textContent,/=SUM\(B2:B3\)/);
 });
 
+test('the diagnosis starts with an ungraded rubric and traces both failures to the same actions before attribution',t=>{
+  const {w,one,all,click}=report(t);
+  w.matchMedia=()=>({matches:false,addEventListener(){}});
+  w.requestAnimationFrame=()=>1;
+  w.cancelAnimationFrame=()=>{};
+  w.eval(read('diagnosis.js'));
+  const seek=one('#diagnosis-seek');
+  const sample=second=>{
+    seek.value=String(second);
+    seek.dispatchEvent(new w.Event('input'));
+    const shot=all('.dx-shot').find(g=>g.style.display!=='none');
+    return Array.from(shot.querySelectorAll('text')).filter(t=>!t.closest('[opacity="0"]')).map(t=>t.textContent);
+  };
+  const rubric=sample(5.4);
+  const results=sample(11.8);
+  for(const item of ['R01','R02','R03','Sheet total','Report total','Files submitted']){
+    assert.ok(rubric.includes(item)&&results.includes(item));
+  }
+  assert.deepEqual(rubric.filter(s=>s.startsWith('$')),['$250','$250','$120','$80','$50','$250']);
+  assert.doesNotMatch(rubric.join(' '),/Fail|Pass|Verdict|Submitted/);
+  const verdicts=t=>sample(t).filter(s=>s==='Pass'||s==='Fail');
+  assert.deepEqual(verdicts(6.2),[]);
+  assert.deepEqual(verdicts(8),['Fail']);
+  assert.deepEqual(verdicts(11.8),['Fail','Fail','Pass']);
+  const inputs=sample(18.5),card=sample(25.7);
+  for(const label of ['Rubric results','Execution trace','07','08','=SUM(B2:B3)','$200']){
+    assert.ok(inputs.includes(label)&&card.includes(label),label);
+  }
+  assert.ok(!inputs.includes('Analysis card'));
+  assert.ok(!sample(20.5).includes('Analysis card'));
+  assert.ok(card.includes('Analysis card')&&card.includes('R01 + R02')&&card.includes('B4   $50'));
+  assert.doesNotMatch(card.join(' '),/Taxonomy|Implementation bug/);
+  const stage2=sample(32.5);
+  assert.ok(stage2.includes('Analysis card')&&stage2.includes('Taxonomy'));
+  assert.ok(!stage2.includes('Execution trace'));
+  loadLanguage(w);
+  click('#language-toggle');
+  assert.deepEqual(all('#diagnosis-path b').slice(0,5).map(b=>b.textContent),['专家预设细则','逐项判分','对照轨迹','生成分析卡','判断主因']);
+  assert.match(one('.diagnosis-intro').textContent,/失分项.*执行轨迹.*分析卡.*主因/);
+  assert.deepEqual(sample(11.8).filter(s=>s.endsWith('通过')),['未通过','未通过','通过']);
+  assert.match(sample(25.7).join(' '),/评分结果.*执行轨迹.*分析卡/);
+});
+
 test('the five chapters can be read while paused and all their icons are local', t => {
   const {w, one, all} = report(t);
   w.matchMedia = () => ({matches: true, addEventListener() {}});

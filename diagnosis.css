@@ -59,6 +59,7 @@ button.type-line {
 .diagnosis-top,.diagnosis-key,.diagnosis-controls {display:flex; align-items:center}
 .diagnosis-top {justify-content:space-between; flex-wrap:wrap; gap:12px}
 #diagnosis-title {font:635 clamp(18px,2cqw,24px)/1.35 var(--sans); margin:0; color:var(--ink)}
+#diagnosis-film .diagnosis-intro {margin:8px 0 0; color:#425979; font:460 clamp(14px,1.46cqw,16px)/1.6 var(--sans); text-wrap:pretty}
 .diagnosis-key {gap:18px; color:#465977; font:515 13px/1.4 var(--sans)}
 .dx-human {--actor:#cb5184}
 .dx-script {--actor:#e6a01f}
@@ -115,7 +116,7 @@ button.type-line {
 #diagnosis-seek::-webkit-slider-thumb {appearance:none; width:13px; height:13px; border-radius:50%; background:var(--dx-blue); box-shadow:0 0 0 2px #fff}
 #diagnosis-seek::-moz-range-thumb {width:13px; height:13px; border-radius:50%; background:var(--dx-blue); border:2px solid white}
 #diagnosis-clock {color:#506282; font-variant-numeric:tabular-nums; font-size:13px; font-weight:510; white-space:nowrap}
-@container (max-width:890px) {
+@container (max-width:965px) {
   #diagnosis-path button {flex-direction:column; gap:5px; padding-inline:6px}
   #diagnosis-path::before {top:17px; left:20px; right:20px}
   #diagnosis-copy h4 {margin:7px 0}
@@ -133,13 +134,15 @@ button.type-line {
   .type-tip {position:static; flex-basis:100%; order:1; margin-top:4px; font-size:13px}
   .type-line > span:first-child {max-width:calc(100% - 70px)}
 }
-@container (max-width:530px) {
+@container (max-width:645px) {
   #diagnosis-path b {position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden}
   #diagnosis-path button {padding-inline:4px}
 }
 @media(max-width:540px) {
   #diagnosis-film {padding:16px 12px 10px}
-  #diagnosis-art {margin-inline:-5px; width:calc(100% + 10px); border-radius:9px}
+  .diagnosis-stage {margin-inline:-5px}
+  #diagnosis-copy {padding-inline:5px}
+  #diagnosis-art {border-radius:9px}
 }
 @media print {
   #diagnosis-film, #diagnosis-guide summary, .type-line:after {display:none}
