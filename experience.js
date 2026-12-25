@@ -79,6 +79,8 @@
     }
   }
 
+  // Keep the original description across chart redraws and language changes.
+  const description = $('#bubble-description').outerHTML;
   function renderBubble() {
     const compact = compactChart.matches;
     plotWidth = compact ? 420 : 1100;
@@ -107,7 +109,7 @@
       const label=`${m.name}. Outcome Score ${fixed(r.score)}; cost ${fixed(r.cost)} US dollars; execution time ${fixed(r.delay)} minutes; Professional Pass ${fixed(r.pass,1)} percent.`;
       return `<g class="bubble-node" data-model="${m.id}" role="button" tabindex="0" aria-pressed="false" aria-label="${esc(label)}"><title>${esc(label)}</title><circle class="bubble-hit" cx="${p.cx}" cy="${p.cy}" r="${Math.max(p.radius+9,22)}"/><circle class="bubble-glow" cx="${p.cx}" cy="${p.cy}" r="${p.radius+8}" stroke="${m.color}"/><circle class="bubble-orb" cx="${p.cx}" cy="${p.cy}" r="${p.radius}" fill="url(#orb-${m.id})" stroke="${m.color}"/></g>`;
     }).join('');
-    const title = $('#bubble-title').outerHTML, description = $('#bubble-description').outerHTML;
+    const title = $('#bubble-title').outerHTML;
     svg.innerHTML = title+description+defs+`<g aria-hidden="true">${horizontal}${vertical}<text class="axis-title" x="${bounds.left}" y="22">Outcome Score · higher is better</text><text class="axis-title" text-anchor="middle" x="${plotWidth/2}" y="${compact?363:489}">Execution time per task (minutes) · lower is better</text></g><g id="bubble-guides" aria-hidden="true"></g><g id="bubble-nodes">${circles}</g><g id="bubble-logos" aria-hidden="true">${logoLayer(compact)}</g><g id="bubble-callout" class="bubble-callout" aria-hidden="true" style="pointer-events:none"></g>`;
     if(!$('#bubble-distance')) svg.insertAdjacentHTML('afterend','<p id="bubble-distance"></p>');
     $('#bubble-legend').innerHTML = D.models.map(m=>`<button type="button" data-select-model="${m.id}" aria-pressed="false"><img src="${esc(assetUrl(m.logo))}" alt="" aria-hidden="true"><i class="legend-swatch" style="--swatch:${m.color}" aria-hidden="true"></i><span>${esc(m.name)}</span></button>`).join('');

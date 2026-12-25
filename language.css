@@ -1,0 +1,66 @@
+#language-toggle:not([hidden]) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 56px;
+  min-height: 36px;
+  padding: 0 3px;
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-radius: 10px;
+  font: 550 14px/1.3 var(--sans);
+  letter-spacing: normal;
+  white-space: nowrap;
+  color: #35405a;
+}
+#language-toggle .glyph {width: 17px; height: 17px}
+#language-toggle:is(:hover,:focus-visible) {color: var(--blue); background: #eef4ff}
+.mast-inner > * {flex-shrink: 0}
+.mast-inner .source-repo {margin-left: 0}
+@media (min-width: 801px) and (max-width: 1120px) {
+  .mast-inner {gap: 12px}
+  #navigation {gap: clamp(11px, 1.8vw, 20px)}
+  #navigation a, .source-repo {font-size: 13px; white-space: nowrap}
+  .company img {width: 140px}
+  .source-repo {padding: 6px 10px; gap: 4px}
+}
+@media (max-width: 900px) and (min-width: 801px) {
+  .mast-inner {gap: 9px}
+  .company img {width: 125px}
+  #navigation {gap: 10px}
+  .source-repo .glyph {display: none}
+}
+@media (max-width: 800px) {
+  #language-toggle {margin-left: auto}
+}
+@media (max-width: 420px) {
+  .mast-inner {gap: 8px}
+  .company img {width: min(35vw,135px)}
+  .source-repo {padding: 6px 9px}
+  .source-repo .glyph {display: none}
+}
+@media (max-width: 360px) {
+  .mast-inner {gap: 5px}
+  .company img {width: 32vw}
+  #language-toggle:not([hidden]) {min-width: 39px}
+  #language-toggle .glyph {display: none}
+}
+html:lang(zh) :is(h2,h3,h4,p,.report-subtitle,.section-label,.section-aside,.chapter-link,.chapter-track button,#navigation a) {
+  letter-spacing: normal;
+  text-transform: none;
+}
+html:lang(zh) :is(h2,h3,h4) {line-height: 1.32; text-wrap: balance}
+html:lang(zh) :is(p,.section-aside,.construction-notes li) {line-height: 1.75}
+html:lang(zh) .cover-inner .question-end {display: inline; white-space: nowrap}
+html:lang(zh) .cover-inner .report-subtitle {line-height: 1.45}
+html:lang(zh) .rankings th[data-tone="pass"] .long-unit {display: inline}
+@media (max-width: 1119px) {
+  html:lang(zh) .table-key::before {content: "横向滚动对比各领域 →"}
+}
+html:lang(zh) .table-key span:first-child {white-space: normal}
+html:lang(zh) :is(.flow-source,.type-line,.category-share,.replay-eyebrow,.replay-card-top,.replay-key,.stat-ribbon span) {
+  letter-spacing: normal;
+}
+html:lang(zh) .build-comment p {line-height: 1.45}

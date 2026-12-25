@@ -28,6 +28,63 @@ function report(t) {
   return {w, one, all, click: selector => one(selector).click()};
 }
 
+function loadLanguage(w) {
+  w.eval(read('data/zh.js'));
+  w.eval(read('language.js'));
+}
+
+test('switching languages preserves the current chart, filters, URL and original evidence', async t => {
+  const {w, one, click} = report(t);
+  w.history.replaceState(null, '', '?source=paper#findings');
+  const source = w.document.createElement('pre');
+  source.textContent = 'Outcome Score';
+  one('#replay-body').append(source);
+  loadLanguage(w);
+  assert.equal(one('#language-toggle span').textContent, '中文');
+  click('[data-domain="finance"]');
+  click('[aria-controls="insight-checks"]');
+  const figure = one('#insight-figure');
+  const chart = figure.innerHTML;
+  click('#language-toggle');
+  assert.equal(one('html').lang, 'zh-CN');
+  assert.equal(w.location.search, '?source=paper&lang=zh');
+  assert.equal(w.location.hash, '#findings');
+  assert.equal(one('#insights-title').textContent, '主要发现');
+  assert.match(one('#scope-label').textContent, /30 道题 · 金融/);
+  assert.match(figure.textContent, /90 对比较/);
+  assert.equal(source.textContent, 'Outcome Score');
+  click('[data-diagnosis="healthcare"]');
+  click('[data-compression="act"]');
+  click('[data-domain="legal"]');
+  await Promise.resolve();
+  assert.match(one('#flow-heading').textContent, /医疗 · 核验.*39\.0%/);
+  assert.match(one('#intervention-detail').textContent, /90 次运行中有 11 次/);
+  assert.match(one('#scope-label').textContent, /30 道题 · 法律/);
+  assert.match(one('.rankings [data-sort="pass"]').getAttribute('aria-label'), /通过率/);
+  click('#language-toggle');
+  assert.equal(one('html').lang, 'en');
+  assert.equal(w.location.search, '?source=paper&lang=en');
+  assert.equal(figure.innerHTML, chart);
+  assert.match(one('#flow-heading').textContent, /Healthcare · Close leads/);
+  assert.match(one('#scope-label').textContent, /30 tasks · Law/);
+  assert.equal(one('.rankings [data-sort="pass"]').getAttribute('aria-label'), 'Sort by Pass Rate');
+  assert.equal(w.localStorage.getItem('professionalbench.language'), 'en');
+});
+
+test('explicit language links override the local preference and work without storage', t => {
+  for (const [query, saved, expected] of [['', 'zh', 'zh-CN'], ['?lang=en', 'zh', 'en'], ['?lang=zh', null, 'zh-CN']]) {
+    const {w,one,click} = report(t);
+    w.history.replaceState(null, '', query+'#interventions');
+    if (saved) w.localStorage.setItem('professionalbench.language', saved);
+    else Object.defineProperty(w, 'localStorage', {get() {throw new Error('storage blocked');}});
+    loadLanguage(w);
+    assert.equal(one('html').lang, expected);
+    click('#language-toggle');
+    assert.notEqual(one('html').lang, expected);
+    assert.equal(w.location.hash, '#interventions');
+  }
+});
+
 test('the five chapters can be read while paused and all their icons are local', t => {
   const {w, one, all} = report(t);
   w.matchMedia = () => ({matches: true, addEventListener() {}});

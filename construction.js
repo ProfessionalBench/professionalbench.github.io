@@ -279,7 +279,7 @@
     [41.9,`The ${stats.tasks} validated tasks in ProfessionalBench cover ${stats.workflows} workflows.`]
   ];
   let time=0, playing=!preference.matches, visible=!('IntersectionObserver' in window);
-  let frame, last, width=1200;
+  let frame, last, lastCaption, width=1200;
 
   // Feather only the edges where a label would otherwise get cut in half.
   // These translucent overlays never change the original slide objects.
@@ -365,7 +365,10 @@
     const focus=ramp(t,.28,1.36)*(1-ramp(t,43.8,45.38));
     const stage=t>=23.1 && t<25.32 ? 1 : chapters.findLastIndex(at=>t>=at);
     const caption=timeline.findLast(([at])=>t>=at)[1];
-    if(id('caption').textContent!==caption) id('caption').textContent=caption;
+    if(lastCaption!==caption){
+      id('caption').textContent=caption;
+      lastCaption=caption;
+    }
     if(!buttons[stage].hasAttribute('aria-current')) {
       player.style.setProperty('--build-current',colors[stage]);
       buttons.forEach((button,i)=>{
