@@ -601,6 +601,53 @@ test('the three pyramid lights follow the four tiers and respect pause across ta
   assert.ok(!tree.classList.contains('flowing'));
 });
 
+test('external task mapping and domain coverage use separate Appendix F.4 denominators', async t => {
+  const {w,one,all,click}=report(t);
+  const {domains,externalCoverage:{crossDomain,domainSpecific}}=w.PROFESSIONAL_BENCH;
+  assert.equal(crossDomain.length,5);
+  assert.equal(domainSpecific.length,8);
+  assert.equal(crossDomain.reduce((n,r)=>n+r.audited,0),1817);
+  assert.match(one('.coverage-intro p').textContent,/1,817.*1,536.*1,472/);
+  assert.equal(one('.mapping-rate strong').textContent,(1472/1536*100).toFixed(1)+'%');
+  assert.deepEqual(all('.coverage-value').map(el=>el.textContent),['33/41 80.5%','26/28 92.9%','33/58 56.9%']);
+  assert.deepEqual(all('.coverage-row span:first-child').map(el=>el.textContent),
+    ['Finance PRBench','Law PRBench','Healthcare HealthBench Professional']);
+  assert.equal(one('#coverage-details').open,false);
+  click('#coverage-details summary');
+  assert.equal(one('#coverage-details').open,true);
+  const entries=[...crossDomain,...domainSpecific];
+  assert.deepEqual(entries.map(row=>domains.reduce((n,d)=>n+(row[d.id]?.units||0),0)),
+    [29,36,33,23,59,3,2,16,25,7,3,5,33]);
+  for(const key of ['units','subdomains']){
+    click('[data-coverage="'+key+'"]');
+    assert.equal(one('[data-coverage][aria-pressed=true]').dataset.coverage,key);
+    const rows=all('#coverage-table tbody tr:has(td)');
+    assert.equal(rows.length,13);
+    for(const [i,row] of rows.entries()){
+      for(const [j,d] of domains.entries()){
+        const cell=row.cells[j+1].textContent;
+        const counts=entries[i][d.id];
+        if(!counts) {assert.equal(cell,'—');continue;}
+        assert.ok(counts[key]>=0 && counts[key]<=d[key]);
+        assert.equal(cell,counts[key]+'/'+d[key]+' '+(100*counts[key]/d[key]).toFixed(1)+'%');
+      }
+    }
+    assert.equal(all('#coverage-table .unassessed').length,16);
+    assert.match(one('#coverage-cross tr:last-child td:last-child').textContent,/^0\/\d+ 0\.0%$/);
+  }
+  loadLanguage(w);
+  click('#language-toggle');
+  assert.equal(one('#coverage-details').open,true);
+  assert.equal(one('#coverage-table caption').textContent,'各基准的子领域覆盖率');
+  assert.match(one('#coverage-cross tr:last-child').textContent,/12\/12 100\.0%.*10\/10 100\.0%/);
+  click('[data-coverage=units]');
+  await Promise.resolve();
+  assert.equal(one('#coverage-table caption').textContent,'各基准的专业单元覆盖率');
+  assert.match(one('#coverage-specialist').textContent,/单一领域基准.*审查题数/);
+  click('#language-toggle');
+  assert.equal(one('#coverage-table caption').textContent,'Professional unit coverage by benchmark');
+});
+
 test('the collection tree reconciles all 30 branches, with files and subset in dialogs only', t => {
   const {w, one, all, click} = report(t);
   const {domains, stats} = w.PROFESSIONAL_BENCH;

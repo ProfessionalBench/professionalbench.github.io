@@ -8,7 +8,7 @@ window.PROFESSIONAL_BENCH = {
     "repository": "https://github.com/ProfessionalBench",
     "evaluationTasks": 90,
     "tasksPerDomain": 30,
-    "source": "ProfessionalBench, Tables 2–7 and 11, Figures 4, 5 and 11. Main evaluation on page 7 and matched experiment on page 8.",
+    "source": "ProfessionalBench, Tables 2–7, 10 and 11, Figures 4, 5 and 11. Main evaluation on page 7 and matched experiment on page 8. Cross-benchmark coverage in Appendix F.4.",
     "citation": "@misc{humanlaya2026professionalbench,\n  title  = {ProfessionalBench: Benchmarking AI Agents on\n            Real-World Professional Workflows},\n  author = {{Humanlaya Data}},\n  year   = {2026}\n}",
     "independentPass": 11.1
   },
@@ -275,6 +275,25 @@ window.PROFESSIONAL_BENCH = {
       }
     }
   ],
+  "externalCoverage": {
+    "crossDomain": [
+      {"name":"GDPval","audited":220,"finance":{"subdomains":10,"units":19},"legal":{"subdomains":3,"units":4},"healthcare":{"subdomains":3,"units":6}},
+      {"name":"APEX-v1-extended","audited":100,"finance":{"subdomains":9,"units":14},"legal":{"subdomains":7,"units":8},"healthcare":{"subdomains":2,"units":14}},
+      {"name":"APEX-Agents-v1.1","audited":240,"finance":{"subdomains":11,"units":18},"legal":{"subdomains":9,"units":15},"healthcare":{"subdomains":0,"units":0}},
+      {"name":"ALE","audited":157,"finance":{"subdomains":6,"units":8},"legal":{"subdomains":3,"units":5},"healthcare":{"subdomains":5,"units":10}},
+      {"name":"PRBench","audited":1100,"finance":{"subdomains":12,"units":33},"legal":{"subdomains":10,"units":26},"healthcare":{"subdomains":0,"units":0}}
+    ],
+    "domainSpecific": [
+      {"name":"APEX-Accounting","audited":10,"finance":{"subdomains":2,"units":3}},
+      {"name":"Finance Agent v2","audited":27,"finance":{"subdomains":2,"units":2}},
+      {"name":"FinGAIA","audited":150,"finance":{"subdomains":9,"units":16}},
+      {"name":"Harvey LAB","audited":2010,"legal":{"subdomains":10,"units":25}},
+      {"name":"LegalAgentBench","audited":300,"legal":{"subdomains":4,"units":7}},
+      {"name":"MedAgentBench","audited":300,"healthcare":{"subdomains":2,"units":3}},
+      {"name":"HealthAgentBench","audited":54,"healthcare":{"subdomains":4,"units":5}},
+      {"name":"HealthBench Professional","audited":525,"healthcare":{"subdomains":5,"units":33}}
+    ]
+  },
   "domains": [
     {
       "id": "finance",

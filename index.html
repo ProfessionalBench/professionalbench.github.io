@@ -19,10 +19,10 @@
   <link rel="stylesheet" href="workflow.css?v=13">
   <link rel="stylesheet" href="leaderboard.css?v=9">
   <link rel="stylesheet" href="construction.css?v=10">
-  <link rel="stylesheet" href="findings.css?v=10">
+  <link rel="stylesheet" href="findings.css?v=11">
   <link rel="stylesheet" href="kac.css?v=15">
   <link rel="stylesheet" href="language.css?v=1">
-  <noscript><style>.film-controls, #workflow-canvas, #watch-compression, .board-options, .rank-caption, #rank-list {display: none}</style></noscript>
+  <noscript><style>.film-controls, #workflow-canvas, #watch-compression, .board-options, .rank-caption, #rank-list, #coverage-details {display: none}</style></noscript>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -106,6 +106,7 @@
           <a href="#statistics">Task collection</a>
           <a href="#framework">Know, Act, Close</a>
           <a href="#task-breakdown">Task breakdown</a>
+          <a href="#coverage">External coverage</a>
         </div>
         <div>
           <a href="#findings"><small>04</small>Key findings</a>
@@ -354,7 +355,42 @@
     <button type="button" id="paper-figure-12" data-figure="assets/resources.svg" data-figure-title="Figure 12 · Resources, deliverables and rubrics by domain">Resource profiles</button>
     <button type="button" data-collection="subset" aria-haspopup="dialog">Leaderboard subset</button>
   </div>
-    </section>
+
+  <section id="coverage" aria-labelledby="coverage-title">
+    <div class="coverage-overview">
+      <div class="coverage-intro">
+        <h3 id="coverage-title">How well does the taxonomy fit other benchmarks?</h3>
+        <div class="mapping-rate"><strong>95.8%</strong><span>of in-scope tasks mapped</span></div>
+        <p>We reviewed 1,817 tasks from five cross-domain benchmarks. Of the 1,536 tasks in finance, law or healthcare, 1,472 fit the ProfessionalBench taxonomy.</p>
+      </div>
+      <figure class="coverage-chart">
+        <figcaption>Widest professional unit coverage per domain across 13 benchmarks</figcaption>
+        <div id="coverage-bars"></div>
+        <p>PRBench covers all 12 finance and 10 law subdomains, yet leaves 8 finance units and 2 law units unrepresented.</p>
+      </figure>
+    </div>
+    <details id="coverage-details">
+      <summary>
+        <span>Compare all 13 benchmarks</span>
+        <small>Appendix F.4 · Table 10</small>
+        <svg class="glyph" aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+      </summary>
+      <div class="coverage-tools">
+        <div role="group" aria-label="Coverage by category">
+          <button type="button" data-coverage="units" aria-pressed="true" aria-controls="coverage-table">Professional units</button>
+          <button type="button" data-coverage="subdomains" aria-pressed="false" aria-controls="coverage-table">Subdomains</button>
+        </div>
+        <p id="coverage-note">Each fraction counts distinct categories covered out of all categories in that domain. A dash means the domain was not assessed.</p>
+      </div>
+      <table id="coverage-table" aria-describedby="coverage-note">
+        <caption class="sr-only">Professional unit coverage by benchmark</caption>
+        <thead><tr><th scope="col">Benchmark</th><th scope="col">Finance</th><th scope="col">Law</th><th scope="col">Healthcare</th></tr></thead>
+        <tbody id="coverage-cross"></tbody>
+        <tbody id="coverage-specialist"></tbody>
+      </table>
+    </details>
+  </section>
+</section>
 
 </section>
 
@@ -534,8 +570,8 @@
   </dialog>
   <dialog id="figure-dialog" class="figure-dialog" aria-labelledby="figure-dialog-title"><div class="dialog-header"><h2 id="figure-dialog-title">Paper figure</h2><button class="close-dialog" type="button" data-close="figure-dialog" aria-label="Close enlarged figure">×</button></div><div class="figure-tools"><div class="figure-zoom" role="group" aria-label="Figure zoom"><button type="button" id="figure-zoom-out" aria-label="Zoom out">−</button><output id="figure-zoom-value" aria-live="polite">100%</output><button type="button" id="figure-zoom-in" aria-label="Zoom in">+</button><button type="button" id="figure-zoom-fit">Fit</button></div><span id="figure-format-note">Scroll to explore details</span><a id="figure-original" href="assets/overview.svg" target="_blank" rel="noopener">Open original ↗</a></div><div class="figure-scroll" tabindex="0" aria-label="Enlarged figure; use zoom controls and scroll to inspect details"><div class="figure-canvas"><img id="figure-dialog-image" alt="Enlarged figure from the ProfessionalBench manuscript"></div></div></dialog>
 
-<script src="data/benchmark-data.js?v=8"></script>
-<script src="app.js?v=10"></script>
+<script src="data/benchmark-data.js?v=9"></script>
+<script src="app.js?v=11"></script>
 <script src="findings.js?v=9"></script>
 <script src="assets/workflow-icons.js"></script>
 <script src="workflow.js?v=13"></script>
@@ -559,7 +595,7 @@
   </div>
 </dialog>
 <script src="replay.js?v=13" defer></script>
-<script src="data/zh.js?v=1"></script>
+<script src="data/zh.js?v=2"></script>
 <script src="language.js?v=1"></script>
 </body>
 </html>

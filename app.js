@@ -283,6 +283,46 @@
       </button>`).join('');
   }
 
+  // Table 10 counts distinct categories. Only the separate F.4 mapping rate counts tasks.
+  function setupCoverage(){
+    const {crossDomain,domainSpecific}=D.externalCoverage;
+    const entries=[...crossDomain,...domainSpecific];
+    const rate=(n,total)=>number(100*n/total,1)+'%';
+    $('#coverage-bars').innerHTML=D.domains.map(({id,name,units})=>{
+      const assessed=entries.filter(row=>row[id]);
+      const widest=assessed.reduce((a,b)=>a[id].units>=b[id].units?a:b);
+      const count=widest[id].units;
+      return `<div class="coverage-row" data-field="${id}">
+        <span><b>${name}</b> ${escape(widest.name)}</span>
+        <span class="coverage-value">${count}/${units} <strong>${rate(count,units)}</strong></span>
+        <span class="coverage-strip" aria-hidden="true" style="--total:${units};--covered:${count}"></span>
+      </div>`;
+    }).join('');
+
+    const buttons=$$('[data-coverage]');
+    function show(key){
+      for(const button of buttons) button.setAttribute('aria-pressed',String(button.dataset.coverage===key));
+      $('#coverage-table caption').textContent=key==='units'?
+        'Professional unit coverage by benchmark':'Subdomain coverage by benchmark';
+      function group(label,rows){
+        return `<tr><th colspan="4" scope="rowgroup">${label}</th></tr>`+rows.map(row=>{
+          const cells=D.domains.map(domain=>{
+            // An unassessed domain is distinct from zero observed categories.
+            const counts=row[domain.id];
+            if(!counts) return '<td class="unassessed">—</td>';
+            const n=counts[key], total=domain[key];
+            return `<td data-field="${domain.id}"><span>${n}/${total}</span> <b>${rate(n,total)}</b></td>`;
+          }).join('');
+          return `<tr><th scope="row">${escape(row.name)}<small><span>Audited tasks</span> ${row.audited.toLocaleString('en-US')}</small></th>${cells}</tr>`;
+        }).join('');
+      }
+      $('#coverage-cross').innerHTML=group('Cross-domain benchmarks',crossDomain);
+      $('#coverage-specialist').innerHTML=group('Domain-specific benchmarks',domainSpecific);
+    }
+    for(const button of buttons) button.addEventListener('click',()=>show(button.dataset.coverage));
+    show('units');
+  }
+
   function showCollection(key){
     const {stats,domains,meta}=D;
     const table=(headers,rows)=>`<div class="detail-table"><table><thead><tr>${headers.map(h=>`<th scope="col">${h}</th>`).join('')}</tr></thead>
@@ -586,6 +626,7 @@
   });
   setView('table');
   renderDomains();
+  setupCoverage();
   setupFindings();
   markSection();
 })();
