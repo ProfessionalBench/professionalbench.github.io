@@ -10,6 +10,7 @@
   margin: 0;
 }
 .task-tree {
+  position: relative;
   padding: 28px 2% 24px;
   background: radial-gradient(ellipse at 50% 0,#eef5ff66,transparent 74%),
               radial-gradient(circle,#dfebfd88 .8px,transparent 1px) 0 0 / 18px 18px, white;
@@ -51,6 +52,13 @@
   margin: 24px auto 10px; width: 96%; max-width: 23em; line-height: 1.2;
 }
 .pyramid {display: block; grid-area: 1/1/5/2; color: var(--tone); width: 100%; height: 100%; overflow: visible}
+.prism-light, .prism-flash {opacity: 0; pointer-events: none}
+#prism-toggle {
+  display: none; position: absolute; right: 10px; top: 10px; place-items: center;
+  color: #52688a; background: transparent; border: none; border-radius: 50%; width: 32px; height: 32px;
+}
+#prism-toggle:hover {color: var(--blue); background: #eaf1ff}
+#prism-toggle svg {width: 17px; height: 17px; stroke-width: 2.5}
 .branch-join {position: absolute; bottom: 98%; left: calc((100% - 10.25em) * .453); height: calc(24px + 2%); width: calc(4.64em + 4.7%); fill: none; stroke: color-mix(in srgb,var(--tone) 53%,white); stroke-width: 1.5; overflow: visible}
 .tree-node {display: grid; grid-column: 2; gap: .12em; color: #435978; font-size: .93em; letter-spacing: -.018em}
 .tree-node b {font-size: 1.55em; font-weight: 650; color: #172e54; line-height: 1.08; letter-spacing: -.043em}
@@ -260,6 +268,11 @@
   .experiment,#failure-plot,#insight-figure {padding: 16px 12px}
   #scores h3 {font-size: 22px}
 }
+@media (max-width:360px) {
+  .tree-root {gap: 9px; padding-inline: 10px}
+  .tree-root span {padding-left: 9px}
+  #prism-toggle {right: 4px}
+}
 @container (max-width:860px) {
   .trial-agent {flex-direction: column; gap: 5px}
   .gain-layout {gap: 3%}
@@ -307,7 +320,41 @@
   :is(#failure-domains,#trial-domains) button {padding-inline: 1.3cqw}
 }
 
-/* Finite reveals. With reduced motion the finished charts are always visible. */
+/* 3.2 s from apex to base, then a short ripple before the next descent. */
+@media screen and (prefers-reduced-motion:no-preference) {
+  .task-tree.in-view #prism-toggle {display: grid}
+  .tree-branch {--start: 1s}
+  .tree-branch:nth-child(2) {--start: 1.62s}
+  .tree-branch:nth-child(3) {--start: 2.24s}
+  .task-tree.in-view .photon {animation: descend 4s var(--start) linear infinite}
+  .task-tree.in-view .prism-bloom {animation: illuminate 4s calc(var(--start) + var(--arrival) - .72s) ease-in-out infinite}
+  .task-tree.in-view .prism-flash {animation: refract 4s calc(var(--start) + var(--arrival)) ease-out infinite}
+  .task-tree.in-view .prism-ripple {
+    transform-origin: 82px 208.5px;
+    animation: ripple 4s calc(var(--start) + 3.2s) ease-out infinite;
+  }
+  .task-tree.in-view:not(.flowing) :is(.prism-light,.prism-flash) {animation-play-state: paused}
+  @keyframes descend {
+    0% {opacity: 0; transform: translateY(0)}
+    4%,78% {opacity: 1}
+    80% {transform: translateY(203.5px)}
+    85%,100% {opacity: 0; transform: translateY(203.5px)}
+  }
+  @keyframes illuminate {
+    0%,26%,100% {opacity: 0}
+    11% {opacity: .27}
+  }
+  @keyframes refract {
+    0% {opacity: 1; stroke-dasharray: 0 1 0 1}
+    8% {opacity: .78; stroke-dasharray: 0 0 2 0}
+    17%,100% {opacity: 0; stroke-dasharray: 0 0 2 0}
+  }
+  @keyframes ripple {
+    0% {opacity: .85; transform: scale(.1)}
+    20%,100% {opacity: 0; transform: scale(1.5)}
+  }
+}
+/* With reduced motion the finished charts are always visible. */
 @media (prefers-reduced-motion:no-preference) {
   @keyframes branch-up {from {opacity: 0; transform: translateY(-6px)}}
   @keyframes trace-branch {from {stroke-dashoffset: 500} to {stroke-dashoffset: 0}}

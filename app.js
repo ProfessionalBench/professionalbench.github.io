@@ -226,11 +226,15 @@
         const top=5+i*47, bottom=top+37, neck=i*19, base=neck+18;
         const left=82-base, right=82+base, lip=top+neck*.34, tip=bottom+base*.34;
         const y=26+i*52;
-        return `<g style="--layer:${i}">
+        // The photon traverses all four levels in 3.2 seconds. Light each front
+        // edge from its middle precisely when the head reaches that tier.
+        return `<g style="--layer:${i};--arrival:${Math.round((tip-5)*3200/203.5)}ms">
           <path d="M${82-neck} ${top} L82 ${top-neck*.26} ${82+neck} ${top} 82 ${lip}Z" fill="var(--ledge)"/>
           <path d="M82 ${lip} L${82-neck} ${top} ${left} ${bottom} 82 ${tip}Z" fill="url(#${gradient})"/>
           <path d="M82 ${lip} L${82+neck} ${top} ${right} ${bottom} 82 ${tip}Z" fill="url(#${gradient}-shade)"/>
           <path d="M82 ${lip} V${tip}" stroke="#fff" opacity=".48"/>
+          <path class="prism-light prism-bloom" d="M82 ${lip} L${82-neck} ${top} ${left} ${bottom} 82 ${tip} ${right} ${bottom} ${82+neck} ${top}Z" fill="url(#${gradient}-light)"/>
+          <path class="prism-flash" pathLength="2" d="M${left} ${bottom} L82 ${tip} ${right} ${bottom}" fill="none" stroke="white" stroke-width="2.3" stroke-linecap="round"/>
           <path d="M${90+neck} ${y}H175" stroke="currentColor" opacity=".65" stroke-width="1.4"/>
           <circle cx="175" cy="${y}" r="4.6" fill="currentColor" stroke="#fff" stroke-width="2"/>
         </g>`;
@@ -243,9 +247,22 @@
           <linearGradient id="${gradient}-shade" gradientUnits="userSpaceOnUse" x1="128" y1="20" x2="94" y2="198">
             <stop stop-color="var(--base)"/><stop offset="1" stop-color="var(--tone)"/>
           </linearGradient>
+          <linearGradient id="${gradient}-tail" x2="0" y2="1">
+            <stop stop-color="white" stop-opacity="0"/><stop offset=".65" stop-color="var(--ledge)" stop-opacity=".8"/><stop offset="1" stop-color="white"/>
+          </linearGradient>
+          <radialGradient id="${gradient}-light">
+            <stop stop-color="white"/><stop offset=".25" stop-color="var(--ledge)"/>
+            <stop offset=".57" stop-color="var(--shine)" stop-opacity=".52"/><stop offset="1" stop-color="var(--base)" stop-opacity="0"/>
+          </radialGradient>
         </defs>
         <ellipse cx="82" cy="187" rx="69" ry="9" fill="currentColor" opacity=".14"/>
         ${layers.reverse().join('')}
+        <svg y="5" width="181" height="208" overflow="hidden">
+          <path class="prism-light photon" d="M79.8 0 L82 -60 84.2 0Z" fill="url(#${gradient}-tail)"/>
+        </svg>
+        <circle class="prism-light photon" cx="82" cy="5" r="16" fill="url(#${gradient}-light)"/>
+        <circle class="prism-light photon" cx="82" cy="5" r="4" fill="white" stroke="var(--ledge)" stroke-width="1.3"/>
+        <ellipse class="prism-light prism-ripple" cx="82" cy="208.5" rx="34" ry="7" fill="none" stroke="var(--base)" stroke-width="1.6"/>
       </svg>`;
     };
     const branch=(value,label)=>`<span class="tree-node"><b>${value}</b><span>${label}</span></span>`;

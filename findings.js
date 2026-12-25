@@ -224,13 +224,30 @@
     drawFlow();
   });
 
-  // Start once on entry. Leave a stable final frame for reading and printing.
-  const scenes=[document.querySelector('.task-tree'),byId('insight-figure'),experiment,flow];
+  // Reveal the tiers once. Only the light continues while the tree is visible.
+  const tree=document.querySelector('.task-tree'), light=byId('prism-toggle');
+  let treeVisible=!('IntersectionObserver' in window), lightPaused=false;
+  function updateLight(){
+    tree.classList.toggle('flowing',treeVisible && !document.hidden && !lightPaused);
+  }
+  light.addEventListener('click',()=>{
+    lightPaused=!lightPaused;
+    light.title=lightPaused?'Play light animation':'Pause light animation';
+    light.setAttribute('aria-label',light.title);
+    light.querySelector('path').setAttribute('d',lightPaused?'M7 5l11 7-11 7z':'M8 5v14M16 5v14');
+    updateLight();
+  });
+  document.addEventListener('visibilitychange',updateLight);
+  const scenes=[tree,byId('insight-figure'),experiment,flow];
   if('IntersectionObserver' in window){
     const observer=new IntersectionObserver(entries=>{
       for(const entry of entries){
         const el=entry.target, visible=entry.isIntersecting && entry.intersectionRatio>=.2;
-        if(el===plot){
+        if(el===tree){
+          treeVisible=entry.isIntersecting;
+          if(visible)tree.classList.add('in-view');
+          updateLight();
+        }else if(el===plot){
           inView=visible && entry.intersectionRatio>=.55;
           if(inView)plot.classList.add('in-view');
           if(inView && !started && !reduced?.matches)runTour();
@@ -249,5 +266,6 @@
     plot.classList.add('in-view');
     flowPlot.classList.add('in-view');
     scenes.forEach(el=>el.classList.add('in-view'));
+    updateLight();
   }
 })();

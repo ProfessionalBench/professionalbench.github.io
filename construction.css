@@ -72,7 +72,7 @@
   #build-dialog {width: min(96vw,1200px); max-width: 96vw}
 }
 @container (max-width:739.99px) {
-  #build-diagram {aspect-ratio: auto}
+  #build-diagram {aspect-ratio: 3 / 2}
   .build-comment {min-height: 62px; padding: 10px 12px 4px}
 }
 @container (max-width:730px) {
@@ -81,7 +81,7 @@
   .build-stages {gap: 3cqw}
 }
 @container (max-width:579px) {
-  #build-diagram {max-height: min(64dvh,565px)}
+  #build-diagram {aspect-ratio: 4 / 5; max-height: min(64dvh,565px)}
   .build-comment {min-height: 74px}
   #build-caption {font-size: 14px}
   .build-controls > button {width: 30px; height: 30px}

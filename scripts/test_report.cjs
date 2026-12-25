@@ -279,8 +279,12 @@ test('the construction camera follows the revision loop and returns to the full 
   assert.deepEqual(parts.sort((a,b)=>a-b), Array.from({length:338},(_,i)=>i+2));
   const layer=name=>one(`#build-diagram [data-layer="${name}"]`);
   const alpha=name=>Number(layer(name).getAttribute('opacity'));
+  const orbit=one('#build-diagram [data-effect="orbit"]');
+  const light=one('#build-diagram [data-effect="handoff"]');
   const original=()=>{
     assert.deepEqual(bounds(),[0,0,34369,14450]);
+    assert.equal(orbit.getAttribute('display'),'none');
+    assert.equal(light.getAttribute('display'),'none');
     assert.equal(all('#build-diagram [data-layer][transform],#build-diagram [data-layer][clip-path]').length,0);
     assert.ok(all('#build-diagram [data-layer][opacity]').every(el=>Number(el.getAttribute('opacity'))===1));
     assert.equal(one('#build-diagram [data-ppt="294"] path').getAttribute('stroke-dashoffset'),'0.000');
@@ -307,8 +311,16 @@ test('the construction camera follows the revision loop and returns to the full 
   seek(13.3);
   assert.ok(alpha('know')>alpha('act'));
   assert.ok(one('#build-diagram [data-ppt="52"]').hasAttribute('transform'));
+  assert.ok(layer('know').parentNode.hasAttribute('transform'));
+  seek(22.2);
+  const closeUp=bounds()[2];
+  const rejected=orbit.getAttribute('color');
+  assert.equal(orbit.getAttribute('display'),'inline');
   seek(22.95);
   const crossing=bounds()[0];
+  assert.ok(bounds()[2]>closeUp*1.5);
+  assert.equal(light.getAttribute('display'),'inline');
+  assert.ok(+light.querySelector('line').getAttribute('x2')>0);
   assert.equal(alpha('failed'),1);
   assert.ok(layer('arrow-249').hasAttribute('clip-path'));
   assert.ok(alpha('success')<1);
@@ -319,6 +331,11 @@ test('the construction camera follows the revision loop and returns to the full 
   assert.ok(!layer('arrow-249').hasAttribute('clip-path'));
   seek(25.5);
   assert.ok(layer('arrow-211').hasAttribute('clip-path'));
+  assert.equal(light.getAttribute('display'),'inline');
+  assert.ok(+light.querySelector('line').getAttribute('x2')<0);
+  seek(27.1);
+  assert.equal(orbit.getAttribute('display'),'inline');
+  assert.notEqual(orbit.getAttribute('color'),rejected);
   seek(27.5);
   assert.ok(bounds()[0]>crossing);
   assert.equal(alpha('success'),1);
@@ -492,6 +509,33 @@ test('the cover has one question and a single weight wordmark with an accented s
     'Can AI agents handle a professional workflow from start to finish?');
   assert.equal(one('.cover-inner .circled').textContent.trim(), 'professional workflow');
   assert.ok(one('.circled path'));
+});
+
+test('the three pyramid lights follow the four tiers and respect pause across tab changes', t => {
+  const {w, one, all, click}=report(t);
+  const tree=one('.task-tree');
+  assert.equal(all('.pyramid circle.photon[fill="white"]').length,3);
+  for(const pyramid of all('.pyramid')){
+    const tiers=Array.from(pyramid.querySelectorAll('g'),g=>parseInt(g.style.getPropertyValue('--arrival'))).reverse();
+    assert.ok(tiers.every((ms,i)=>ms>(tiers[i-1]||0)));
+    assert.equal(tiers.at(-1),3200);
+    assert.equal(pyramid.querySelectorAll('.prism-flash').length,4);
+  }
+  function hidden(value){
+    Object.defineProperty(w.document,'hidden',{configurable:true,value});
+    w.document.dispatchEvent(new w.Event('visibilitychange'));
+  }
+  hidden(false);
+  assert.ok(tree.classList.contains('flowing'));
+  click('#prism-toggle');
+  assert.equal(one('#prism-toggle').getAttribute('aria-label'),'Play light animation');
+  hidden(true);
+  hidden(false);
+  assert.ok(!tree.classList.contains('flowing'));
+  click('#prism-toggle');
+  assert.ok(tree.classList.contains('flowing'));
+  hidden(true);
+  assert.ok(!tree.classList.contains('flowing'));
 });
 
 test('the collection tree reconciles all 30 branches, with files and subset in dialogs only', t => {

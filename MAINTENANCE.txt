@@ -7,7 +7,7 @@ ProfessionalBench 网页维护
 本地预览版（2026-12-20）
 - V15 的 #framework 使用 kac.js 和 kac.css 绘制三个机器人。Know 把更正凭证递给 Act，Act 将修改后的申报表连同凭证交给 Close 核验盖章。三段动作和两次交接共用一个播放按钮和一条 18.8 秒的时间线。文件路径随插画位置调整，窄屏时自上而下传递。系统偏好减少动态效果时默认展示核验结果，按播放键可演示一轮。金额均为说明性示例，与真实回放和榜单数据无关。
 - V13 的封面使用两行英文副标题，每个单词首字母大写，AI 保持全大写。桌面端标题和动画居中排布，栏间距为 2%，动画占 45.5%。手机端上下排列。首屏只对动画背景应用渐隐蒙版，放大播放时保留完整背景。标题栏不足 450 像素时提问在 from 前换行。Problem 场景和下载版 GIF 都包含警示图标。排行榜保留 Harness 名称，版本号可在源数据中查询。
-- 任务树的三个金字塔由 app.js 的 renderDomains() 绘制。层级依次表示子领域、专业单元、工作流和任务，各层单位不同，请按标注数字读图。点击任一金字塔打开明细。
+- 任务树的三个金字塔由 app.js 的 renderDomains() 绘制。层级依次表示子领域、专业单元、工作流和任务，各层单位不同，请按标注数字读图。点击任一金字塔打开明细。光点沿中脊从 y=5 移到 208.5，3.2 秒到达底部，4 秒循环一次。调整层高或时长时，同步修改 app.js 的 --arrival 和 findings.css 中的位移与涟漪时间。findings.js 在图表离屏或页面隐藏时暂停光点，并保留手动暂停状态。系统偏好减少动态效果时显示静态图。
 - #efficiency 由 experience.js 和 narrative.css 控制。选中时细十字线跟随气泡的模型色，投影到耗时和得分两轴，徽标重叠时只调整徽标，数据点和面积保持原值。分差基于所选领域的最高分，选中第一名时显示领先第二名的分差。
 - #replays 直接展示 Full recordings。三道任务各有七个模型。封面柱高和数值使用 cases/manifest.json 中的归档成绩，纵轴固定为 0–100，零分柱的高度为零。柱子顺序与回放模型列表一致。点击分数柱会直接播放对应模型，点击 Start 打开该案例默认记录。
 - replay.js 和 replay.css 控制案例封面和原始回放。每张图首次进入视口时柱子依次升起，偏好减少动态效果时直接展示最终分数。鼠标悬停或键盘聚焦分数柱时，三个案例按 model_id 同步高亮和显示各自分数。打开记录时再加载对应的 run.json。替换归档后可运行 npm test 核对分数、事件、文件和回放入口。
@@ -20,7 +20,7 @@ ProfessionalBench 网页维护
 - 正文按 Leaderboard、Motivation、Benchmark、Key findings、Case studies 排列。#benchmark 从 #construction 开始，完整任务构成见 #task-breakdown。#findings 包含 #scores、#efficiency、#interventions 和 #failures。#cases 先展示 #replays 的归档轨迹。
 - 视口达到 1080 像素后，正文左侧显示 #contents。app.js 按锚点位置同步高亮小节与顶部章节。调整目录时需保持锚点顺序与正文一致。窄屏沿用顶部导航。
 - 构建动画使用 ProfessionalBench_editable(1).pptx 第一页的 338 个原始对象。先用 LibreOffice Impress 将该页导出为 SVG，再运行 python3 scripts/prepare_construction.py 原稿.pptx 导出图.svg。脚本从同一份图生成 assets/construction-slide.svg（放大、打印和无脚本预览）与 assets/construction-slide.js（网页动画，支持离线打开）。无需把 PPT 文件放到网站上。
-- construction.js 中的 data-ppt 编号对应幻灯片 spTree 内的对象位置。原稿增删或重排对象时须核对编号、箭头坐标和分栏范围。construction.css 控制播放器，index.html 中 #task-builder 的 data-duration 以秒为单位控制总时长。camera() 沿原图箭头调整 SVG 的 viewBox，四个阶段按钮用于跳转。动画按论文第 3.3 节展示构建步骤，回退修订中的税务记录是说明性示例。修改后同步导出 assets/ProfessionalBench-construction.mp4，当前为 66 秒、1824 × 844、20 帧/秒。
+- construction.js 中的 data-ppt 编号对应幻灯片 spTree 内的对象位置。原稿增删或重排对象时须核对编号、箭头坐标和分栏范围。construction.css 控制播放器，index.html 中 #task-builder 的 data-duration 以秒为单位控制总时长。shots 中每项依次记录时间、镜头中心横纵坐标和可见宽度。camera() 按这些位置调整 SVG 的 viewBox，四个阶段按钮用于跳转。镜头、弹跳、光圈和箭头上的光点共享 0–46 的时间轴。动画按论文第 3.3 节展示构建步骤，回退修订中的税务记录是说明性示例。修改后同步导出 assets/ProfessionalBench-construction.mp4，当前为 66 秒、1824 × 844、30 帧/秒。
 - 封面动画由 workflow.js、workflow.css 和 assets/workflow-icons.js 实现。图标和人物分层取自新稿图 1。SVG 符号内嵌到动画里，直接打开 HTML 时不依赖跨文件引用。案例回放需要通过预览服务读取 JSON 文件。网页每 51 秒循环一次，五个章节支持暂停、跳转和放大。使用 ?scene=workflow 可以从报税审核的三个节点开始。Problem 场景在原有三个节点下依次显示剩余决策数和 workflow compression 的含义。用户偏好减少动画时默认暂停。下载版 assets/professionalbench.gif 为 960 × 540、20 帧/秒，更新动画时须重新导出。
 - Motivation 的任务设计审查图在 index.html 中，依据新稿表 13(b) 的专家核验结果。5 个外部基准共 1,486 题，ProfessionalBench 对应 Unified 的 90 题。比例表示三项责任均保留的任务占比，与模型通过率分开统计。正文和页面摘要使用构建全集 435 项，样本规模仅在跑分、实验或对应详情中说明。
 - 新稿第 7 页表 3 为主榜数据源。按领域或指标查看时可选中模型名进行双模型比较，Full table 中保留完整数值。data/benchmark-data.js 和 data/professionalbench-results.csv 同步记录 7 个模型、4 组结果、每组 4 项指标。分数与通过率取高，时间与费用取低。完整表中按各列不同分数或通过率标出前两名，并列者同样标注。

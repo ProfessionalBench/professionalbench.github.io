@@ -20,11 +20,7 @@
   const make = tag => document.createElementNS('http://www.w3.org/2000/svg',tag);
   const defs = make('defs');
   diagram.prepend(defs);
-  const viewport=make('clipPath'), crop=make('rect'), scene=make('g');
-  viewport.id='pb-ppt-window';
-  crop.setAttribute('height',H);
-  viewport.append(crop);
-  defs.append(viewport);
+  const scene=make('g');
   diagram.append(scene);
   const set = (node,key,value) => {
     if (node.getAttribute(key)!==String(value)) node.setAttribute(key,value);
@@ -217,6 +213,121 @@
   const z=node=>Math.min(...[...node.children].map(obj=>Number(obj.dataset.ppt)));
   scene.append(...[...scene.children].sort((a,b)=>z(a)-z(b)));
 
+  // Keep emphasis on the same clock as the artwork, even when seeking,
+  // replaying or exporting a single frame. Springs wrap the real slide objects
+  // so that they can still spin or enter independently inside the wrapper.
+  function pop(target,at,duration,x,y,lift,growth){
+    const node=typeof target==='number' ? parts.get(target) : scene.querySelector(`[data-layer="${target}"]`);
+    const wrap=make('g');
+    node.replaceWith(wrap);
+    wrap.append(node);
+    effects.push(t=>{
+      const u=(t-at)/duration;
+      if(u<=0 || u>=1){
+        if(wrap.hasAttribute('transform'))wrap.removeAttribute('transform');
+        return;
+      }
+      const spring=bell(u,0,.56)-.21*bell(u,.56,.79)+.06*bell(u,.79,1);
+      set(wrap,'transform',`translate(${x} ${y-lift*spring}) scale(${1+growth*spring}) translate(${-x} ${-y})`);
+    });
+  }
+  [153,152,151,150].forEach((n,i)=>pop(n,4.7+.41*i,.56,1930,9700+530*i,88,.065));
+  pop('alert',11.12,.97,10418,10124,134,.3);
+  ['know','act','close'].forEach((name,i)=>pop(name,12.91+.57*i,.74,10040+2470*i,6620,164,.04));
+  pop(70,16.49,.76,13570,2171,90,.21);
+  pop(230,20.08,.7,18018,5411,114,.16);
+  pop(234,20.39,.7,24607,5532,114,.16);
+  pop('decision',21.94,.67,23561,8721,60,.08);
+  pop(52,23.82,.73,12498,5978,90,.19);
+  pop('success',26.97,.66,24432,9327,70,.13);
+  pop('rubric-page-2',28.14,.82,18572,11516,102,.05);
+  pop(314,34.82,.86,27324,8837,110,.07);
+  pop(304,36.46,.92,27349,6667,87,.06);
+  [283,286,289,292].forEach((n,i)=>pop(n,40.28+i*.43,.52,31052,1998+489*i,24,.23));
+  [280,281,282].forEach((n,i)=>pop(n,42.17+i*.59,.55,26657+2576*i,4150,58,.2));
+
+  // One moving highlight, with a short counter-arc and a soft expanding echo.
+  // Use vector strokes instead of blurring the entire slide on every frame.
+  const accents=make('g');
+  set(accents,'aria-hidden','true');
+  set(accents,'pointer-events','none');
+  diagram.append(accents);
+  const add=(parent,tag,attrs)=>{
+    const node=make(tag);
+    for(const [key,value] of Object.entries(attrs)) set(node,key,value);
+    parent.append(node);
+    return node;
+  };
+  const glow=add(defs,'radialGradient',{id:'pb-build-glow'});
+  for(const [offset,opacity] of [[0,1],[.23,.85],[.5,.32],[1,0]]){
+    add(glow,'stop',{offset,'stop-color':'white','stop-opacity':opacity});
+  }
+  const orbit=add(accents,'g',{'data-effect':'orbit',fill:'none',stroke:'currentColor','stroke-linecap':'round'});
+  const echo=add(orbit,'circle',{r:100,'stroke-width':2});
+  add(orbit,'circle',{r:100,'stroke-width':2,opacity:.4});
+  const sweep=add(orbit,'g',{});
+  for(const [stroke,width,length,opacity] of [['white',12,170,.85],['currentColor',6,170,1],['currentColor',3,235,.58]]){
+    add(sweep,'circle',{r:100,stroke,'stroke-width':width,'stroke-dasharray':`${length} 630`,transform:`rotate(${-length*1.8/Math.PI})`,opacity});
+  }
+  const counter=add(orbit,'circle',{r:113,'stroke-width':3,'stroke-dasharray':'62 293',opacity:.8});
+  add(sweep,'circle',{cx:100,r:31,stroke:'none',fill:'url(#pb-build-glow)'});
+  add(sweep,'circle',{cx:100,r:8,'stroke-width':5,fill:'white'});
+  // Start, duration, centre, radii, ink. Red retraces a rejected decision.
+  const highlights=[
+    [1.14,1.16,1650,3260,1030,850,'#1e9b73'],
+    [9.04,.94,12415,13500,485,469,'#109578'],
+    [11.06,1.1,10418,10082,443,440,'#ed573e'],
+    [16.39,.91,13570,2120,455,461,'#069782'],
+    [21.85,.93,23561,8675,818,424,'#ed543b',-1],
+    [23.7,.96,12498,5830,552,462,'#eb8a17'],
+    [26.58,1.1,23561,8700,816,395,'#03a573'],
+    [28.14,1.26,18702,11420,1060,1080,'#00889f'],
+    [33.22,1.1,27306,11140,945,950,'#735aca'],
+    [36.44,1.25,27349,6608,887,1046,'#7053c7']
+  ];
+  effects.push(t=>{
+    const hit=highlights.find(([at,d])=>t>=at && t<at+d);
+    set(orbit,'display',hit?'inline':'none');
+    if(!hit)return;
+    const [at,d,x,y,rx,ry,color,direction=1]=hit, u=(t-at)/d;
+    const angle=360*(.34*u+.66*ramp(u,0,.94));
+    const scale=1+.12*(1-ramp(u,0,.24))+.06*bell(u,.48,.82);
+    set(orbit,'color',color);
+    set(orbit,'transform',`translate(${x} ${y}) scale(${direction*rx*scale/100} ${ry*scale/100})`);
+    set(orbit,'opacity',ramp(u,0,.14)*(1-ramp(u,.76,1)));
+    set(sweep,'transform',`rotate(${-95+angle})`);
+    set(counter,'transform',`rotate(${30-angle*.62})`);
+    set(echo,'r',100+38*ramp(u,.28,.96));
+    set(echo,'opacity',.55*(1-ramp(u,.28,.96)));
+  });
+
+  // A travelling point of light carries the package across the original arrows.
+  const handoffs=[
+    [7.57,.86,7310,8590,13458,'#81a532'],
+    [16.92,.96,16363,17584,2356,'#008bd1'],
+    [22.24,1.31,22642,15900,8725,'#e45335'],
+    [25.05,.96,16363,17584,2356,'#008bd1'],
+    [31.2,.98,25016,26360,13552,'#785bcc']
+  ];
+  const runner=add(accents,'g',{'data-effect':'handoff'});
+  const trail=add(runner,'line',{stroke:'currentColor','stroke-width':86,'stroke-linecap':'round'});
+  const streak=add(runner,'line',{stroke:'white','stroke-width':32,'stroke-linecap':'round'});
+  add(runner,'circle',{r:410,fill:'url(#pb-build-glow)'});
+  add(runner,'circle',{r:117,fill:'white',stroke:'currentColor','stroke-width':46});
+  effects.push(t=>{
+    const pass=handoffs.find(([at,d])=>t>=at && t<at+d);
+    set(runner,'display',pass?'inline':'none');
+    if(!pass)return;
+    const [at,d,x1,x2,y,color]=pass, u=(t-at)/d;
+    const x=x1+(x2-x1)*ramp(u,0,1), tail=(x1-x2)*(ramp(u,0,1)-ramp(u-.19,0,1));
+    set(runner,'transform',`translate(${x} ${y})`);
+    set(runner,'color',color);
+    set(runner,'opacity',ramp(u,0,.16)*(1-ramp(u,.88,1)));
+    set(trail,'x2',tail);
+    set(streak,'x2',tail*.83);
+  });
+
+
   // Cue times are in the original drawing's 46-unit timeline. Playback
   // stretches every gesture and caption together to the requested duration.
   const chapters=[0,8,17.3,31.7], end=46;
@@ -286,40 +397,76 @@
     return rect;
   });
 
-  // Slide coordinates never change. Track the three connecting arrows and
-  // retrace the left-pointing validation arrow before making a second pass.
+  // Cue, centre x/y, visible width (all in slide coordinates). Short, wide
+  // shots link columns. Slow pushes leave time to read the important steps.
+  const shots=[
+    [0,W/2,H/2,W], [.32,W/2,H/2,W],
+    [1.52,5230,2460,11900], [2.04,4780,2300,11000],
+    [2.84,4680,6340,10100], [3.57,4610,6640,9730],
+    [4.72,4650,10230,10300], [5.98,4230,10370,9200],
+    [6.94,5260,12100,11500], [7.44,5500,12220,11200],
+    [8.03,8160,11080,16800], [8.95,12420,11940,11950],
+    [9.86,12410,12270,10400], [10.98,12530,10520,9860],
+    [11.92,12400,10470,9100],
+    // Hold the three responsibilities in a single frame.
+    [12.94,12320,7000,11450], [14.46,12580,6930,10400],
+    [15.52,12480,3540,10350], [16.59,12540,3500,10050],
+    [17.42,16940,3340,16500], [18.32,21170,2500,12100],
+    [19.3,21330,2300,11100], [20.45,21250,5910,10750],
+    [21.39,21340,6100,10150], [22.19,21800,8040,10200],
+    // Pull back to see the rejected task travel against the flow, then
+    // catch up with the revised package on the second pass.
+    [22.43,21700,8040,10050], [23.1,17100,7730,18000],
+    [23.88,12570,7020,10600], [24.34,12570,6570,10200],
+    [25.39,15680,3760,17400], [26.2,21140,5510,15700],
+    [26.97,21630,8360,10400], [27.44,21600,8430,10260],
+    [28.25,21280,11110,10720], [29.6,21270,11160,9920],
+    [30.51,21300,11980,11800], [30.99,21600,11990,11700],
+    [31.78,25680,11000,17050], [32.67,29340,11940,12000],
+    [33.99,29800,11340,10300], [35.08,29900,8970,10100],
+    [35.62,29940,8910,10050], [36.64,29800,6680,10400],
+    [37.36,29750,6600,10600], [38.65,28900,3450,13000],
+    [39.93,29600,3580,10450], [41.79,29940,3390,9630],
+    [43.45,29890,3490,9880], [45.43,W/2,H/2,W], [end,W/2,H/2,W]
+  ];
+  let aspect=H/W;
+  function frameBox([at,x,y,span]){
+    // A phone follows a single column, even at the beginning and end.
+    // Clamp each shot before interpolation so the camera never hits a stop.
+    if(width<580){
+      if(span===W){
+        x=at<1?4050:30000;
+        y=0;
+      }
+      else if(x<6500) x=4080;
+      else if(x>27500) x=30000;
+      else if(x>19000 && x<25000) x=21290;
+      span=Math.min(10000,8500+(span-9000)*.18);
+    }
+    const height=Math.min(H,span*aspect);
+    return [x-span/2,Math.max(0,Math.min(H-height,y-height/2)),span,height];
+  }
   function camera(t) {
-    const single=width<580, compact=width<740;
-    const zoom=(compact ? 1 : ramp(t,.27,2.08))*(1-ramp(t,42.68,45.58));
-    const a=ramp(t,7.05,8.97), b=ramp(t,16.29,18.33)
-      -ramp(t,22.28,23.72)+ramp(t,24.41,26.19), c=ramp(t,30.78,32.75);
-    const pan=a+b+c;
-    // Hold the frame at each handoff. The first and third columns read
-    // downwards. The second and fourth read from bottom to top.
-    const down=ramp(t,2.16,6.24)-ramp(t,9.27,16.46)+ramp(t,19.14,22.16)*.64
-      -ramp(t,23.29,25.53)*.64+ramp(t,25.53,30.35)-ramp(t,32.25,39.68);
-    const span=W-(W-(single?8750:compact?17250:20250))*zoom;
-    const height=single?H:compact?H-2500*zoom:span*H/W;
-    const left=single?(-330+8460*a+8710*b+8779*c)*zoom:(W-span)*pan/3;
-    const top=(H-height)*down;
-    if (single && zoom>0) {
-      set(scene,'clip-path','url(#pb-ppt-window)');
-      set(crop,'x',left);
-      set(crop,'width',span-(1-a)*300*zoom);
-    } else if (scene.hasAttribute('clip-path')) scene.removeAttribute('clip-path');
-    const bounds=[left,top,span,height].map(v=>v.toFixed(1));
+    const index=Math.max(1,shots.findIndex(([at])=>at>=t));
+    const a=shots[index-1], b=shots[index], start=frameBox(a), finish=frameBox(b);
+    // Interpolate zoom geometrically. Fast moves ease into a gentle drift
+    // without a last-frame snap as the subject fills the frame.
+    const u=ramp(t,a[0],b[0]);
+    const ratio=finish[2]/start[2];
+    const mix=ratio===1?u:(ratio**u-1)/(ratio-1);
+    const box=start.map((v,i)=>v+(finish[i]-v)*mix);
+    const [left,top,span,height]=box, cx=left+span/2;
+    const bounds=box.map(v=>v.toFixed(1));
     set(diagram,'viewBox',bounds.join(' '));
-    // Keep both ends of a handoff in focus, especially during revision.
-    const both=ramp(t,21.67,22.23)*(1-ramp(t,25.86,26.56));
+    const zoom=1-ramp(span,18400,W);
+    const pan=(cx-4040)/8660;
     veils.forEach((node,i)=>{
-      const dim=ramp(Math.abs(pan-i),.79,1)*(i<pan ? .61 : .32);
-      const transfer=(i===1||i===2)?1-both:1;
-      set(node,'opacity',(single ? 0 : dim*transfer*zoom).toFixed(3));
+      const dim=ramp(Math.abs(pan-i),.48,.91);
+      set(node,'opacity',(.76*dim*zoom).toFixed(3));
     });
     set(frameEdges,'transform',`translate(${bounds[0]} ${bounds[1]}) scale(${bounds[2]} ${bounds[3]})`);
     [left,top,W-span-left,H-height-top].forEach((offset,i)=>{
-      const fade=ramp(offset,0,700)*zoom;
-      set(edges[i],'opacity',(single?0:fade).toFixed(3));
+      set(edges[i],'opacity',(ramp(offset,0,700)*zoom).toFixed(3));
     });
   }
 
@@ -376,13 +523,15 @@
   }
   function size(){
     const actual=player.clientWidth || 1200;
-    if(width===actual) return;
+    const ratio=actual<740 && diagram.clientHeight ? diagram.clientHeight/actual : H/W;
+    if(width===actual && aspect===ratio) return;
     width=actual;
+    aspect=ratio;
     camera(time);
   }
   buttons.forEach((button,i)=>button.addEventListener('click',()=>{
     // While paused, show a fully readable column instead of its entrance.
-    time=playing ? chapters[i]+(i===0?0:.66) : [6.1,14.4,22.27,42.67][i];
+    time=playing ? chapters[i]+(i===0?0:.85) : [6.1,14.4,21.42,43.45][i];
     update();
   }));
   id('play').addEventListener('click',()=>{
