@@ -20,6 +20,11 @@ import xml.etree.ElementTree as ET
 SITE = Path(__file__).resolve().parents[1]
 COUNTS = collections.Counter()
 SECRET_RULES = [
+    ("signed_link", re.compile(r"""https?://(?=[^\s"'<>\\]{1,4096}?[?&](?:OSSAccessKeyId|Signature|X-Amz-Signature|X-Goog-Signature|sig|sign)=)[^\s"'<>\\]+""", re.I), "[signed URL redacted]"),
+    ("storage_link", re.compile(r"""https?://[^\s/"']+\.oss[-.][^\s"'<>\\]*""", re.I), "[storage URL redacted]"),
+    ("session_query", re.compile(r"(?i)([?&](?:sessionid|session_id|key)=)[^&\s\"'<>\\]+"), r"\1[redacted]"),
+    ("archive_path", re.compile(r"""/logs/agent/[^\s"'<>\\]+"""), "[archive path redacted]"),
+    ("runtime_path", re.compile(r"""/root/\.(?:qwen|gemini|claude|kimi-code|codex)/[^\s"'<>\\]+"""), "[runtime path redacted]"),
     ("token", re.compile(r"\b(?:sk-(?:proj-|ant-)?|gh[pousr]_|github_pat_)[A-Za-z0-9_\-]{18,}"), "[credential redacted]"),
     ("authorization", re.compile(r"(?i)(\b(?:authorization|x-api-key)[\"']?\s*[:=]\s*[\"']?)(?:Bearer\s+)?[A-Za-z0-9_./+\-=]{16,}"), r"\1[credential redacted]"),
     ("assignment", re.compile(r"(?i)(\b[A-Z_]*(?:API_KEY|ACCESS_TOKEN|AUTH_TOKEN|SECRET_KEY|PASSWORD)[\"']?\s*[:=]\s*[\"']?)(?!\[credential)([A-Za-z0-9_./+\-=]{16,})"), r"\1[credential redacted]"),
@@ -34,6 +39,20 @@ def clean(value):
         text, count = regex.subn(replacement, text)
         COUNTS[name] += count
     return text
+
+
+def public_event(event):
+    # Retain the session and source position for citation without publishing host paths.
+    location = event["source"].rsplit(" · ", 1)[-1]
+    if not re.fullmatch(r"(line|step) \d+", location):
+        raise ValueError("Unrecognized replay source position")
+    event["source"] = event["session"] + " · " + location
+    for key in ("title", "preview"):
+        event[key] = clean(event[key])
+    for block in event["blocks"]:
+        block.pop("call_id", None)
+        block["text"] = clean(block["text"])
+    return event
 
 
 def sha(path):
@@ -213,8 +232,11 @@ LOGOS = ["openai", "anthropic", "kimi", "qwen", "gemini", "deepseek", "glm"]
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--workspace", type=Path, required=True)
+    parser.add_argument("--audit-output", type=Path, help="Optional private audit file outside the site")
     args = parser.parse_args()
     workspace = args.workspace.resolve()
+    if args.audit_output and args.audit_output.resolve().is_relative_to(SITE):
+        parser.error("--audit-output must be outside the site")
     selection = json.loads((workspace / "ProfessionalBench_Evaluation/showcase_selection_20261014/selection.json").read_text())
     manifest = {"schema": "professionalbench-replays-v1", "score_note": "Archived Unified Outcome Score = score_normalized × 100. No rejudging. A score alone does not establish Professional Pass.", "replay_note": "All retained conversation messages, tool calls and observations from the listed sources. Runtime telemetry/configuration is excluded; credentials and local usernames are redacted. Mirrored Kimi reasoning chunks are deduplicated. Playback advances recorded events; it does not rerun tools. Original languages are preserved.", "cases": []}
     audit = {"cases": [], "source_hashes": {}, "redactions": {}}
@@ -244,10 +266,11 @@ def main():
                 events.extend(events_from(path, fmt, session, base, content))
                 key = row["job"] + "/" + row["run_id"] + "/" + str(path.relative_to(base))
                 audit["source_hashes"][key] = sha(path)
-                origin.append({"file": str(path.relative_to(base)), "sha256": sha(path), "format": fmt, "session": session})
+                origin.append({"file": fmt, "session": session})
             events.sort(key=lambda e: e["timestamp"])
             for i, event in enumerate(events):
                 event["id"] = i + 1
+                public_event(event)
             prompt_verified = any(instruction in b["text"] for e in events if e["role"] == "user" for b in e["blocks"])
             assert prompt_verified, (candidate["task_id"], model, "task not found in archived user prompt")
             verifier = json.loads(base.joinpath("verifier/result.json").read_text())
@@ -290,8 +313,8 @@ def main():
                 notes.append("Includes the main conversation and retained subagent conversations, merged by recorded timestamp. Use the session filter to follow one thread.")
             if model == "qwen38-code" and info["id"] == "finance":
                 notes.append("Reconstructed from the native main and five subagent logs. The original standard trajectory export covered only one subagent.")
-            run = {"model_id": model, "model": row["model"], "run_id": row["run_id"], "score": round(score * 100, 4), "score_normalized": score, "stats": stats, "failure_count": failure_count, "file_count": len(files), "href": f"cases/{info['id']}/{model}/run.json", "notes": notes}
-            data = {**run, "events": events, "rubric": rubric, "files": files, "sources": origin, "score_source": {"file": "verifier/result.json", "sha256": sha(base / "verifier/result.json"), "status": verifier.get("status"), "hurdle_triggered": verifier.get("is_hit_hurdle")}, "prompt_verified": prompt_verified}
+            run = {"model_id": model, "model": row["model"], "score": round(score * 100, 4), "score_normalized": score, "stats": stats, "failure_count": failure_count, "file_count": len(files), "href": f"cases/{info['id']}/{model}/run.json", "notes": notes}
+            data = {**run, "events": events, "rubric": rubric, "files": files, "sources": origin, "prompt_verified": prompt_verified}
             dump(dest / "run.json", data)
             run["bytes"] = (dest / "run.json").stat().st_size
             case["runs"].append(run)
@@ -300,7 +323,8 @@ def main():
         audit["cases"].append({"id": info["id"], "runs": len(case["runs"]), "instruction_sha256": sha(task / "instruction.md")})
     audit["redactions"] = dict(COUNTS)
     dump(SITE / "cases/manifest.json", manifest)
-    dump(SITE / "cases/provenance.json", audit)
+    if args.audit_output:
+        dump(args.audit_output, audit)
     print("Redactions:", dict(COUNTS))
 
 

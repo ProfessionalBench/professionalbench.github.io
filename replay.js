@@ -31,7 +31,7 @@
     (!state.query || `${e.title} ${e.blocks.map(b => b.text || '').join(' ')}`.toLowerCase().includes(state.query.toLowerCase())));
 
   async function json(url) {
-    const response = await fetch(url);
+    const response = await fetch(url, {cache:'no-cache'});
     if (!response.ok) throw new Error(`Could not load recorded data (${response.status}).`);
     return response.json();
   }

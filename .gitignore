@@ -1,3 +1,11 @@
 node_modules/
 __pycache__/
 .DS_Store
+
+# Local notes and export diagnostics
+/MAINTENANCE.txt
+/cases/provenance.json
+*.log
+*.bak
+.env
+.env.*
