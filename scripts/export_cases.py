@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Export recorded benchmark cases. No model calls, scoring, or generated steps.
 
-Run: python3 scripts/export_cases.py --workspace /path/to/ICLR-0
+Run: python3 scripts/export_cases.py --workspace /path/to/workspace
 Only conversation payloads are published; runtime/config/telemetry are excluded.
 """
 import argparse
@@ -232,17 +232,27 @@ LOGOS = ["openai", "anthropic", "kimi", "qwen", "gemini", "deepseek", "glm"]
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--workspace", type=Path, required=True)
+    parser.add_argument("--selection", type=Path, help="Case selection JSON, if more than one exists")
+    parser.add_argument("--tasks-root", type=Path, help="Root of the unified task folders")
     parser.add_argument("--audit-output", type=Path, help="Optional private audit file outside the site")
     args = parser.parse_args()
     workspace = args.workspace.resolve()
     if args.audit_output and args.audit_output.resolve().is_relative_to(SITE):
         parser.error("--audit-output must be outside the site")
-    selection = json.loads((workspace / "ProfessionalBench_Evaluation/showcase_selection_20261014/selection.json").read_text())
+    def locate(pattern, flag):
+        matches = list(workspace.glob(pattern))
+        if len(matches) != 1:
+            parser.error(f"Provide {flag} to select an unambiguous export source")
+        return matches[0]
+
+    selection_file = args.selection or locate("*/*/selection.json", "--selection")
+    tasks = args.tasks_root or locate("*/*unified_tasks", "--tasks-root")
+    selection = json.loads(selection_file.read_text())
     manifest = {"schema": "professionalbench-replays-v1", "score_note": "Archived Unified Outcome Score = score_normalized × 100. No rejudging. A score alone does not establish Professional Pass.", "replay_note": "All retained conversation messages, tool calls and observations from the listed sources. Runtime telemetry/configuration is excluded; credentials and local usernames are redacted. Mirrored Kimi reasoning chunks are deduplicated. Playback advances recorded events; it does not rerun tools. Original languages are preserved.", "cases": []}
     audit = {"cases": [], "source_hashes": {}, "redactions": {}}
     for candidate in selection["recommended_cases"]:
         info = INFO[candidate["domain"]]
-        task = workspace / "ProfessionalBench/AAA_final_unified_tasks" / info["folder"] / "items" / (candidate["task_id"] + "__unified")
+        task = tasks / info["folder"] / "items" / (candidate["task_id"] + "__unified")
         instruction = task.joinpath("instruction.md").read_text().strip()
         definitions = {str(r["id"]): r for r in json.loads(task.joinpath("tests/rubric.json").read_text())["rubrics"]}
         case = {k: v for k, v in info.items() if k not in ("folder",)}

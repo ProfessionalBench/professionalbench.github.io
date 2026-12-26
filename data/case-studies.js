@@ -1,7 +1,3 @@
-/* Paper-grounded case descriptions. Populate trajectory only with a verified released run.
-   trajectory: { model: '...', steps: [{ title, phase: 'Know'|'Act'|'Close',
-     summary, tool: optionalString, evidence: [{label, href:'cases/...'}] }] }
-   Output links are optional local paths, added only when the corresponding files are released. */
 window.PROFESSIONAL_CASES = [
   {
     id: 'finance', title: 'Repayment restructuring', figure: 'assets/case-finance.webp', page: 15,

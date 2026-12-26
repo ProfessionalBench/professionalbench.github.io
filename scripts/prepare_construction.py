@@ -99,7 +99,6 @@ def export(deck, drawing):
     # Inline the same file so file:// previews can animate individual nodes
     # without an HTTP request or cross-document SVG references.
     (assets/'construction-slide.js').write_text(
-        '// Generated from the supplied PowerPoint by scripts/prepare_construction.py\n'
         'const constructionSlide = '+json.dumps(markup,ensure_ascii=False)+';\n')
 
 
