@@ -57,15 +57,21 @@ test('switching languages preserves the current chart, filters, URL and original
   click('[data-compression="act"]');
   click('[data-domain="legal"]');
   await Promise.resolve();
-  assert.match(one('#flow-heading').textContent, /医疗 · 核验.*39\.0%/);
+  assert.match(one('#flow-heading').textContent, /医疗 · 执行.*39\.8%/);
   assert.match(one('#intervention-detail').textContent, /90 次运行中有 11 次/);
+  assert.match(one('#failures .section-aside').textContent,/71\.3%.*金融和医疗.*执行.*法律.*核验与交付/);
+  click('[data-diagnosis="legal"]');
+  await Promise.resolve();
+  assert.match(one('#flow-heading').textContent,/法律 · 核验与交付.*36\.0%[\s\S]*并列第一.*策略或推理错误.*17\.2%.*工作未完成或中途放弃.*17\.2%/);
+  click('[data-diagnosis="healthcare"]');
+  await Promise.resolve();
   assert.match(one('#scope-label').textContent, /30 道题 · 法律/);
   assert.match(one('.rankings [data-sort="pass"]').getAttribute('aria-label'), /通过率/);
   click('#language-toggle');
   assert.equal(one('html').lang, 'en');
   assert.equal(w.location.search, '?source=paper&lang=en');
   assert.equal(figure.innerHTML, chart);
-  assert.match(one('#flow-heading').textContent, /Healthcare · Close leads/);
+  assert.match(one('#flow-heading').textContent, /Healthcare · Act leads/);
   assert.match(one('#scope-label').textContent, /30 tasks · Law/);
   assert.equal(one('.rankings [data-sort="pass"]').getAttribute('aria-label'), 'Sort by Pass Rate');
   assert.equal(w.localStorage.getItem('professionalbench.language'), 'en');
@@ -854,7 +860,7 @@ test('the collection tree reconciles all 30 branches, with files and subset in d
   click('[data-collection=subset]');
   assert.match(dialog.textContent,/90 tasks.*26 subdomains and 72 professional units/);
   for(const button of all('#task-breakdown [data-figure],#findings [data-figure]')){
-    assert.ok(fs.existsSync(path.join(root,button.dataset.figure)),button.dataset.figure);
+    assert.ok(fs.existsSync(path.join(root,button.dataset.figure.split(/[?#]/)[0])),button.dataset.figure);
   }
 });
 
@@ -926,17 +932,26 @@ test('the trial comparison keeps nine baselines fixed and includes negative effe
 test('each diagnostic flow partitions all primary diagnoses, including infrastructure', t => {
   const {one,all,click}=report(t);
   const shares=selector=>all(selector).map(el=>parseFloat(el.textContent));
-  for(const [key,expected] of Object.entries({
-    overall:[25.2,38.6,34.9,1.3],finance:[21.9,42.4,33.3,2.4],
-    legal:[27.6,39.5,32.4,.5],healthcare:[26.2,33.8,39,1]
-  })){
+  // Figure 5 prints the category totals separately from the rounded subtype shares.
+  const figure5={
+    overall:    [[25.3,36.8,34.5,3.4], [6.8,14.2,4.3,20,15,1.7,19,12.1,3.4,.3,3.1]],
+    finance:    [[23.6,40.3,33.5,2.6], [3.7,18.8,1,18.3,19.4,2.6,18.3,13.6,1.6,.5,2.1]],
+    legal:      [[28.1,30.5,36,5.4],   [7.4,14.3,6.4,17.2,12.3,1,17.2,14.3,4.4,.5,4.9]],
+    healthcare: [[24.1,39.8,34,2.1],   [9.4,9.4,5.2,24.6,13.6,1.6,21.5,8.4,4.2,0,2.1]]
+  };
+  const [,act,close]=figure5.overall[0];
+  assert.equal(one('#failures .section-aside strong').textContent,(act+close).toFixed(1)+'%');
+  for(const [key,[expected,subtypes]] of Object.entries(figure5)){
     click('[data-diagnosis='+key+']');
     assert.equal(one('#failure-domains [aria-pressed=true]').dataset.diagnosis,key);
     assert.deepEqual(shares('.category-share strong'),expected);
     assert.equal(expected.reduce((sum,x)=>sum+Math.round(10*x),0),1000);
     assert.equal(all('.trunk path[fill]').length,4);
     const types=shares('.type-line b');
-    assert.equal(types.length,11);
+    assert.deepEqual(types,subtypes);
+    assert.deepEqual(shares('.flow-leaders b'),[...subtypes].sort((a,b)=>b-a).slice(0,2));
+    assert.equal(one('.flow-leaders > span').textContent,key==='legal'?'Most common types (tie)':'Most common types');
+    assert.match(one('#flow-heading').textContent,key==='legal'?/Close leads with 36\.0%/:/Act leads/);
     assert.equal(all('.tributaries path[fill]').length,types.filter(v=>v>0).length);
     for(const [i,row] of all('.type-list').entries()){
       const sum=Array.from(row.querySelectorAll('b')).reduce((s,b)=>s+parseFloat(b.textContent),0);
@@ -946,7 +961,7 @@ test('each diagnostic flow partitions all primary diagnoses, including infrastru
     assert.deepEqual(shares('.type-line b'),types);
     assert.doesNotMatch(one('.flow-art').outerHTML,/NaN|Infinity/);
   }
-  assert.match(one('#flow-heading').textContent,/Close.*39\.0%/);
+  assert.match(one('#flow-heading').textContent,/Act.*39\.8%/);
 });
 
 test('ranking cells show harness names without version numbers in all table views',t=>{

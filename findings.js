@@ -161,7 +161,7 @@
   // Within a category, distribute the rounding residual proportionally.
   const flow=byId('failure-flow'), scope=byId('failure-domains');
   const flowPlot=byId('failure-plot');
-  const typeLabels=['Judgment','Execution','Verification','Environment'];
+  const typeLabels=['Judgment','Execution','Review and delivery','Environment'];
   // Plain-language definitions from Table 5, shared by the chart and the reading guide.
   const definitions={
     'Domain knowledge':'A professional rule or concept is missing or applied incorrectly, such as using the wrong eligibility rule.',
@@ -236,7 +236,13 @@
     }
     const largest=failures.reduce((a,b)=>a.breakdown[domain].share>b.breakdown[domain].share?a:b);
     const location=data.domains.find(d=>d.id===domain)?.name || 'Overall';
-    byId('flow-heading').textContent=`${location} · ${largest.name} leads with ${decimal(largest.breakdown[domain].share)}% of primary diagnoses`;
+    const leadingTypes=failures.flatMap((group,i)=>group.types.map((name,j)=>({
+      name, value:group.breakdown[domain].types[j], color:colors[i]
+    }))).sort((a,b)=>b.value-a.value).slice(0,2);
+    const label=leadingTypes[0].value===leadingTypes[1].value?'Most common types (tie)':'Most common types';
+    byId('flow-heading').innerHTML=`<span>${location} · ${largest.name} leads with ${decimal(largest.breakdown[domain].share)}% of primary diagnoses</span>
+      <span class="flow-leaders"><span>${label}</span>${leadingTypes.map(t=>
+        `<span style="--tone:${t.color}"><span>${t.name}</span> <b>${decimal(t.value)}%</b></span>`).join('')}</span>`;
     flow.innerHTML=`<div class="flow-map">
       <svg class="flow-art" aria-hidden="true" viewBox="0 0 1000 440" preserveAspectRatio="none"><defs>${defs}</defs>
         ${paths}<rect x="105" y="${yStart}" width="6" height="${100*unit}" rx="3" fill="#324873"/></svg>

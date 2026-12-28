@@ -32,7 +32,7 @@
     [/^(\d+) of (\d+) runs \((.+)\) went from fail to pass\. None went from pass to fail\.$/, (a,b,p) => b+' 次运行中有 '+a+' 次（'+p+'）从未通过变为通过。原先通过的仍全部通过。'],
     [/^(\w+) · (.+) · Unified ([\d.]+) → (\w+) ([\d.]+) \((.+) points\)$/, (d,m,u,k,v,g) => zh(d)+' · '+m+' · 独立完成 '+u+' → '+zh(k)+'辅助 '+v+'（'+g+' 分）'],
     [/^([^.]+\.) (.+) gained the most in (\w+), rising from ([\d.]+) to ([\d.]+)\.$/, (s,m,d,a,b) => zh(s)+domain(d)+'领域提升最大的是 '+m+'，从 '+a+' 分升至 '+b+' 分。'],
-    [/^(\w+) · (\w+) leads with ([\d.]+%) of primary diagnoses$/, (d,k,p) => zh(d)+' · '+zh(k)+'问题最常见，占主要诊断的 '+p],
+    [/^(\w+) · (\w+) leads with ([\d.]+%) of primary diagnoses$/, (d,k,p) => zh(d)+' · '+(k==='Close'?'核验与交付':zh(k))+'问题占比最高（'+p+'）'],
 
     // Replay interface only. Evidence, submissions and recorded messages stay verbatim.
     [/^(Finance|Legal|Healthcare) \/ (.+)$/, (d,id) => zh(d)+' / '+id],

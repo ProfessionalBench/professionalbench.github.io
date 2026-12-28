@@ -550,7 +550,7 @@ window.PROFESSIONAL_BENCH = {
   "failures": [
     {
       "name": "Know",
-      "value": 25.2,
+      "value": 25.3,
       "color": "#28857b",
       "types": [
         "Domain knowledge",
@@ -559,26 +559,26 @@ window.PROFESSIONAL_BENCH = {
       ],
       "breakdown": {
         "overall": {
-          "share": 25.2,
-          "types": [7.6, 14.4, 3.2]
+          "share": 25.3,
+          "types": [6.8, 14.2, 4.3]
         },
         "finance": {
-          "share": 21.9,
-          "types": [3.3, 17.6, 1.0]
+          "share": 23.6,
+          "types": [3.7, 18.8, 1.0]
         },
         "legal": {
-          "share": 27.6,
-          "types": [7.1, 14.3, 6.2]
+          "share": 28.1,
+          "types": [7.4, 14.3, 6.4]
         },
         "healthcare": {
-          "share": 26.2,
-          "types": [12.4, 11.4, 2.4]
+          "share": 24.1,
+          "types": [9.4, 9.4, 5.2]
         }
       }
     },
     {
       "name": "Act",
-      "value": 38.6,
+      "value": 36.8,
       "color": "#4e7fa8",
       "types": [
         "Strategy or reasoning",
@@ -587,26 +587,26 @@ window.PROFESSIONAL_BENCH = {
       ],
       "breakdown": {
         "overall": {
-          "share": 38.6,
-          "types": [20.3, 16.7, 1.6]
+          "share": 36.8,
+          "types": [20.0, 15.0, 1.7]
         },
         "finance": {
-          "share": 42.4,
-          "types": [18.6, 21.4, 2.4]
+          "share": 40.3,
+          "types": [18.3, 19.4, 2.6]
         },
         "legal": {
-          "share": 39.5,
-          "types": [24.3, 13.3, 1.9]
+          "share": 30.5,
+          "types": [17.2, 12.3, 1.0]
         },
         "healthcare": {
-          "share": 33.8,
-          "types": [18.1, 15.2, 0.5]
+          "share": 39.8,
+          "types": [24.6, 13.6, 1.6]
         }
       }
     },
     {
       "name": "Close",
-      "value": 34.9,
+      "value": 34.5,
       "color": "#8469a0",
       "types": [
         "Incomplete or abandoned work",
@@ -615,26 +615,26 @@ window.PROFESSIONAL_BENCH = {
       ],
       "breakdown": {
         "overall": {
-          "share": 34.9,
-          "types": [17.3, 14.9, 2.7]
+          "share": 34.5,
+          "types": [19.0, 12.1, 3.4]
         },
         "finance": {
-          "share": 33.3,
-          "types": [17.1, 14.8, 1.4]
+          "share": 33.5,
+          "types": [18.3, 13.6, 1.6]
         },
         "legal": {
-          "share": 32.4,
-          "types": [15.7, 13.8, 2.9]
+          "share": 36.0,
+          "types": [17.2, 14.3, 4.4]
         },
         "healthcare": {
-          "share": 39.0,
-          "types": [19.0, 16.2, 3.8]
+          "share": 34.0,
+          "types": [21.5, 8.4, 4.2]
         }
       }
     },
     {
       "name": "Infrastructure",
-      "value": 1.3,
+      "value": 3.4,
       "color": "#98a6b2",
       "types": [
         "Timeout or resource limit",
@@ -642,20 +642,20 @@ window.PROFESSIONAL_BENCH = {
       ],
       "breakdown": {
         "overall": {
-          "share": 1.3,
-          "types": [0.2, 1.1]
+          "share": 3.4,
+          "types": [0.3, 3.1]
         },
         "finance": {
-          "share": 2.4,
-          "types": [0.5, 1.9]
+          "share": 2.6,
+          "types": [0.5, 2.1]
         },
         "legal": {
-          "share": 0.5,
-          "types": [0, 0.5]
+          "share": 5.4,
+          "types": [0.5, 4.9]
         },
         "healthcare": {
-          "share": 1.0,
-          "types": [0, 1.0]
+          "share": 2.1,
+          "types": [0.0, 2.1]
         }
       }
     }

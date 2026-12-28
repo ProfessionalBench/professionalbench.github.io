@@ -354,6 +354,14 @@
 :is(#failure-domains,#trial-domains) button:hover {color: var(--blue)}
 :is(#failure-domains,#trial-domains) [aria-pressed=true] {background: white; box-shadow: 0 2px 6px #1735651a; color: var(--blue)}
 #flow-heading {display: block; margin-top: 22px; color: #314868; font: 575 clamp(14px,1.6cqw,18px)/1.5 var(--sans); letter-spacing: -.015em}
+.flow-leaders {display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 1.2em; margin-top: 5px; color: #425675; font-size: clamp(13px,1.35cqw,16px); font-weight: 480}
+.flow-leaders > span:first-child {color: #596e84}
+.flow-leaders > span + span::before {content: ""; display: inline-block; width: .52em; height: .52em; margin-right: .48em; border-radius: 50%; background: var(--tone); vertical-align: .08em}
+.flow-leaders b {color: var(--tone); font-weight: 630; margin-left: .18em}
+@container (max-width: 670px) {
+  .flow-leaders {flex-direction: column; align-items: stretch}
+  .flow-leaders b {float: right}
+}
 .flow-map {--field: clamp(398px,43cqw,510px); position: relative; padding-top: var(--field); margin: 12px 0; overflow: hidden}
 .flow-art {position: absolute; inset: 0; height: var(--field); width: 100%; display: block}
 .glint {fill: none; stroke: white; stroke-linecap: round; stroke-dasharray: 8 92; opacity: 0}
