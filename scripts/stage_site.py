@@ -62,6 +62,18 @@ def public_files():
     return approved
 
 
+# Reject release markers and debugging hooks in the website, without altering
+# quoted material in the benchmark runs or the links inside submitted files.
+SITE_MARKERS = re.compile(
+    rb"[?&](?:v|ver|version|rev|build|cachebust|cb)="
+    rb"|\bconsole\s*\.\s*[a-z]+\s*\(|\bdebugger\s*;"
+    rb"|sourceMappingURL\s*=|PROFESSIONAL_PREVIEW_ASSETS"
+    rb"|https?://(?:localhost|127\.0\.0\.1)(?::\d+)?/"
+    rb"|(?:^|/)(?:MAINTENANCE\.txt|CHANGELOG\.md|provenance\.json)\b",
+    re.I,
+)
+
+
 def check(path):
     if path.suffix in {".mp4", ".jpg", ".webp", ".gif", ".png", ".woff2"}:
         return
@@ -70,9 +82,27 @@ def check(path):
             found = any(PRIVATE.search(doc.read(n)) for n in doc.namelist()
                         if n.endswith((".xml", ".rels", ".txt")))
     else:
-        found = PRIVATE.search(path.read_bytes())
+        raw = path.read_bytes()
+        found = PRIVATE.search(raw)
+        if path.suffix in {".html", ".css", ".js", ".svg"}:
+            found = found or SITE_MARKERS.search(raw)
     if found:
         raise ValueError(f"Review the public content of {path.relative_to(ROOT)} before publishing")
+
+
+# The hand-written site keeps development comments on separate lines.
+# Preserve license banners and never transform case records or attachments.
+COMMENT_LINE = re.compile(
+    r"^[ \t]*(?://(?![!/])[^\n]*|/\*(?![!*])(?:[^*]|\*(?!/))*\*/[ \t]*)$",
+    re.MULTILINE,
+)
+
+
+def publish(src, dest):
+    if src.suffix in {".js", ".css"}:
+        dest.write_text(COMMENT_LINE.sub("", src.read_text()).strip() + "\n")
+    else:
+        shutil.copyfile(src, dest)
 
 
 def main():
@@ -84,7 +114,7 @@ def main():
     for name in sorted(files):
         dest = OUTPUT / name
         dest.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(source(name), dest)
+        publish(source(name), dest)
     print(f"Staged {len(files)} approved public files")
 
 

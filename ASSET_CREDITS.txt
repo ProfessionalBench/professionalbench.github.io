@@ -7,9 +7,8 @@ Fonts
 - Latin variable fonts Newsreader (Production Type) and Inter (Rasmus Andersson), distributed via Fontsource. See assets/fonts/Newsreader-LICENSE.txt and assets/fonts/Inter-LICENSE.txt for SIL OFL notices.
 
 Model provider icons
-- Source: LobeHub lobe-icons, @lobehub/icons-static-svg version 1.95.1.
+- Source: LobeHub lobe-icons.
 - Repository: https://github.com/lobehub/lobe-icons
-- Source revision: 49a2130df7bfa5eb1b088261bff20a37e2967789
 - License: MIT; the complete notice is in assets/logos/LICENSE.
 - Icons: OpenAI, Anthropic, Google, DeepSeek, Z.ai, Qwen, Moonshot AI.
 - Brand marks identify the evaluated model providers; they do not indicate endorsement.

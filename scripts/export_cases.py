@@ -321,8 +321,6 @@ def main():
                 notes.append("The archived output directory is empty. The recorded score is 0; this is not a missing score.")
             if len(session_counts) > 1:
                 notes.append("Includes the main conversation and retained subagent conversations, merged by recorded timestamp. Use the session filter to follow one thread.")
-            if model == "qwen38-code" and info["id"] == "finance":
-                notes.append("Reconstructed from the native main and five subagent logs. The original standard trajectory export covered only one subagent.")
             run = {"model_id": model, "model": row["model"], "score": round(score * 100, 4), "score_normalized": score, "stats": stats, "failure_count": failure_count, "file_count": len(files), "href": f"cases/{info['id']}/{model}/run.json", "notes": notes}
             data = {**run, "events": events, "rubric": rubric, "files": files, "sources": origin, "prompt_verified": prompt_verified}
             dump(dest / "run.json", data)

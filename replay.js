@@ -333,7 +333,7 @@
   });
   function initialize() {
     if (location.protocol === 'file:') {
-      $('#replay-cards').innerHTML = '<p>To load the recorded sessions, <a class="chapter-link" href="http://127.0.0.1:4173/professionalbench/#replays">open the local preview ↗</a>. The browser restricts access to the case files when opened directly from disk.</p>';
+      $('#replay-cards').innerHTML = '<p><a class="chapter-link" href="https://professionalbench.github.io/#replays">View the recorded sessions online ↗</a></p>';
       return;
     }
     json('cases/manifest.json').then(data => {

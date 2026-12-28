@@ -7,7 +7,6 @@
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
   const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const assetUrl = path => window.PROFESSIONAL_PREVIEW_ASSETS?.[path] || path;
   const fixed = (v, digits = 2) => Number(v).toFixed(digits);
   const domains = {overall:'Overall', finance:'Finance', legal:'Law', healthcare:'Healthcare'};
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -52,7 +51,7 @@
       const model=D.models.find(m=>m.id===id), side=size*1.36;
       return `<g data-model="${id}" transform="translate(${x} ${y})">
         <circle r="${size}" fill="white" stroke="${model.color}" stroke-width="1.2"/>
-        <image href="${esc(assetUrl(model.logo))}" x="${-side/2}" y="${-side/2}" width="${side}" height="${side}"/>
+        <image href="${esc(model.logo)}" x="${-side/2}" y="${-side/2}" width="${side}" height="${side}"/>
       </g>`;
     }).join('');
   }
@@ -112,7 +111,7 @@
     const title = $('#bubble-title').outerHTML;
     svg.innerHTML = title+description+defs+`<g aria-hidden="true">${horizontal}${vertical}<text class="axis-title" x="${bounds.left}" y="22">Outcome Score · higher is better</text><text class="axis-title" text-anchor="middle" x="${plotWidth/2}" y="${compact?363:489}">Execution time per task (minutes) · lower is better</text></g><g id="bubble-guides" aria-hidden="true"></g><g id="bubble-nodes">${circles}</g><g id="bubble-logos" aria-hidden="true">${logoLayer(compact)}</g><g id="bubble-callout" class="bubble-callout" aria-hidden="true" style="pointer-events:none"></g>`;
     if(!$('#bubble-distance')) svg.insertAdjacentHTML('afterend','<p id="bubble-distance"></p>');
-    $('#bubble-legend').innerHTML = D.models.map(m=>`<button type="button" data-select-model="${m.id}" aria-pressed="false"><img src="${esc(assetUrl(m.logo))}" alt="" aria-hidden="true"><i class="legend-swatch" style="--swatch:${m.color}" aria-hidden="true"></i><span>${esc(m.name)}</span></button>`).join('');
+    $('#bubble-legend').innerHTML = D.models.map(m=>`<button type="button" data-select-model="${m.id}" aria-pressed="false"><img src="${esc(m.logo)}" alt="" aria-hidden="true"><i class="legend-swatch" style="--swatch:${m.color}" aria-hidden="true"></i><span>${esc(m.name)}</span></button>`).join('');
     updateModel();
   }
   function updateModel() {
@@ -135,7 +134,7 @@
     const peer=m===best?next:best;
     const gap=fixed(Math.abs(r.score-peer.results[bubble.domain].score));
     $('#bubble-distance').textContent=`${m.name} · ${gap} pts ${m===best?'ahead of':'behind'} ${peer.name}`;
-    $('#model-inspector').innerHTML=`<div class="inspector-heading"><img src="${esc(assetUrl(m.logo))}" alt="${esc(m.company)}"><div><h3>${esc(m.name)}</h3><p>${esc(m.harness)}</p></div></div><div class="inspector-score"><strong>${fixed(r.score)}</strong><span>Outcome Score</span></div><dl class="inspector-metrics"><div><dt>Cost / task</dt><dd>$${fixed(r.cost)}</dd></div><div><dt>Time / task</dt><dd>${fixed(r.delay)}<small> min</small></dd></div><div><dt>Professional Pass</dt><dd>${fixed(r.pass,1)}%</dd></div></dl>`;
+    $('#model-inspector').innerHTML=`<div class="inspector-heading"><img src="${esc(m.logo)}" alt="${esc(m.company)}"><div><h3>${esc(m.name)}</h3><p>${esc(m.harness)}</p></div></div><div class="inspector-score"><strong>${fixed(r.score)}</strong><span>Outcome Score</span></div><dl class="inspector-metrics"><div><dt>Cost / task</dt><dd>$${fixed(r.cost)}</dd></div><div><dt>Time / task</dt><dd>${fixed(r.delay)}<small> min</small></dd></div><div><dt>Professional Pass</dt><dd>${fixed(r.pass,1)}%</dd></div></dl>`;
     updateTourControl();
   }
   function activateModel(id) {

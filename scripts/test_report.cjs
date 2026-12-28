@@ -584,6 +584,19 @@ test('construction holds the revision loop in frame and keeps slide objects stat
   assert.equal(one('.build-stages [aria-current]'),all('.build-stages button')[0]);
 });
 
+test('public assets use stable URLs without release parameters', t => {
+  const {all,one}=report(t);
+  for (const node of all('[src],[href],[data-figure]')) {
+    for (const attr of ['src','href','data-figure']) {
+      const ref=node.getAttribute(attr);
+      if (!ref || ref.startsWith('#') || /^(?:https?:|data:)/.test(ref)) continue;
+      assert.equal(new URL(ref,'https://professionalbench.github.io/').search,'',ref);
+    }
+  }
+  assert.equal(one('#paper-figure-5').dataset.figure,'assets/failure-attribution.svg');
+  assert.equal(one('#failures .section-aside strong').textContent,'71.3%');
+});
+
 test('every section and page asset resolves under the deployment prefix', t => {
   const {all} = report(t);
   const ids = all('[id]').map(e => e.id);
@@ -860,7 +873,7 @@ test('the collection tree reconciles all 30 branches, with files and subset in d
   click('[data-collection=subset]');
   assert.match(dialog.textContent,/90 tasks.*26 subdomains and 72 professional units/);
   for(const button of all('#task-breakdown [data-figure],#findings [data-figure]')){
-    assert.ok(fs.existsSync(path.join(root,button.dataset.figure.split(/[?#]/)[0])),button.dataset.figure);
+    assert.ok(fs.existsSync(path.join(root,button.dataset.figure)),button.dataset.figure);
   }
 });
 
